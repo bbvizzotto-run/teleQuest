@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v143 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v144 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -23984,6 +23984,16 @@ drawAccessArrow(ctx, color) {
             ctx.fillStyle='#25372f';ctx.fillRect(x+10,y+5,2,2);ctx.fillRect(x+18,y+5,2,2);
         } else if(type==='npc_truco'){
             this.drawCafeStudent(ctx,x,y);
+        } else if (type === 'npc_aluna_loira') {
+            // Aluna em pixel art: cabelo loiro comprido, camiseta e jeans.
+            ctx.fillStyle='#293344';ctx.fillRect(x+6,y+22,7,6);ctx.fillRect(x+16,y+22,7,6);
+            ctx.fillStyle='#536f9d';ctx.fillRect(x+7,y+18,6,8);ctx.fillRect(x+16,y+18,6,8);
+            ctx.fillStyle='#ba8e39';ctx.fillRect(x+4,y+2,21,16);
+            ctx.fillStyle='#508a80';ctx.fillRect(x+6,y+10,17,11);
+            ctx.fillStyle='#eac49b';ctx.fillRect(x+2,y+12,4,7);ctx.fillRect(x+23,y+12,4,7);ctx.fillRect(x+9,y+3,12,8);
+            ctx.fillStyle='#edd07a';ctx.fillRect(x+5,y,19,4);ctx.fillRect(x+4,y+3,5,13);ctx.fillRect(x+21,y+3,4,14);
+            ctx.fillStyle='#fae4a3';ctx.fillRect(x+7,y+1,14,2);ctx.fillRect(x+5,y+5,2,8);ctx.fillRect(x+22,y+4,2,9);
+            ctx.fillStyle='#3d3932';ctx.fillRect(x+11,y+6,2,2);ctx.fillRect(x+18,y+6,2,2);
         } else if (type.startsWith("npc_")) {
             const shirtColor = type === "npc_veterano" ? "#d9232e" : (type === "npc_prof" ? "#2563eb" : "#7c3aed");
             ctx.fillStyle = "#1e293b";
@@ -28863,6 +28873,16 @@ const LemaRoom=(()=>{
   refreshLocation();
  }
  CampusScene.groundCache=null;if(currentMap===m)updateCamera();
+})();
+</script>
+<script>
+// v144 — aluna no corredor do térreo do A3, sem bloquear as passagens.
+(() => {
+ const id='a3_aluna_loira';
+ MAPS.predio_a3_1andar.interactables.push({id,x:342,y:394,w:28,h:28,type:'npc_aluna_loira',label:'ALUNA',hideLabel:true});
+ DIALOG_DATA[id]={zone:'A3 — Térreo',speaker:'ALUNA',tag:'FIQUE ALERTA',pages:[
+  'Está cheio de energia calouro? Cuidado com o choque na bancada de eletrônica, fique alerta como um escoteiro!'
+ ]};
 })();
 </script>
 </body>
