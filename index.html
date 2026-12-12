@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v172 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v173 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29352,11 +29352,13 @@ const LemaRoom=(()=>{
  // A2: uma única travessa sul, com guia até o estacionamento do A1.
  pave({x:868,y:163,w:44,h:18,points:[[868,163.2],[912,170.4],[912,181],[868,181]]});
  walk(44,[[890,180],[890,938]]);
- walk(34,[[890,750],[1242,750]]);
- // Curva tangente à lateral leste, com a guia ligada à diagonal da portaria.
- const curvaLeste=arc(1188,233,54,-Math.acos(42/54),0);
- walk(34,[...curvaLeste,[1242,874]]);
- walk(34,[[1180,236],[1100,394],[1100,568],[1242,568]]);
+ // Borda da via em x=1278. O eixo tátil fica a meio passeio do meio-fio.
+ const curbX=1278,eastAxis=curbX-17;
+ walk(34,[[890,750],[eastAxis,750]]);
+ // Arco concêntrico à pista até o encontro com a diagonal da portaria.
+ const curvaLeste=arc(1218,244,60-17,-1.372,0);
+ walk(34,[...curvaLeste,[eastAxis,872]]);
+ walk(34,[[1180,236],[1100,394],[1100,568],[eastAxis,568]]);
  walk(24,[[890,498],[1100,498]],'ligacao_estacionamento_norte_a2');
  walk(34,[[1100,568],[1032,568]]);
  // A3, entradas norte do A1 e conexão com as vagas.
@@ -29371,10 +29373,11 @@ const LemaRoom=(()=>{
  // Administrativo, porta leste e volta pelo canteiro.
  walk(34,[[1037,750],[1037,1212]]);
  walk(24,[[1000,980],[1056,980]],'ligacao_estacionamento_leste');
- // A guia acompanha o arco interno da via (raio 60), com recuo constante de 22.
- const curvaAdm=arc(1218,1174,38,Math.PI/2,0);
+ // O passeio de 24 px encosta na lateral da via e retoma a guia sul em y=1212.
+ const islandAxis=curbX-12;
+ const curvaAdm=arc(1218,1174,48,Math.PI/2,0).map(([x,y])=>[x,1174+(y-1174)*38/48]);
  walk(24,[[900,1212],[1052,1212]],'passeio_sul_adm');
- walk(24,[[1116,1212],[1152,1212],...curvaAdm,[1256,1148],[1260,956],[1152,1124],[1152,1212]],'canteiro_sudeste');
+ walk(24,[[1116,1212],[1152,1212],...curvaAdm,[islandAxis,952],[1152,1124],[1152,1212]],'canteiro_sudeste');
  const paths=m.groundZones.filter(z=>z.surface==='pavers');
  // Contorno da união dos passeios, inclusive na curva diagonal.
  const vertices=z=>z.points||[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
