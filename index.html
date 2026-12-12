@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v170 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v171 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -13101,11 +13101,7 @@ const MAPS = {
         "w": 32,
         "h": 40,
         "type": "totem",
-        "label": "LASP",
-        "labelLines": [
-          "LASP",
-          "SALA 101"
-        ]
+        "label": "LASP"
       },
       {
         "id": "a3_civil_leste",
@@ -27972,12 +27968,32 @@ return {state:s,target};
  // Forno de tratamento térmico com câmara aquecida e painel lateral.
  ICON_ART.forno='...cc.......|...kk.......|.kkkkkkkkkk.|.kcccccccck.|.krrrrrrkgk.|.kryyyyrkkk.|.krywwyrkyk.|.kryyyyrkkk.|.krrrrrrkck.|.kkkkkkkkkk.|..kk....kk..|............';
  ICON_BY_ID[lab]='forno';
- m.interactables.push({id:lab,x:292,y:330,w:28,h:28,type:'totem',labelFont:'bold 9px system-ui',label:'LAB. ENSINO',labelLines:['LAB.','ENSINO'],roomBounds:room});
+ m.interactables.push({id:lab,x:292,y:330,w:28,h:28,type:'totem',label:'Lab',roomBounds:room});
  DIALOG_DATA[lab]={zone:'A3 · Térreo',speaker:'Laboratório de Ensino',tag:'A3 · TÉRREO',pages:[
   'Laboratório de Metalografia, Tratamentos Térmicos e Ensaios Mecânicos.\nResponsável: Clarissa Coussirat Angrizani.\nContato: clarissaangrizani@unipampa.edu.br\nAtendimento ao público: das 8h às 20h.'
  ]};
  if(currentMap===m&&player.x<385&&player.x+player.w>279&&player.y<400&&player.y+player.h>275&&!canMoveTo(player.x,player.y)){
   Object.assign(player,{x:368,y:340});updateCamera();updateProximity();
+ }
+ // Hidráulica e Irrigação: acesso lateral e entrada independente do LASP.
+ const water='a3_hidraulica',bay={x:310,y:625,w:62,h:60},entry={x:372,y:625,w:10,h:48};
+ const lasp={x:310,y:695,w:128,h:63};
+ const laspDoor=m.passages.find(p=>p.x===350&&p.y===635);
+ Object.assign(laspDoor,{x:382,y:685,w:48});
+ Object.assign(m.buildings.find(b=>b.x===310&&b.y===635),{y:685,w:72});
+ Object.assign(m.buildings.find(b=>b.x===398&&b.y===635),{x:430,y:685,w:8});
+ m.buildings.push({...ref,x:310,y:615,w:72,h:10},{...ref,x:372,y:673,w:10,h:12});
+ m.groundZones.push({...bay,w:72,color:'#788596'},{x:382,y:635,w:56,h:50,color:'#94a3b8'});
+ m.passages.push({...entry,id:'porta_hidraulica'});
+ m.rooms.push({id:'hidraulica',bounds:bay,entrance:entry},{id:'lasp',bounds:lasp,entrance:laspDoor});
+ Object.assign(m.interactables.find(o=>o.id==='a3_lasp'),{x:358,y:717,w:32,h:32,roomBounds:lasp});
+ ICON_BY_ID[water]=ICON_BY_ID[lab];
+ m.interactables.push({id:water,x:327,y:647,w:28,h:28,type:'totem',label:'Lab',roomBounds:bay});
+ DIALOG_DATA[water]={zone:'A3 · Térreo',speaker:'Laboratório de Ensino',tag:'A3 · TÉRREO',pages:[
+  'Laboratório de Hidráulica e Laboratório de Irrigação\nResponsável: Cleber Milani Rodrigues\nContato: cleberrodrigues@unipampa.edu.br\nAtendimento ao público: das 8h às 20h.'
+ ]};
+ if(currentMap===m&&player.x>=290&&player.y>580&&player.y<758&&!canMoveTo(player.x,player.y)){
+  Object.assign(player,{x:394,y:585});updateCamera();updateProximity();
  }
  const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
  const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
@@ -28001,9 +28017,9 @@ return {state:s,target};
 })();
 </script>
 <script>
-// Clique/toque no LEMAC e no laboratório de ensino usa a mesma conversa do botão A, quando próximo.
+// Clique/toque nos laboratórios do térreo do A3 usa a mesma conversa do botão A, quando próximo.
 (() => {
- const at=p=>currentMap.id==='predio_a3_1andar'&&currentMap.interactables.find(o=>['a3_civil_leste','a3_metalografia'].includes(o.id)&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-24&&p.y<=o.y+o.h&&interactionDistance(o,player.x+player.w/2,player.y+player.h/2)<64);
+ const at=p=>currentMap.id==='predio_a3_1andar'&&currentMap.interactables.find(o=>['a3_civil_leste','a3_metalografia','a3_hidraulica','a3_lasp'].includes(o.id)&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-24&&p.y<=o.y+o.h&&interactionDistance(o,player.x+player.w/2,player.y+player.h/2)<64);
  canvas.addEventListener('click',event=>{if(dialogState.active||DogEncounter.active||TrucoEncounter.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;const o=at(canvasWorldPoint(event));if(o){nearestInteractable=o;handleAction();}});
  canvas.addEventListener('pointermove',event=>{if(at(canvasWorldPoint(event)))canvas.style.cursor='pointer';});
 })();
