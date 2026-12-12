@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v158 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v159 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -24486,11 +24486,16 @@ const CampusScene = {
             g.fillStyle='#b1b4a6';for(const z of paths)this.fillPavedZone(g,z,2);
             g.fillStyle=pattern;for(const z of paths)this.fillPavedZone(g,z);
             const spines=paths.filter(z=>z.tactile&&z.spine).map(z=>z.spine);
-            g.fillStyle='#996d58';
-            for(const a of spines){
-                if(a.x1!==a.x2&&a.y1!==a.y2){this.drawSlantedTactile(g,a);continue;}
-                if(a.x1===a.x2)g.fillRect(a.x1-3,Math.min(a.y1,a.y2)-3,6,Math.abs(a.y2-a.y1)+6);
-                else g.fillRect(Math.min(a.x1,a.x2)-3,a.y1-3,Math.abs(a.x2-a.x1)+6,6);
+            g.save();g.strokeStyle='#996d58';g.lineWidth=6;g.lineCap='butt';
+            g.beginPath();
+            for(const a of spines){g.moveTo(a.x1,a.y1);g.lineTo(a.x2,a.y2);}
+            g.stroke();g.restore();
+            // Completa apenas os encontros. As pontas livres ficam rentes ao meio-fio.
+            const ends=new Set();g.fillStyle='#996d58';
+            for(const a of spines)for(const [x,y] of [[a.x1,a.y1],[a.x2,a.y2]]){
+                const key=x+','+y;
+                if(ends.has(key)){g.beginPath();g.arc(x,y,3,0,2*Math.PI);g.fill();}
+                ends.add(key);
             }
             g.fillStyle='#b18468';
             for(const a of spines){
@@ -27798,7 +27803,7 @@ return {state:s,target};
  const newPath=(a,b,width)=>{const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy),nx=-dy/len*width/2,ny=dx/len*width/2,points=[[a[0]+nx,a[1]+ny],[b[0]+nx,b[1]+ny],[b[0]-nx,b[1]-ny],[a[0]-nx,a[1]-ny]];return{...bounds(points),points,color:'#96998b',surface:'pavers',tactile:true,spine:{x1:a[0],y1:a[1],x2:b[0],y2:b[1]}};};
  const diagonalY=point(671,652)[1]+(695-point(671,652)[0])*Math.tan(angle),eastEnd=[890,755+20*Math.tan(angle)];
  m.groundZones.push(newPath([695,939],[695,diagonalY],56),newPath(point(890,652),eastEnd,26),newPath([point(462,348)[0],236],point(462,348),56));
- CampusScene.fillPavedZone=function(g,z,pad=0){g.save();if(z.rotation){g.translate(z.pivot.x+z.offset.x,z.pivot.y+z.offset.y);g.rotate(z.rotation);g.translate(-z.pivot.x,-z.pivot.y);g.fillRect(z.local.x-pad,z.local.y-pad,z.local.w+pad*2,z.local.h+pad*2);}else if(z.points){g.beginPath();z.points.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.closePath();if(pad){g.lineWidth=pad*2;g.strokeStyle=g.fillStyle;g.stroke();}g.fill();}else g.fillRect(z.x-pad,z.y-pad,z.w+pad*2,z.h+pad*2);g.restore();};
+ CampusScene.fillPavedZone=function(g,z,pad=0){g.save();if(z.rotation){g.translate(z.pivot.x+z.offset.x,z.pivot.y+z.offset.y);g.rotate(z.rotation);g.translate(-z.pivot.x,-z.pivot.y);g.fillRect(z.local.x-pad,z.local.y-pad,z.local.w+pad*2,z.local.h+pad*2);}else if(z.points){g.beginPath();z.points.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.closePath();if(pad){g.lineWidth=pad*2;g.lineJoin='round';g.strokeStyle=g.fillStyle;g.stroke();}g.fill();}else g.fillRect(z.x-pad,z.y-pad,z.w+pad*2,z.h+pad*2);g.restore();};
  CampusScene.drawSlantedTactile=function(g,a,joints=false){const dx=a.x2-a.x1,dy=a.y2-a.y1,len=Math.hypot(dx,dy);g.save();g.translate(a.x1,a.y1);g.rotate(Math.atan2(dy,dx));if(joints){for(let d=2;d<len;d+=8)g.fillRect(d,-2,1,4);}else g.fillRect(-3,-3,len+6,6);g.restore();};
  const architecture=CampusScene.drawArchitecture;
  CampusScene.drawArchitecture=function(g,map){if(map!==m)return architecture.call(this,g,map);architecture.call(this,g,{...map,buildings:map.buildings.filter(b=>b.buildingId!=='a3')});g.save();g.translate(px+dx,py+dy);g.rotate(angle);g.translate(-px,-py);architecture.call(this,g,localMap);g.restore();};
@@ -29145,23 +29150,7 @@ const LemaRoom=(()=>{
  for(const o of [...furniture,terrace,veteran,m.minimapLabels.find(l=>l.text==='Café')])o.y+=dy;
  // O piso tátil termina em cada bordo da faixa de segurança.
  m.mapLabels.find(l=>l.buildingId==='cafeteria').y=cafe.y+16;
- const paths=m.groundZones.filter(z=>z.surface==='pavers');
- const main=paths.find(z=>z.spine?.x1===530&&z.spine.y1===236);
- main.w=657;main.spine.x2=1180;
- const approach=paths.find(z=>z.spine?.x1===1060);
- Object.assign(approach,{y:184,h:73,spine:{x1:1060,y1:236,x2:1060,y2:187}});
- const path=(id,x,y,w,h,x1,y1,x2,y2,points)=>{
-  const z={id,x,y,w,h,surface:'pavers',color:main.color,tactile:true,spine:{x1,y1,x2,y2}};
-  if(points)z.points=points;
-  paths.push(z);m.groundZones.push(z);
- };
- path('acesso_cafe',1037.6,19,44.8,85,1060,19,1060,101);
  m.crosswalks.push({id:'faixa_cafe',x:1036,y:108,w:48,h:72,bars:6,barHeight:7,barStep:13});
- path('calcada_guarita_ne',1172,86,190,172,1180,236,1354,108,
-  [[1172,213.6],[1346,86],[1362,130],[1187,258.4]]);
- path('patamar_guarita_ne',1346,86,82,44,1354,108,1418,108);
- path('ligacao_estacionamento_norte_a2',910,486,150,24,890,498,1048,498);
- path('ligacao_estacionamento_norte_a2_dtic',1036,486,24,84,1048,498,1048,570);
  // Mantém as copas no gramado, com as duas árvores menores a oeste do DTIC.
  for(const [num,x,y] of [[7,930,566],[15,930,688],[9,1392,346],[11,388,-24],[12,636,3],[13,822,32],[14,1226,-20],[17,1034,-95],[18,505,-63]]){
   const tree=m.trees.find(t=>t.id==='arvore_'+num);
@@ -29171,30 +29160,8 @@ const LemaRoom=(()=>{
  {
   const pt=([x,y])=>[2*x,2*y-168];
   function westRoad(p){road('via_oeste_a3_ru',p.map(pt))}
-  function tile(x,y,w,h){m.groundZones.push({x:x*2,y:y*2-168,w:w*2,h:h*2,surface:'pavers',color:'#96998b'})}
-  function walk(p,w=16){for(let i=1;i<p.length;i++){
-   const [x1,y1]=pt(p[i-1]),[x2,y2]=pt(p[i]),l=Math.hypot(x2-x1,y2-y1),a=w*(y2-y1)/l,d=w*(x1-x2)/l;
-   const points=[[x1+a,y1+d],[x1-a,y1-d],[x2-a,y2-d],[x2+a,y2+d]];
-   m.groundZones.push({surface:'pavers',tactile:true,points,x:Math.min(x1,x2)-w,y:Math.min(y1,y2)-w,w:Math.abs(x1-x2)+w*2,h:Math.abs(y1-y2)+w*2,spine:{x1,y1,x2,y2}});
-   if(i>1)tile(p[i-1][0]-w/2,p[i-1][1]-w/2,w,w)
-  }}
   westRoad([[40,228],[83,228],[200,259],[245,281],[228,312],[195,296],[107,414],[107,470],[110,481],[120,488],[150,491],[149,568],[95,580],[79,579],[79,414],[175,293],[37,255]]);
-  // Identifica os percursos substituídos pelo início da guia no mapa original.
-  const replaced=new Set(['188,183','530,183','530,236','656,632','626,580','671,606','1048,570','1168,570','846,741','1048,498']);
-  m.groundZones=m.groundZones.filter(z=>!z.spine||!replaced.has(Math.round(z.spine.x1)+','+Math.round(z.spine.y1)));
-  tile(81,136,49,49);
-  walk([[94,176],[94,154],[121,154],[220,202],[590,202]],17);
-  walk([[220,202],[265,245],[265,300]],16);
-  walk([[334,202],[476,179],[154,126],[113,109],[78,33]],13);
-  walk([[313,374],[445,445]],19);
-  walk([[347.5,393],[314,467]],14);
-  walk([[347.5,393],[347.5,416]],19);
-  walk([[590,202],[550,281],[550,368],[621,368]],15);
-  walk([[590,202],[621,260],[621,461.5],[584,461.5]],15);
-  walk([[524,333],[550,333]],12);
-  tile(530,351,32,24);
   const lot=m.asphaltPolygons.find(p=>p.id==='estacionamento_leste_a1');lot.points.splice(2,1,pt([644,560]),pt([627,560]),pt([573,603]),pt([570,631]));
-  walk([[518.5,651],[554,651],[574,633],[580,607],[633,567],[603,630],[574,633]],11);
   for(const [id,x,y] of [[2,120,326],[4,42,406],[6,160,457],[5,40,477],[10,590,312],[8,394,479]]){
    const t=m.trees.find(t=>t.id==='arvore_'+id);t.x=2*x;t.y=y*2-168;
   }
@@ -29203,8 +29170,52 @@ const LemaRoom=(()=>{
   const guard=CampusScene.actors.find(a=>a.species==='guard');
   guard.route=patrol.concat(patrol.slice(1,-1).reverse());guard.routeIndex=1;
  }
- paths.length=0;
- paths.push(...m.groundZones.filter(z=>z.surface==='pavers'));
+ // v159 — cada passeio é definido pelo eixo da guia em coordenadas do campus.
+ // Nas curvas, um disco de raio igual à meia largura une os pisos sem pontas.
+ m.groundZones=m.groundZones.filter(z=>z.surface!=='pavers'||!z.spine);
+ const pave=z=>m.groundZones.push({surface:'pavers',color:'#96998b',...z});
+ function walk(width,nodes,id){
+  const radius=width/2;
+  for(let i=1;i<nodes.length;i++){
+   const [x1,y1]=nodes[i-1],[x2,y2]=nodes[i];
+   const dx=x2-x1,dy=y2-y1,k=radius/Math.hypot(dx,dy),a=dy*k,b=-dx*k;
+   const points=[[x1+a,y1+b],[x1-a,y1-b],[x2-a,y2-b],[x2+a,y2+b]];
+   const x=Math.min(x1,x2)-Math.abs(a),y=Math.min(y1,y2)-Math.abs(b);
+   pave({id:i===1?id:undefined,points,x,y,w:Math.abs(dx)+2*Math.abs(a),h:Math.abs(dy)+2*Math.abs(b),tactile:true,spine:{x1,y1,x2,y2}});
+   if(i>1){
+    const ring=Array.from({length:24},(_,j)=>[x1+radius*Math.cos(j*Math.PI/12),y1+radius*Math.sin(j*Math.PI/12)]);
+    pave({points:ring,x:x1-radius,y:y1-radius,w:width,h:width});
+   }
+  }
+ }
+ // RU, alameda norte, faixa do Café e portaria fechada.
+ pave({x:160,y:104,w:100,h:100});
+ walk(34,[[160,184],[188,184],[188,140],[242,140],[440,236],[1180,236],[1354,108],[1400,108]]);
+ walk(32,[[440,236],[530,322],[530,418],[540,444]]);
+ walk(26,[[668,236],[916,195],[924,189],[916,184],[308,84],[226,50],[167,-59]]);
+ walk(44,[[1060,236],[1060,184]]);
+ walk(44,[[1060,20],[1060,104]],'acesso_cafe');
+ // A2: uma única travessa sul, com guia até o estacionamento do A1.
+ walk(44,[[890,236],[890,938]]);
+ walk(34,[[890,750],[1242,750]]);
+ walk(34,[[1180,236],[1242,352],[1242,874]]);
+ walk(34,[[1180,236],[1100,394],[1100,568],[1242,568]]);
+ walk(24,[[890,498],[1100,498]],'ligacao_estacionamento_norte_a2');
+ walk(34,[[1100,568],[1032,568]]);
+ // A3, entradas norte do A1 e conexão com as vagas.
+ walk(38,[[626,580],[695,618],[890,722]]);
+ walk(28,[[695,618],[624,742],[624,767]]);
+ walk(44,[[695,618],[695,938]]);
+ walk(38,[[695,860],[890,860]]);
+ // Contorno do Acadêmico e entrada principal.
+ walk(40,[[695,923],[418,923],[418,1067],[900,1067],[900,1166],[716,1166]]);
+ walk(54,[[716,1166],[716,1328]],'entrada_pedestres');
+ pave({x:689,y:1146,w:54,h:20});
+ // Administrativo, porta leste e volta pelo canteiro.
+ walk(34,[[1037,750],[1037,1138]]);
+ walk(24,[[1000,980],[1056,980]],'ligacao_estacionamento_leste');
+ walk(24,[[900,1138],[1108,1138],[1148,1098],[1160,1046],[1254,976],[1206,1092],[1148,1098]],'passeio_sul_adm');
+ const paths=m.groundZones.filter(z=>z.surface==='pavers');
  // Contorno da união dos passeios, inclusive na curva diagonal.
  const vertices=z=>z.points||[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
  const inside=(x,y)=>paths.some(z=>{
