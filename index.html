@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v153 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v154 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -23996,6 +23996,16 @@ drawAccessArrow(ctx, color) {
             ctx.fillStyle='#25372f';ctx.fillRect(x+10,y+5,2,2);ctx.fillRect(x+18,y+5,2,2);
         } else if(type==='npc_truco'){
             this.drawCafeStudent(ctx,x,y);
+        } else if (type === 'npc_ana') {
+            // Jaleco, crachá e cabelo preso.
+            const r=(a,b,c,d,col)=>{ctx.fillStyle=col;ctx.fillRect(x+a,y+b,c,d);};
+            for(const a of [7,16]){r(a,19,5,8,'#2d485e');r(a-1,25,7,3,'#203039');}
+            r(5,0,17,14,'#493027');r(20,3,5,5,'#59392d');r(22,6,4,10,'#493027');
+            r(8,3,12,9,'#d89f73');r(7,2,9,3,'#493027');r(6,3,4,5,'#493027');
+            r(11,6,2,2,'#30272a');r(17,6,2,2,'#30272a');r(13,10,4,1,'#934f42');
+            r(5,12,18,10,'#e8efea');r(11,12,6,9,'#18766d');r(13,14,2,8,'#d7e6df');
+            for(const a of [3,21]){r(a,13,4,6,'#c7d9dc');r(a,19,4,3,'#d89f73');}
+            r(16,15,4,4,'#49738e');r(17,16,2,1,'#f4dc8d');
         } else if (type === 'npc_aluna_loira') {
             // Aluna em pixel art: cabelo loiro comprido, camiseta e jeans.
             ctx.fillStyle='#293344';ctx.fillRect(x+6,y+22,7,6);ctx.fillRect(x+16,y+22,7,6);
@@ -25522,6 +25532,8 @@ canvas.addEventListener('pointermove', event => {
 });
 
 function interactionDistance(obj, px, py) {
+    // Não oferecer uma conversa através da divisória de uma sala vizinha.
+    if(obj.roomBounds && (py+5 < obj.roomBounds.y || py+5 >= obj.roomBounds.y+obj.roomBounds.h))return Infinity;
     // Em mesas largas, o jogador também pode conversar pelas laterais.
     const dx = Math.max(0, Math.abs(px - (obj.x + obj.w / 2)) - (obj.interactionSpan || 0) / 2);
     const dy = Math.max(0, Math.abs(py - (obj.y + obj.h / 2)) - (obj.interactionHeight || 0) / 2);
@@ -27901,12 +27913,6 @@ return {state:s,target};
   const female=['0011100','0011100','0000000','0011100','0111110','0111110','1111111','1111111','0111110','0111110','0010100','0010100','0010100'];
   [male,female].forEach((sprite,i)=>sprite.forEach((row,y)=>[...row].forEach((p,x)=>{if(p==='1')g.fillRect(o.x+i*16+x*2,o.y+y*2,2,2);})));g.restore();
  };
- const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
- const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
- const out=[];
- for(let i=0;i<xs.length;i++)for(let j=0;j<ys.length-1;j++)if(full(i-1,j)!==full(i,j))out.push([xs[i],ys[j],xs[i],ys[j+1]]);
- for(let j=0;j<ys.length;j++)for(let i=0;i<xs.length-1;i++)if(full(i,j-1)!==full(i,j))out.push([xs[i],ys[j],xs[i+1],ys[j]]);
- m.wallOutline=out;
 })();
 </script>
 <script>
@@ -28092,6 +28098,75 @@ const LemaRoom=(()=>{
   const r=m.rooms.find(r=>r.id===roomId).bounds,o=m.interactables.find(o=>o.id===objectId);
   o.x=Math.round(r.x+(r.w-o.w)/2);o.y=Math.round(r.y+(r.h-o.h)/2);
  }
+ // v154 — um módulo a mais em cada ala, mantendo a escada no lugar.
+ const extra=68,wall=(x,y,w,h)=>({...m.buildings.find(b=>b.wall),x,y,w,h});
+ const cut=x=>x<190?662:634;
+ const extend=o=>{
+  const y=cut(o.x);
+  if(o.y>=y)o.y+=extra;
+  else if(o.y+o.h>y)o.h+=extra;
+ };
+ m.height+=extra;
+ // As duas paredes junto às novas portas são refeitas com os vãos abaixo.
+ m.buildings=m.buildings.filter(o=>!(o.wall&&((o.x===132&&o.y===634)||(o.x===382&&o.y===618))));
+ for(const list of [m.buildings,m.groundZones,m.footprint,m.corridors,m.passages,m.interactables,m.mapLabels])list.forEach(extend);
+ for(const r of m.rooms){extend(r.bounds);extend(r.entrance);}
+ for(const d of m.doors)if(d.kind==='door'){d.y+=extra;d.activation.y+=extra;}
+ m.mapLabels.find(l=>l.text==='ÁREA TÉCNICA').y-=extra/2;
+ for(const lab of [MAPS.laoc_interno,MAPS.lema_interno]){
+  const exit=lab.doors.find(d=>d.targetMap===m.id);
+  exit.spawnY+=extra;
+ }
+ m.groundZones.find(z=>z.x===142&&z.y===382).h+=extra;
+ m.buildings.push(wall(132,634,10,40),wall(42,666,90,8),wall(132,722,10,8),
+  wall(382,618,10,22),wall(382,688,10,26),wall(298,694,94,8));
+ const addRoom=(id,bounds,x,y,color)=>{
+  const entrance={x,y,w:10,h:48};
+  m.passages.push({...entrance,id:'porta_'+id});
+  m.rooms.push({id,bounds,entrance});
+  m.groundZones.push({...bounds,color});
+ };
+ addRoom('ana',{x:42,y:674,w:90,h:56},132,674,'#64748b');
+ addRoom('geotopo',{x:310,y:634,w:72,h:60},382,640,'#788596');
+ // Marcador sobre um mapa dobrado, com rio e áreas verdes.
+ ICON_ART.geotopo='.....rrr....|....rrrrr...|....rwwwr...|....rwwwr...|.gg.rrrrr.g.|gggg.rrr.ggg|ggbgg.r.gggg|gwbbwwwwggwg|gwwbbgggwwwg|ggwwbbbbgggg|.ggwggwbbwg.|..g....gb...';
+ ICON_BY_ID.a3_geotopo='geotopo';
+ m.interactables.push(
+  {id:'a3_ana',x:73,y:696,w:28,h:28,type:'npc_ana',label:'ANA'},
+  {id:'a3_geotopo',x:332,y:650,w:28,h:28,type:'totem',label:'GEOTOPO'});
+ DIALOG_DATA.a3_ana={zone:'A3 — 2º Andar',speaker:'ANA',tag:'TÉCNICA DO LABORATÓRIO DE TELECOMUNICAÇÕES',pages:[
+  'Oi! Eu sou a Ana, técnica do Laboratório de Telecomunicações. Dou suporte aos professores e estudantes do curso nas atividades do laboratório. Se precisar de ajuda com os equipamentos, pode me chamar!']};
+ DIALOG_DATA.a3_geotopo={zone:'A3 — 2º Andar',speaker:'GEOTOPO',tag:'GEOPROCESSAMENTO E TOPOGRAFIA',pages:[
+  'O GEOTOPO (Laboratório de Geoprocessamento e Topografia) é um laboratório de ensino, pesquisa e extensão voltado às áreas de geoprocessamento, topografia, cartografia e mapeamento.']};
+ locationNotes[m.id][1]='Encontre a Ana entre o Lab. de Telecomunicações e o LEMA. Na ala leste, o GEOTOPO fica entre o GPTEC e o LAOC.';
+ for(const id of ['ana','geotopo','gptec']){
+  const point=m.interactables.find(o=>o.id==='a3_'+id);
+  point.roomBounds=m.rooms.find(r=>r.id===id).bounds;
+  if(Quest.state.found.includes(point.id))discoveries.add(point.id);
+ }
+ canvas.addEventListener('click',e=>{
+  const o=nearestInteractable;
+  if(currentMap!==m||!o?.roomBounds||dialogState.active||!textModal.classList.contains('hidden')||document.getElementById('quest-dialog').open)return;
+  const p=canvasWorldPoint(e);
+  if(p.x>=o.x-4&&p.x<=o.x+o.w+4&&p.y>=o.y-14&&p.y<=o.y+o.h+4)handleAction();
+ });
+ const saved=Quest.state;
+ if(saved.map===m.id&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
+  player.x=saved.x;player.y=saved.y;
+  if(!saved.a3SecondExpanded&&player.y+17>=cut(player.x+12))player.y+=extra;
+  if(!canMoveTo(player.x,player.y)||m.doors.some(d=>rectsOverlap(player,d.activation||d))){
+   Object.assign(player,player.x<190?{x:154,y:688}:{x:396,y:726});
+  }
+  refreshLocation();updateCamera();updateProximity();
+ }
+ saved.a3SecondExpanded=true;
+ updateDiscovery();
+ const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
+ const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
+ const out=[];
+ for(let i=0;i<xs.length;i++)for(let j=0;j<ys.length-1;j++)if(full(i-1,j)!==full(i,j))out.push([xs[i],ys[j],xs[i],ys[j+1]]);
+ for(let j=0;j<ys.length;j++)for(let i=0;i<xs.length-1;i++)if(full(i,j-1)!==full(i,j))out.push([xs[i],ys[j],xs[i+1],ys[j]]);
+ m.wallOutline=out;
 })();
 </script>
 <script>
