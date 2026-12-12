@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v162 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v163 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -27754,7 +27754,11 @@ return {state:s,target};
  const dx=870-(px+443*c-52*s),dy=755-(py+443*s+52*c);
  // Amplia apenas a faixa de cobertura acadêmica: 26 → 52 pixels, sem mover a fachada sul.
  const academic=m.buildings.find(b=>b.buildingId==='a1'&&b.x===445);academic.y-=26;academic.h+=26;
- const a1Outline=m.a1RoofOutline.map(e=>e.map((v,i)=>i%2&&v===965?939:v));m.a1RoofOutline=a1Outline;m.buildingOutlines.a1=a1Outline;
+ // A ala administrativa avança até a calçada sul, mantendo as portas.
+ const adm=m.buildings.find(b=>b.buildingId==='a1'&&b.x===930);
+ const oldSouth=adm.y+adm.h,newSouth=1196;
+ adm.h=newSouth-adm.y;
+ const a1Outline=m.a1RoofOutline.map(e=>e.map((v,i)=>i%2?(v===965?939:v===oldSouth?newSouth:v):v));m.a1RoofOutline=a1Outline;m.buildingOutlines.a1=a1Outline;
  for(const l of m.mapLabels)if(l.buildingId==='a1'&&!l.vertical)l.y-=13;
  for(const d of m.doors)if(d.targetMap==='predio_a1_1andar'&&d.accessDirection==='south')d.y-=26;
  for(const d of MAPS.predio_a1_1andar.doors)if(d.targetMap==='campus_externo'&&d.label.startsWith('SAÍDA SUPERIOR'))d.spawnY-=26;
@@ -29035,13 +29039,15 @@ const LemaRoom=(()=>{
   [1278,690],[1358,690],...arc(1218,1174,140,0,Math.PI/2).map(([x,y])=>[x,1174+(y-1174)*220/140]),
   [1004,1394],[1004,1234],[1218,1234],...arc(1218,1174,60,Math.PI/2,0)
  ]};
+ // Abertura ao sul entre o passeio do prédio e o canteiro.
  const parking={id:'estacionamento_leste_a1',color:asphalt,points:[
-  [1064,872],[1288,872],[1288,1094],[1064,1094],
-  ...arc(1064,1084,10,Math.PI/2,Math.PI,8),[1054,882],...arc(1064,882,10,Math.PI,Math.PI*1.5,8)
+  [1064,872],[1288,872],[1288,940],[1256,940],[1138,1116],
+  [1138,1200],[1120,1200],[1108,1238],[1048,1238],[1054,1200],
+  [1054,882],...arc(1064,882,10,Math.PI,Math.PI*1.5,8)
  ]};
  m.asphaltPolygons.push(road,parking);
- // v156 — seis vagas junto ao passeio e duas perpendiculares no extremo norte.
- const spaces=Array.from({length:6},(_,i)=>({x:1066,y:887+i*32,w:60,h:26}));
+ // Quatro vagas junto ao passeio e duas perpendiculares no extremo norte.
+ const spaces=Array.from({length:4},(_,i)=>({x:1066,y:887+i*32,w:60,h:26}));
  for(const x of [1175,1207])spaces.push({x,y:879,w:26,h:60});
  m.parkingSlots.push(...spaces);
  // v149 — duas entradas de veículos ladeiam o passeio central da portaria.
@@ -29050,7 +29056,7 @@ const LemaRoom=(()=>{
  const west=m.buildings.find(b=>b.id==='muro_oeste'),east=m.buildings.find(b=>b.id==='muro_leste');
  street.w=m.width;east.w=m.width-east.x;
  const lot=m.groundZones.find(z=>z.surface==='asphalt'&&z.y===1088);
- // Dobra a profundidade do pátio, preservando as dimensões da portaria e da rua.
+ // Mantém a profundidade ampliada do pátio e ajusta as vagas da entrada.
  const extra=lot.h;
  lot.h*=2;
  street.y+=extra;
@@ -29060,10 +29066,14 @@ const LemaRoom=(()=>{
  const guard=CampusScene.actors.find(o=>o.species==='guard');
  guard.y+=extra/2;
  for(const slot of m.parkingSlots){
-  if(slot.y===1105)slot.h*=2;
-  if(slot.y===1193){slot.y+=extra-slot.h;slot.h*=2;}
+  if(slot.y===1105)slot.h=51;
+  if(slot.y===1193){slot.y=1328;slot.h=52;}
  }
+ // O gramado acompanha a nova fachada até o passeio sul.
  const driveY=lot.y+lot.h,mid=entry.spine.x1;
+ const southEdge=1200;
+ m.groundZones.push({...lot,y:southEdge,h:driveY-southEdge});
+ lot.w=920-lot.x;lot.h=southEdge-lot.y;
  for(const [side,wall,x,end] of [['oeste',west,west.x+west.w,entry.x],['leste',east,entry.x+entry.w,east.x]]){
   m.groundZones.push({id:'acesso_viario_'+side,x,y:driveY,w:end-x,h:street.y-driveY,color:asphalt,surface:'asphalt',tactile:false});
   const y=wall.y+wall.h,left=wall.x,right=left+wall.w;
@@ -29089,7 +29099,7 @@ const LemaRoom=(()=>{
  // A única árvore sobre as novas vagas passa para o gramado externo à via.
  const tree=m.trees.find(t=>t.id==='arvore_16');tree.x=1398;
  const colors=['#709ba8','#b4976d','#a96b68','#a96b68'];
- for(const [j,i] of [0,1,4,6].entries()){
+ for(const [j,i] of [0,1,2,4].entries()){
   const slot=spaces[i],vertical=slot.h>slot.w,w=vertical?18:40,h=vertical?40:18;
   m.buildings.push({id:'carro_leste_'+i,x:slot.x+(slot.w-w)/2,y:slot.y+(slot.h-h)/2,w,h,vertical,kind:'parked_car',technical:true,color:colors[j],border:'#263d3c'});
  }
@@ -29179,7 +29189,6 @@ const LemaRoom=(()=>{
   function westRoad(p){road('via_oeste_a3_ru',p.map(pt))}
   // Pátio entre o RU e o A3, com entrada pela via oeste.
   westRoad([[40,228],[80,228],[80,212],[203,212],[207,213],[209,216],[209,264],[245,281],[228,312],[195,296],[107,414],[107,470],[110,481],[120,488],[150,491],[149,568],[95,580],[79,579],[79,414],[175,293],[182,274],[42,274],[39,272]]);
-  const lot=m.asphaltPolygons.find(p=>p.id==='estacionamento_leste_a1');lot.points.splice(2,1,pt([644,560]),pt([627,560]),pt([573,603]),pt([570,631]));
   for(const [id,x,y] of [[2,120,326],[4,42,406],[6,160,457],[5,40,477],[10,590,312],[8,394,479]]){
    const t=m.trees.find(t=>t.id==='arvore_'+id);t.x=2*x;t.y=y*2-168;
   }
@@ -29236,7 +29245,8 @@ const LemaRoom=(()=>{
  walk(24,[[1000,980],[1056,980]],'ligacao_estacionamento_leste');
  // A guia acompanha o arco interno da via (raio 60), com recuo constante de 22.
  const curvaAdm=arc(1218,1174,38,Math.PI/2,0);
- walk(24,[[900,1212],[1152,1212],...curvaAdm,[1256,976],[1160,1046],[1152,1084],[1152,1212]],'passeio_sul_adm');
+ walk(24,[[900,1212],[1052,1212]],'passeio_sul_adm');
+ walk(24,[[1116,1212],[1152,1212],...curvaAdm,[1256,1148],[1260,956],[1152,1124],[1152,1212]],'canteiro_sudeste');
  const paths=m.groundZones.filter(z=>z.surface==='pavers');
  // Contorno da união dos passeios, inclusive na curva diagonal.
  const vertices=z=>z.points||[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
@@ -29287,6 +29297,9 @@ const LemaRoom=(()=>{
  if(currentMap===m){
   const {map,x,y}=Quest.state;
   if(map===m.id&&Number.isFinite(x)&&Number.isFinite(y)&&(y<500||y>1088)&&canMoveTo(x,y))Object.assign(player,{x,y});
+  if(map===m.id&&x>=910&&x<1000&&y>1101&&y<1186&&!canMoveTo(x,y)){
+   Object.assign(player,{x:1025,y:1195});
+  }
   if(!canMoveTo(player.x,player.y)){
    if(player.y>1088)Object.assign(player,campusStart);
    else {player.x=player.x>1360?1356:1048;player.y=player.x===1356?94:62;}
