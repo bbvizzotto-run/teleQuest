@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v167** — Novo acesso diagonal entre a via norte e o estacionamento do RU, com curvas nas junções e a estátua de Pedro Pampa no gramado a leste do acesso.
+**v168** — No LEMA, Herick se apresenta como egresso da Telecom e mestrando do PPGEE e convida o calouro para o desafio de alinhamento de antenas.
 
 ## Como jogar
 
@@ -44,7 +44,7 @@ As instruções específicas de cada desafio aparecem durante o jogo. As zonas d
 
 ## Arquivos
 
-- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v167.html`.
+- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v168.html`.
 - `README.md`: apresentação e instruções de execução.
 
 As próximas alterações podem ser feitas diretamente em `index.html`. Este repositório contém a versão consolidada atual, sem as cópias históricas numeradas e arquivos temporários de desenvolvimento.
