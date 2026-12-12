@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v149 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v150 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -24099,11 +24099,12 @@ drawAccessArrow(ctx, color) {
             ctx.fillRect(x + 8, y + 6, w - 16, 12);
         }
 
-        // Indicador "!" discreto e bem espaçado
-        ctx.fillStyle = isNear ? "#5eead4" : "#fbbf24";
-        ctx.font = 'bold 13px system-ui';
         ctx.textAlign = "center";
-        ctx.fillText("!", x + w / 2, (obj.labelLines ? visualTop-(obj.labelLines.length*12+4)-8 : visualTop-16) + pulse);
+        if (isNear) {
+            ctx.fillStyle = "#5eead4";
+            ctx.font = 'bold 13px system-ui';
+            ctx.fillText("!", x + w / 2, (obj.labelLines ? visualTop-(obj.labelLines.length*12+4)-8 : visualTop-16) + pulse);
+        }
 
         if (obj.hideLabel) return;
 
@@ -26001,7 +26002,7 @@ function drawMinimap() {
             g.fillStyle=near?'#224838':'#1e293b';g.fillRect(x+w/2-labelWidth/2,y-20,labelWidth,15);
             g.fillStyle=near?'#fff3bd':'#eef3ec';g.fillText(o.label,x+w/2,y-9);
         }
-        g.fillStyle='#f5ce79';g.fillText('!',x+w/2,y-27+Math.sin(tick*.08)*2);
+        if(near){g.fillStyle='#f5ce79';g.fillText('!',x+w/2,y-27+Math.sin(tick*.08)*2);}
         g.restore();
     };
 })();
@@ -26071,7 +26072,10 @@ function drawMinimap() {
   g.font='bold 10px monospace';g.textAlign='center';const labelWidth=g.measureText(o.label).width+12;
   g.fillStyle=near?'#224838':'#1e293b';g.fillRect(-labelWidth/2,-8,labelWidth,15);
   g.fillStyle=near?'#fff3bd':'#eef3ec';g.fillText(o.label,0,3);g.restore();
-  g.font='bold 13px monospace';g.textAlign='center';g.fillStyle='#f5ce79';g.fillText('!',x-25,y+h/2+Math.sin(tick*.08)*2);
+  if(near){
+   g.font='bold 13px monospace';g.textAlign='center';g.fillStyle='#f5ce79';
+   g.fillText('!',x-25,y+h/2+Math.sin(tick*.08)*2);
+  }
   g.restore();
  };
  canvas.addEventListener('click',ev=>{
@@ -27943,7 +27947,8 @@ const LemaRoom=(()=>{
   if(o.type==='lema_rack')rack(g,v,tick);else chamber(g,v.x,v.y,v.w,v.h);
   g.font='bold 9px monospace';g.textAlign='center';const w=g.measureText(o.label).width+10;
   g.fillStyle=near?'#224838':'#1e293b';g.fillRect(v.x+v.w/2-w/2,v.y-19,w,14);g.fillStyle='#edf1de';g.fillText(o.label,v.x+v.w/2,v.y-9);
-  g.fillStyle='#f5ce79';g.fillText('!',v.x+v.w/2,v.y-25+Math.sin(tick*.08)*2);g.restore();
+  if(near){g.fillStyle='#f5ce79';g.fillText('!',v.x+v.w/2,v.y-25+Math.sin(tick*.08)*2);}
+  g.restore();
  };
  function drawTourScene(g){
   g.save();g.fillStyle='#203c36';g.fillRect(0,0,320,120);g.fillStyle='#94a3b8';g.fillRect(0,14,320,106);
