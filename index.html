@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v171 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v172 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29474,6 +29474,44 @@ const LemaRoom=(()=>{
  DIALOG_DATA.a1_espaco_mate={zone:'A1 Acadêmico — Térreo',speaker:'PREPARE TEU MATE',tag:'ESPAÇO DO MATE',pages:[
   'Prepare teu Mate, aqui você encontra água quente e um tanque para lavar sua cuia.'
  ]};
+ // Apenas as saídas entre Convivência e Mate e em frente ao LEA.
+ const patio=MAPS.campus_externo,left=616,right=712,width=right-left,axis=(left+right)/2;
+ const north=m.doors.find(d=>d.x===630&&d.y===380);
+ const south=m.doors.find(d=>d.x===620&&d.y===666);
+ const base=m.groundZones.find(z=>z.x===50&&z.y===380);
+ const upper=m.groundZones.find(z=>z.x===left&&z.y===392);
+ const lower=m.groundZones.find(z=>z.x===left&&z.y===560);
+ // Metade da profundidade de cada corredor até a alameda central.
+ const top=upper.y+upper.h/2,bottom=lower.y+lower.h/2;
+ Object.assign(north,{x:left,y:top-8,w:width,h:16});
+ Object.assign(south,{x:left,y:bottom-8,w:width,h:16});
+ for(const d of [north,south]){
+  const inset=(width-52)/2;
+  d.activation={x:left+inset,y:d.y,w:52,h:d.h};
+  for(const x of [left,right-inset])m.buildings.push({x,y:d.y+2,w:inset,h:12,color:"#54685f",border:"#81978b"});
+ }
+ m.groundZones.splice(m.groundZones.indexOf(base),1,
+  {...base,w:left-base.x},{...base,x:right,w:base.x+base.w-right});
+ Object.assign(upper,{y:top,w:width,h:484-top});
+ Object.assign(lower,{w:width,h:bottom-lower.y});
+ // Alinha os quatro cantos com as paredes das salas vizinhas.
+ const edge=(x,y)=>m.buildings.find(b=>b.wall&&b.x===x&&b.y===y);
+ edge(50,380).w=left-50;
+ edge(50,668).w=left-50;
+ Object.assign(edge(730,668),{x:right,w:1109-right});
+ edge(724,560).x=right;
+ Object.assign(edge(736,560),{x:right+12,w:764-right-12});
+ const lea=m.rooms.find(r=>r.id==='lea');
+ lea.x-=12;lea.w+=12;
+ for(const d of patio.doors.filter(d=>d.targetMap===m.id&&d.x===665)){
+  d.spawnX=axis-player.w/2;
+  d.spawnY=d.accessDirection==='south'?top+16:bottom-player.h-16;
+ }
+ if(currentMap===m&&player.x+player.w>left&&player.x<right+12&&player.y>=380&&player.y<680&&
+   (!canMoveTo(player.x,player.y)||rectsOverlap(player,north)||rectsOverlap(player,south))){
+  Object.assign(player,{x:axis-player.w/2,y:player.y<484?top+16:bottom-player.h-16});
+  releaseKeys();updateCamera();
+ }
  // Contorno da união das paredes: portas livres e emendas contínuas.
  const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
  const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
