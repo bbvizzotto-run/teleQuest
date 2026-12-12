@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v165 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v166 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29232,7 +29232,7 @@ const LemaRoom=(()=>{
   const pt=([x,y])=>[2*x,2*y-168];
   function westRoad(p){road('via_oeste_a3_ru',p.map(pt))}
   // Pátio entre o RU e o A3, com entrada pela via oeste.
-  westRoad([[40,228],[80,228],[80,212],[203,212],[207,213],[209,216],[209,264],[245,281],[228,312],[195,296],[107,414],[107,470],[110,481],[120,488],[150,491],[149,568],[95,580],[79,579],[79,414],[175,293],[182,274],[42,274],[39,272]]);
+  westRoad([[40,228],[80,228],[80,212],[203,212],[207,213],[210,215],[246,248],[248,252],[248,255],[244,280],[228,312],[195,296],[107,414],[107,470],[110,481],[120,488],[150,491],[149,568],[95,580],[79,579],[79,414],[175,293],[182,274],[42,274],[39,272]]);
   for(const [id,x,y] of [[2,120,326],[4,42,406],[6,160,457],[5,40,477],[10,590,312],[8,394,479]]){
    const t=m.trees.find(t=>t.id==='arvore_'+id);t.x=2*x;t.y=y*2-168;
   }
@@ -29271,7 +29271,9 @@ const LemaRoom=(()=>{
  pave({x:868,y:163,w:44,h:18,points:[[868,163.2],[912,170.4],[912,181],[868,181]]});
  walk(44,[[890,180],[890,938]]);
  walk(34,[[890,750],[1242,750]]);
- walk(34,[[1180,236],[1242,352],[1242,874]]);
+ // Curva tangente à lateral leste, com a guia ligada à diagonal da portaria.
+ const curvaLeste=arc(1188,233,54,-Math.acos(42/54),0);
+ walk(34,[...curvaLeste,[1242,874]]);
  walk(34,[[1180,236],[1100,394],[1100,568],[1242,568]]);
  walk(24,[[890,498],[1100,498]],'ligacao_estacionamento_norte_a2');
  walk(34,[[1100,568],[1032,568]]);
