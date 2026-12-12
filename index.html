@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v150 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v151 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25465,6 +25465,12 @@ canvas.addEventListener('pointermove', event => {
     canvas.style.cursor = buildingInteractionAt(point.x, point.y)||dog||cafeStudentAt(point)||campusGuardAt(point) ? 'pointer' : 'default';
 });
 
+function interactionDistance(obj, px, py) {
+    // Em mesas largas, o jogador também pode conversar pelas laterais.
+    const dx = Math.max(0, Math.abs(px - (obj.x + obj.w / 2)) - (obj.interactionSpan || 0) / 2);
+    return Math.hypot(dx, py - (obj.y + obj.h / 2));
+}
+
 function updateProximity() {
     nearestInteractable = null;
     let minDist = 64;
@@ -25472,9 +25478,7 @@ function updateProximity() {
     const py = player.y + player.h / 2;
 
     for (const obj of [...currentMap.interactables,...(currentMap.isOutdoor?CampusScene.actors.filter(a=>['student','dog','guard'].includes(a.species)):[])]) {
-        const ox = obj.x + obj.w / 2;
-        const oy = obj.y + obj.h / 2;
-        const dist = Math.hypot(px - ox, py - oy);
+        const dist = interactionDistance(obj, px, py);
         if (dist < minDist) {
             minDist = dist;
             nearestInteractable = obj;
@@ -26079,8 +26083,8 @@ function drawMinimap() {
   g.restore();
  };
  canvas.addEventListener('click',ev=>{
-  if(currentMap.id!=='coordenacao_interno'||dialogState.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;
-  const p=canvasWorldPoint(ev),o=currentMap.interactables.find(o=>p.x>=o.x-(o.deskOrientation==='west'?20:0)&&p.x<=o.x+o.w&&p.y>=o.y-(o.deskOrientation==='west'?0:20)&&p.y<=o.y+o.h&&Math.hypot(player.x+12-o.x-o.w/2,player.y+12-o.y-o.h/2)<64);
+  if(!['coordenacao_interno','professores_325_interno'].includes(currentMap.id)||dialogState.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;
+  const p=canvasWorldPoint(ev),o=currentMap.interactables.find(o=>p.x>=o.x-(o.deskOrientation==='west'?20:0)&&p.x<=o.x+o.w&&p.y>=o.y-(o.deskOrientation==='west'?0:20)&&p.y<=o.y+o.h&&interactionDistance(o,player.x+12,player.y+12)<64);
   if(o){nearestInteractable=o;handleAction();}
  });
 })();
@@ -28716,25 +28720,26 @@ const LemaRoom=(()=>{
  const inside={id:'professores_325_interno',name:'Sala A1-325 · Professores de Telecom',width:base.width,height:base.height,isOutdoor:false,bgColor:base.bgColor,
   groundZones:base.groundZones.map(o=>({...o})),
   buildings:[wall(24,24,396,12),wall(408,24,12,272),wall(24,24,12,194),wall(24,266,12,30),wall(24,284,396,12),
-   {id:'armario_a1325',x:76,y:208,w:60,h:45,kind:'office_cabinet',color:'#aaa78c'}],
+   {id:'armario_a1325',x:190,y:44,w:60,h:45,kind:'office_cabinet',color:'#aaa78c'}],
   doors:[{id:'saida_professores_325',x:24,y:218,w:12,h:48,activation:{x:30,y:220,w:12,h:44},kind:'door',accessDirection:'west',label:'Voltar ao A1 · 3º andar',targetMap:m.id,spawnX:1384,spawnY:234}],
   interactables:[],trees:[],passages:[],corridors:[],rooms:[],decorations:[],
   mapLabels:[{x:224,y:277,text:'A1-325 · ENG. DE TELECOMUNICAÇÕES',font:'bold 9px monospace',color:'#334f42'}],minimapLabels:[{x:224,y:165,text:'A1-325'}]};
  const desks=[
-  {id:'professor_fabiano_castoldi',name:'Fabiano Castoldi',x:76,y:68,lines:['PROF. FABIANO','CASTOLDI'],shirt:'#496d94',hair:'#493b2f',skin:'#deb18b',phase:0},
-  {id:'professor_eliezer_soares_flores',name:'Eliezer Soares Flores',x:252,y:68,lines:['PROF. ELIEZER','SOARES FLORES'],shirt:'#6b8953',hair:'#373831',skin:'#d8aa85',phase:20},
-  {id:'professor_jorge_pedraza_arpasi',name:'Jorge Pedraza Arpasi',x:252,y:188,lines:['PROF. JORGE','PEDRAZA ARPASI'],shirt:'#95704e',hair:'#30332e',skin:'#c99a75',phase:40}
+  {id:'professor_eliezer_soares_flores',name:'Eliézer Soares Flores',x:76,y:68,shirt:'#496d94',hair:'#493b2f',skin:'#deb18b',phase:0,
+   speech:'Eu sou prof. Eliézer Flores e trabalho no curso de Telecom, sou Eng. de Computação e trabalho com Visão Computacional, você pode me encontrar por aqui ou no LAPIA'},
+  {id:'professor_jorge_pedraza_arpasi',name:'Jorge Pedraza Arpasi',x:252,y:68,shirt:'#6b8953',hair:'#373831',skin:'#d8aa85',phase:20,
+   speech:'Meu nome é Jorge Pedraza Arpasi, bem vindo Calouro, sou Matemático e você poderá ter aulas de cálculo comigo'},
+  {id:'professor_fabiano_castoldi',name:'Fabiano Castoldi',x:252,y:188,shirt:'#95704e',hair:'#30332e',skin:'#c99a75',phase:40,
+   speech:'Bom dia Calouro, sou prof. Fabiano Castoldi, trabalho com processamento de sinais, venha tirar suas dúvidas na sala de permanência quando tiver dificuldades'}
  ];
- for(const p of desks)inside.buildings.push({id:p.id,x:p.x,y:p.y,w:112,h:78,kind:'office_workstation',a1325:true,nameLines:p.lines,staff:{id:p.id,name:p.name,shirt:p.shirt,hair:p.hair,skin:p.skin,phase:p.phase}});
+ for(const {id,name,x,y,speech,...appearance} of desks){
+  inside.interactables.push({id,x,y,w:112,h:78,interactionSpan:64,type:'laoc_teacher',
+   label:'Prof. '+name.split(' ')[0],staff:{id,name,...appearance}});
+  DIALOG_DATA[id]={zone:'Sala A1-325 · Professores de Telecom',speaker:'Prof. '+name,tag:'ENGENHARIA DE TELECOMUNICAÇÕES',pages:[speech]};
+  if(Quest.state.found.includes(id))discoveries.add(id);
+ }
  MAPS[inside.id]=inside;
- locationNotes[inside.id]=['Sala A1-325 · Professores de Telecom','Sala de permanência dos professores Fabiano Castoldi, Eliezer Soares Flores e Jorge Pedraza Arpasi, do curso de Engenharia de Telecomunicações.'];
- // Identificação fixa nas mesas; as falas serão acrescentadas após o envio dos textos.
- const furniture=SpriteRenderer.drawFurniture;
- SpriteRenderer.drawFurniture=function(g,o,tick){
-  furniture.call(this,g,o,tick);if(!o.a1325)return;
-  g.save();g.fillStyle='#1e293b';g.fillRect(o.x,o.y-24,o.w,20);g.fillStyle='#eef3ec';g.font='bold 8px monospace';g.textAlign='center';
-  g.fillText(o.nameLines[0],o.x+o.w/2,o.y-16,o.w-6);g.fillText(o.nameLines[1],o.x+o.w/2,o.y-6,o.w-6);g.restore();
- };
+ locationNotes[inside.id]=[inside.name,'Sala de permanência dos professores Eliézer Soares Flores, Jorge Pedraza Arpasi e Fabiano Castoldi, do curso de Engenharia de Telecomunicações.'];
  const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
  const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
  const outline=[];
