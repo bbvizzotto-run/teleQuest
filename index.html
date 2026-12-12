@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v156 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v157 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25367,7 +25367,7 @@ function openDialog(data) {
     dialogState.pages = data.pages;
     dialogState.pageIndex = 0;
 
-    dialogSpeaker.textContent = data.speaker;
+    dialogSpeaker.textContent = data.dialogTitle || data.speaker;
     dialogTag.textContent = data.tag;
 
     if (data.linkUrl) {
@@ -28141,7 +28141,9 @@ const LemaRoom=(()=>{
  m.interactables.push(
   {id:'a3_ana',x:73,y:696,w:28,h:28,type:'npc_ana',label:'ANA'},
   {id:'a3_geotopo',x:332,y:650,w:28,h:28,type:'totem',label:'GEOTOPO'});
- DIALOG_DATA.a3_ana={zone:'A3 — 2º Andar',speaker:'ANA',tag:'TÉCNICA DO LABORATÓRIO DE TELECOMUNICAÇÕES',pages:[
+ DIALOG_DATA.a3_ana={zone:'A3 — 2º Andar',speaker:'ANA',dialogTitle:'Ana Carolina Timm Classen',
+  tag:'TÉCNICA DO LABORATÓRIO DE TELECOMUNICAÇÕES',
+  linkUrl:'https://sites.unipampa.edu.br/labeet/lab-telecomunicacoes/',linkText:'SITE DO LABORATÓRIO',pages:[
   'Oi! Eu sou a Ana, técnica do Laboratório de Telecomunicações. Dou suporte aos professores e estudantes do curso nas atividades do laboratório. Se precisar de ajuda com os equipamentos, pode me chamar!']};
  DIALOG_DATA.a3_geotopo={zone:'A3 — 2º Andar',speaker:'GEOTOPO',tag:'GEOPROCESSAMENTO E TOPOGRAFIA',pages:[
   'O GEOTOPO (Laboratório de Geoprocessamento e Topografia) é um laboratório de ensino, pesquisa e extensão voltado às áreas de geoprocessamento, topografia, cartografia e mapeamento.']};
