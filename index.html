@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v169 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v170 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -24138,7 +24138,7 @@ drawAccessArrow(ctx, color) {
 
         // Rótulo com fundo escuro translúcido
         const lines = obj.labelLines || [obj.label];
-        ctx.font = 'bold 11px system-ui';
+        ctx.font = obj.labelFont || 'bold 11px system-ui';
         const textW = Math.max(...lines.map(label=>ctx.measureText(label).width));
         const boxW = textW + 8;
         const boxH = lines.length===1 ? 16 : lines.length*12+4;
@@ -27960,6 +27960,25 @@ return {state:s,target};
  m.passages.push({...entrance,id:'porta_banheiros_a3_1'});m.rooms=[...(m.rooms||[]),{id:'banheiros',bounds,entrance}];
  m.groundZones.push({...bounds,color:'#788596'},{x:202,y:533,w:50,h:12,color:'#788596'});
  m.decorations=[...(m.decorations||[]),{type:'wc_symbol',x:229,y:503}];
+ // Laboratório de ensino abaixo do LEMAC, com entrada pelo corredor leste.
+ const lab='a3_metalografia',room={x:279,y:285,w:54,h:104},opening={x:333,y:337,w:11,h:42};
+ m.buildings.find(b=>b.x===279&&b.y===275).w=98;
+ Object.assign(m.buildings.find(b=>b.x===385&&b.y===275),{x:428,w:10});
+ m.passages.find(p=>p.x===334&&p.y===275).x=377;
+ m.buildings.push({...ref,x:333,y:285,w:11,h:52},{...ref,x:333,y:379,w:11,h:21},{...ref,x:279,y:389,w:54,h:11});
+ m.rooms.push({id:'metalografia',bounds:room,entrance:opening});
+ m.groundZones.push({...room,color:'#788596'});
+ m.passages.push({...opening,id:'porta_metalografia'});
+ // Forno de tratamento térmico com câmara aquecida e painel lateral.
+ ICON_ART.forno='...cc.......|...kk.......|.kkkkkkkkkk.|.kcccccccck.|.krrrrrrkgk.|.kryyyyrkkk.|.krywwyrkyk.|.kryyyyrkkk.|.krrrrrrkck.|.kkkkkkkkkk.|..kk....kk..|............';
+ ICON_BY_ID[lab]='forno';
+ m.interactables.push({id:lab,x:292,y:330,w:28,h:28,type:'totem',labelFont:'bold 9px system-ui',label:'LAB. ENSINO',labelLines:['LAB.','ENSINO'],roomBounds:room});
+ DIALOG_DATA[lab]={zone:'A3 · Térreo',speaker:'Laboratório de Ensino',tag:'A3 · TÉRREO',pages:[
+  'Laboratório de Metalografia, Tratamentos Térmicos e Ensaios Mecânicos.\nResponsável: Clarissa Coussirat Angrizani.\nContato: clarissaangrizani@unipampa.edu.br\nAtendimento ao público: das 8h às 20h.'
+ ]};
+ if(currentMap===m&&player.x<385&&player.x+player.w>279&&player.y<400&&player.y+player.h>275&&!canMoveTo(player.x,player.y)){
+  Object.assign(player,{x:368,y:340});updateCamera();updateProximity();
+ }
  const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
  const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
  const out=[];
@@ -27982,9 +28001,9 @@ return {state:s,target};
 })();
 </script>
 <script>
-// Clique/toque no LEMAC usa a mesma conversa do botão A, quando próximo.
+// Clique/toque no LEMAC e no laboratório de ensino usa a mesma conversa do botão A, quando próximo.
 (() => {
- const at=p=>currentMap.id==='predio_a3_1andar'&&currentMap.interactables.find(o=>o.id==='a3_civil_leste'&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-24&&p.y<=o.y+o.h&&Math.hypot(player.x+player.w/2-o.x-o.w/2,player.y+player.h/2-o.y-o.h/2)<64);
+ const at=p=>currentMap.id==='predio_a3_1andar'&&currentMap.interactables.find(o=>['a3_civil_leste','a3_metalografia'].includes(o.id)&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-24&&p.y<=o.y+o.h&&interactionDistance(o,player.x+player.w/2,player.y+player.h/2)<64);
  canvas.addEventListener('click',event=>{if(dialogState.active||DogEncounter.active||TrucoEncounter.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;const o=at(canvasWorldPoint(event));if(o){nearestInteractable=o;handleAction();}});
  canvas.addEventListener('pointermove',event=>{if(at(canvasWorldPoint(event)))canvas.style.cursor='pointer';});
 })();
