@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v146 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v147 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -28887,7 +28887,7 @@ const LemaRoom=(()=>{
 })();
 </script>
 <script>
-// v146 — estacionamento compacto no sentido norte–sul, com entrada pelo norte.
+// v147 — árvores na faixa oeste do A2 e acesso de pedestres unido ao passeio do prédio.
 (() => {
  const m=MAPS.campus_externo;
  const arc=(cx,cy,r,a,b,n=16)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return[cx+Math.cos(t)*r,cy+Math.sin(t)*r]});
@@ -28912,19 +28912,38 @@ const LemaRoom=(()=>{
   {id:'carro_norte_a2_ocre',x:1140,y:441,color:'#b4976d'}
  ])m.buildings.push({...c,w:40,h:18,kind:'parked_car',technical:true,border:'#263d3c'});
  const tree=m.trees.find(t=>t.id==='arvore_9');tree.x=1398;tree.y=346;
- // A ligação de pedestres desemboca entre as vagas, sem cortar uma delas.
- m.groundZones.push({id:'ligacao_estacionamento_norte_a2',x:910,y:348,w:132,h:24,
-  color:'#96998b',surface:'pavers',tactile:true,axis:'h',spine:{x1:890,y1:360,x2:1042,y2:360}});
- m.pathOutline=m.pathOutline.flatMap(e=>{
-  const [x,y,xx,yy]=e;
-  if(Math.abs(x-xx)>.01||Math.abs(x-912.4)>.01)return[e];
-  const a=Math.min(y,yy),b=Math.max(y,yy);if(b<=348||a>=372)return[e];
-  const out=[];if(a<348)out.push([x,a,x,348]);if(b>372)out.push([x,372,x,b]);return out;
+ // Reutiliza as duas árvores em frente ao A3; as copas cabem na faixa de grama.
+ const moved=[['arvore_7',566],['arvore_15',688]].map(([id,y])=>{
+  const t=m.trees.find(o=>o.id===id);Object.assign(t,{x:930,y,canopyW:40,canopyH:46});return t;
  });
- m.pathOutline.push([912.4,348,1038,348],[912.4,372,1038,372]);
+ // O passeio cruza ao sul das vagas e dobra para o acesso existente do DTIC.
+ const additions=[
+  {id:'ligacao_estacionamento_norte_a2',x:910,y:486,w:150,h:24,axis:'h',spine:{x1:890,y1:498,x2:1048,y2:498}},
+  {id:'ligacao_estacionamento_norte_a2_dtic',x:1036,y:486,w:24,h:84,axis:'v',spine:{x1:1048,y1:498,x2:1048,y2:570}}
+ ].map(z=>({...z,color:'#96998b',surface:'pavers',tactile:true}));
+ m.groundZones.push(...additions);
+ // Remove as linhas internas apenas nas novas junções entre passeios.
+ const paths=m.groundZones.filter(z=>z.surface==='pavers');
+ const inPoly=(p,x,y)=>{let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
+  const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+ }return inside;};
+ const inside=(x,y)=>paths.some(z=>z.points?inPoly(z.points,x,y):x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h);
+ const outline=e=>{
+  const [x,y,xx,yy]=e,dx=xx-x,dy=yy-y,len=Math.hypot(dx,dy);if(!len)return[];
+  if(!additions.some(z=>Math.max(x,xx)>=z.x&&Math.min(x,xx)<=z.x+z.w&&Math.max(y,yy)>=z.y&&Math.min(y,yy)<=z.y+z.h))return[e];
+  const out=[],n=Math.ceil(len/2),nx=-dy/len*.2,ny=dx/len*.2;
+  for(let k=0;k<n;k++){const t=(k+.5)/n,px=x+dx*t,py=y+dy*t;
+   if(inside(px+nx,py+ny)!==inside(px-nx,py-ny))out.push([x+dx*k/n,y+dy*k/n,x+dx*(k+1)/n,y+dy*(k+1)/n]);
+  }return out;
+ };
+ m.pathOutline=m.pathOutline.flatMap(outline);
+ for(const z of additions)for(const e of [[z.x,z.y,z.x+z.w,z.y],[z.x+z.w,z.y,z.x+z.w,z.y+z.h],[z.x+z.w,z.y+z.h,z.x,z.y+z.h],[z.x,z.y+z.h,z.x,z.y]])m.pathOutline.push(...outline(e));
  if(currentMap===m&&!canMoveTo(player.x,player.y)&&
   [...m.buildings.filter(b=>b.id?.startsWith('carro_norte_a2_')),tree].some(o=>rectsOverlap(player,o))){
   player.x=1102;player.y=386;updateCamera();
+ }
+ if(currentMap===m&&!canMoveTo(player.x,player.y)&&moved.some(t=>rectsOverlap(player,t))){
+  player.x=878;updateCamera();
  }
  CampusScene.groundCache=null;
 })();
