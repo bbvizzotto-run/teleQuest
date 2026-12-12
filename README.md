@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v151** — Na sala A1-325, no terceiro andar do A1 Administrativo, aproxime-se das mesas para conversar com os professores Eliézer, Jorge e Fabiano. Cada professor se apresenta e conta sobre sua área de atuação.
+**v152** — A nova guarita cobre a entrada de pedestres e os dois acessos de veículos. Siga o piso tátil a partir da faixa de pedestres para entrar no campus. A cobertura fica semitransparente enquanto o personagem passa por baixo.
 
 ## Como jogar
 
@@ -44,7 +44,7 @@ As instruções específicas de cada desafio aparecem durante o jogo. As zonas d
 
 ## Arquivos
 
-- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v151.html`.
+- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v152.html`.
 - `README.md`: apresentação e instruções de execução.
 
 As próximas alterações podem ser feitas diretamente em `index.html`. Este repositório contém a versão consolidada atual, sem as cópias históricas numeradas e arquivos temporários de desenvolvimento.
