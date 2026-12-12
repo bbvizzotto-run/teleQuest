@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v147 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v148 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -28946,6 +28946,50 @@ const LemaRoom=(()=>{
   player.x=878;updateCamera();
  }
  CampusScene.groundCache=null;
+})();
+</script>
+<script>
+// v148 — espaço do mate no térreo do A1 Acadêmico, conforme a planta.
+(() => {
+ const m=MAPS.predio_a1_1andar,dx=76,ref=m.buildings.find(b=>b.wall);
+ const wall=(x,y,w,h)=>({...ref,x,y,w,h});
+ // A salinha ocupa parte do módulo norte; laboratório e escada seguem para leste.
+ m.buildings=m.buildings.filter(b=>!(b.wall&&b.x===724&&b.y>=392&&b.y<484));
+ for(const b of m.buildings){
+  if(!b.wall)continue;
+  if(b.y===392&&[890,948].includes(b.x)||b.y===472&&[736,848].includes(b.x))b.x+=dx;
+ }
+ m.buildings.push(wall(712,392,12,92),wall(800,392,12,92),wall(724,472,18,12),wall(790,472,10,12));
+ const westHall=m.groundZones.find(z=>z.x===616&&z.y===392&&z.w===108);westHall.w=96;
+ const eastHall=m.groundZones.find(z=>z.x===960&&z.y===392&&z.w===239);eastHall.x+=dx;eastHall.w-=dx;
+ const lab=m.rooms.find(r=>r.id==='labs_centro');lab.x+=dx;lab.checkPoint.x+=dx;
+ m.interactables.find(o=>o.id==='a1_labs_centro').x+=dx;
+ for(const p of m.passages)if(p.y===472&&[792,902].includes(p.x))p.x+=dx;
+ m.passages.push({id:'porta_espaco_mate',x:742,y:472,w:48,h:12});
+ m.rooms.push({id:'espaco_mate',x:724,y:392,w:76,h:80,checkPoint:{x:774,y:420}});
+ const stairs=m.doors.find(d=>d.id==='a1_escada_central_subir_2');
+ stairs.x+=dx;stairs.activation.x+=dx;stairs.stairVisual.x+=dx;stairs.returnSpawn.x+=dx;
+ m.mapLabels.find(l=>l.text==='2º ↑'&&l.x===925).x+=dx;
+ // O andar superior continua igual; só o destino do retorno ao térreo muda.
+ const down=MAPS.predio_a1_salas.doors.find(d=>d.id==='a1_escada_central_descer_1');down.spawnX+=dx;
+ // Cuia e bomba em 12×12 pixels: usa o mesmo sistema leve dos demais ícones.
+ ICON_ART.cuia_mate='.........cc.|........cc..|.......cc...|..kkkkkckk..|..kggggcgk..|..kmmmmmmk..|.kmmmsmmmmk.|.kmmmsmmmmk.|..kmmmmmmk..|...kmmmmk...|....kkkk....|...kkkkkk...';
+ ICON_BY_ID.a1_espaco_mate='cuia_mate';
+ m.interactables.push({id:'a1_espaco_mate',x:748,y:420,w:28,h:28,type:'totem',label:'MATE'});
+ DIALOG_DATA.a1_espaco_mate={zone:'A1 Acadêmico — Térreo',speaker:'PREPARE TEU MATE',tag:'ESPAÇO DO MATE',pages:[
+  'Prepare teu Mate, aqui você encontra água quente e um tanque para lavar sua cuia.'
+ ]};
+ // Contorno da união das paredes: portas livres e emendas contínuas.
+ const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
+ const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
+ const outline=[];
+ for(let i=0;i<xs.length;i++)for(let j=0;j<ys.length-1;j++)if(full(i-1,j)!==full(i,j))outline.push([xs[i],ys[j],xs[i],ys[j+1]]);
+ for(let j=0;j<ys.length;j++)for(let i=0;i<xs.length-1;i++)if(full(i,j-1)!==full(i,j))outline.push([xs[i],ys[j],xs[i+1],ys[j]]);
+ m.wallOutline=outline;
+ if(currentMap===m&&player.x>=700&&player.x<1048&&player.y>=380&&player.y<484&&!canMoveTo(player.x,player.y)){
+  player.x=stairs.returnSpawn.x;player.y=stairs.returnSpawn.y;releaseKeys();updateCamera();
+ }
+ updateProximity();updateDiscovery();
 })();
 </script>
 </body>
