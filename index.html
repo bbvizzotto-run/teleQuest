@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v148 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v149 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -885,13 +885,14 @@ const MAPS = {
     "id": "campus_externo",
     "name": "Campus · Portaria e estacionamento",
     "width": 1280,
-    "height": 1360,
+    "height": 1430,
     "bgColor": "#6d8b50",
     "isOutdoor": true,
     "groundZones": [
       {
+        "id": "via_externa",
         "x": 0,
-        "y": 1258,
+        "y": 1328,
         "w": 1280,
         "h": 102,
         "color": "#5e6966",
@@ -1125,17 +1126,18 @@ const MAPS = {
         }
       },
       {
+        "id": "entrada_pedestres",
         "x": 682.0,
         "y": 1132.0,
         "w": 68,
-        "h": 228,
+        "h": 196,
         "color": "#96998b",
         "surface": "pavers",
         "tactile": true,
         "axis": "v",
         "spine": {
           "x1": 716,
-          "y1": 1326,
+          "y1": 1325,
           "x2": 716,
           "y2": 1166
         }
@@ -1184,32 +1186,26 @@ const MAPS = {
     ],
     "buildings": [
       {
-        "x": 140,
+        "id": "muro_oeste",
+        "x": 0,
         "y": 1250,
-        "w": 540,
+        "w": 632,
         "h": 14,
         "color": "#94a3b8",
         "border": "#cbd5e1"
       },
       {
-        "x": 790,
+        "id": "muro_leste",
+        "x": 800,
         "y": 1250,
-        "w": 380,
+        "w": 480,
         "h": 14,
         "color": "#94a3b8",
         "border": "#cbd5e1"
       },
       {
-        "x": 630,
-        "y": 1230,
-        "w": 50,
-        "h": 36,
-        "color": "#007a3d",
-        "border": "#f8fafc"
-      },
-      {
-        "x": 550,
-        "y": 1185,
+        "x": 498,
+        "y": 1210,
         "w": 128,
         "h": 66,
         "color": "#f8faf5",
@@ -2613,19 +2609,19 @@ const MAPS = {
         "h": 34
       },
       {
-        "x": 433,
+        "x": 369,
         "y": 1193,
         "w": 26,
         "h": 34
       },
       {
-        "x": 481,
+        "x": 417,
         "y": 1193,
         "w": 26,
         "h": 34
       },
       {
-        "x": 769,
+        "x": 465,
         "y": 1193,
         "w": 26,
         "h": 34
@@ -25163,9 +25159,9 @@ let dialogState = {
 };
 
 // Jogador (hitbox enxuta de 24x24 para passar com folga pelas portas das salas)
+const campusStart = {x:704, y:1366};
 const player = {
-    x: 715,
-    y: 1300,
+    ...campusStart,
     w: 24,
     h: 24,
     speed: 3.3,
@@ -26665,7 +26661,7 @@ function askReset(){
  $('#yes').onclick=()=>{
   if(dialogState.active){talking=null;_close();}
   Object.assign(s,{step:0,seals:[],found:[],name:'',journeyVersion:3,registered:false,directorMet:false,enrolledAt:null,diplomaIssued:false,diplomaDate:null,enrollmentAdjusted:false,adjustedAt:null,priscillaFound:false,priscillaAuthorized:false,priscillaCollected:false});closePriscilla();discoveries.clear();
-  currentMap=MAPS.campus_externo;Object.assign(player,{x:715,y:1300,dir:'up'});nearestInteractable=null;
+  currentMap=MAPS.campus_externo;Object.assign(player,campusStart,{dir:'up'});nearestInteractable=null;
   document.getElementById('mate-box')?.classList.add('hidden');outdoorZone='';refreshLocation();updateCamera();updateDiscovery();save();render();box.close();scrollTo(0,0);
  };
 }
@@ -27560,7 +27556,7 @@ MAPS.predio_a3_2andar.groundZones.push({...MAPS.predio_a3_2andar.groundZones.fin
 
 // Restaura o progresso
 s.found.filter(id=>DIALOG_DATA[id]).forEach(id=>discoveries.add(id));
-if(MAPS[s.map]&&Number.isFinite(s.x)&&Number.isFinite(s.y)){currentMap=MAPS[s.map];player.x=s.x;player.y=s.y;if(currentMap.id==='laoc_interno'&&!canMoveTo(player.x,player.y)){player.x=660;player.y=86;}if(['predio_a1_salas','predio_a1_3andar'].includes(currentMap.id)&&!canMoveTo(player.x,player.y)){player.x=1120;player.y=500;}if(currentMap.id==='campus_externo'&&!canMoveTo(player.x,player.y)){player.x=715;player.y=1300;}outdoorZone='';refreshLocation();updateCamera();}
+if(MAPS[s.map]&&Number.isFinite(s.x)&&Number.isFinite(s.y)){currentMap=MAPS[s.map];player.x=s.x;player.y=s.y;if(currentMap.id==='laoc_interno'&&!canMoveTo(player.x,player.y)){player.x=660;player.y=86;}if(['predio_a1_salas','predio_a1_3andar'].includes(currentMap.id)&&!canMoveTo(player.x,player.y)){player.x=1120;player.y=500;}if(currentMap.id==='campus_externo'&&!canMoveTo(player.x,player.y)){Object.assign(player,campusStart);}outdoorZone='';refreshLocation();updateCamera();}
 updateDiscovery();render();
 setInterval(save,2000);addEventListener('pagehide',save);
 return {state:s,target};
@@ -28818,7 +28814,7 @@ const LemaRoom=(()=>{
  const m=MAPS.campus_externo,asphalt='#5e6966';m.width=1440;
  const arc=(cx,cy,r,a,b,n=28)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return[cx+Math.cos(t)*r,cy+Math.sin(t)*r]});
  // Curva com raio interno de 60 e externo de 140. Seu limite sul é y=1240,
- // antes do fechamento frontal existente em y=1250 e da rua em y=1258.
+ // antes do muro frontal em y=1250.
  const road={id:'via_interna_leste_a1',color:asphalt,points:[
   [1278,690],[1358,690],...arc(1218,1100,140,0,Math.PI/2),
   [1004,1240],[1004,1160],[1218,1160],...arc(1218,1100,60,Math.PI/2,0)
@@ -28829,9 +28825,23 @@ const LemaRoom=(()=>{
  ]};
  m.asphaltPolygons.push(road,parking);
  for(let i=0;i<8;i++)m.parkingSlots.push({x:1140,y:824+i*32,w:60,h:26});
- // A rua e o limite frontal acompanham apenas a expansão lateral do mapa.
- m.groundZones.find(z=>z.surface==='asphalt'&&z.y===1258).w=m.width;
- m.buildings.find(b=>b.x===790&&b.y===1250&&b.h===14).w=m.width-790;
+ // v149 — duas entradas de veículos ladeiam o passeio central da portaria.
+ const street=m.groundZones.find(z=>z.id==='via_externa');
+ const entry=m.groundZones.find(z=>z.id==='entrada_pedestres');
+ const west=m.buildings.find(b=>b.id==='muro_oeste'),east=m.buildings.find(b=>b.id==='muro_leste');
+ street.w=m.width;east.w=m.width-east.x;
+ const lot=m.groundZones.find(z=>z.surface==='asphalt'&&z.y===1088);
+ const driveY=lot.y+lot.h,mid=entry.spine.x1;
+ for(const [side,wall,x,end] of [['oeste',west,west.x+west.w,entry.x],['leste',east,entry.x+entry.w,east.x]]){
+  m.groundZones.push({id:'acesso_viario_'+side,x,y:driveY,w:end-x,h:street.y-driveY,color:asphalt,surface:'asphalt',tactile:false});
+  const y=wall.y+wall.h,left=wall.x,right=left+wall.w;
+  m.groundZones.push({id:'calcada_externa_'+side,x:left,y,w:wall.w,h:street.y-y,color:entry.color,surface:'pavers',tactile:false});
+  const corner=wall===west?right:left;
+  m.pathOutline.push([left,street.y,right,street.y],[corner,y,corner,street.y]);
+ }
+ // As sete listras brancas começam e terminam com a mesma margem na rua.
+ const bars=7,barHeight=8,barStep=14,h=(bars-1)*barStep+barHeight,w=56;
+ m.crosswalks.push({x:mid-w/2,y:street.y+(street.h-h)/2,w,h,bars,barHeight,barStep});
  // Preserva os passeios atuais e acrescenta uma conexão curta na altura da porta leste.
  m.groundZones.push({id:'ligacao_estacionamento_leste',x:1068,y:968,w:64,h:24,color:'#96998b',surface:'pavers',tactile:true,axis:'h',spine:{x1:1046,y1:980,x2:1128,y2:980}});
  m.pathOutline=m.pathOutline.flatMap(e=>{
