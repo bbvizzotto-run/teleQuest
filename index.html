@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v154 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v155 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -885,7 +885,8 @@ const MAPS = {
     "id": "campus_externo",
     "name": "Campus · Portaria e estacionamento",
     "width": 1280,
-    "height": 1430,
+    "minY": -168,
+    "height": 1598,
     "bgColor": "#6d8b50",
     "isOutdoor": true,
     "groundZones": [
@@ -24422,7 +24423,7 @@ const CampusScene = {
     overlaps(a,b,pad=0) {return a.x<b.x+b.w+pad && a.x+a.w>b.x-pad && a.y<b.y+b.h+pad && a.y+a.h>b.y-pad;},
     isFree(map,a,x,y) {
         const box={x,y,w:a.w,h:a.h};
-        if(x<4||y<4||x+a.w>map.width-4||y+a.h>map.height-4)return false;
+        if(x<4||y<(map.minY||0)+4||x+a.w>map.width-4||y+a.h>(map.minY||0)+map.height-4)return false;
         if(map.buildings.some(b=>this.overlaps(box,b,4)))return false;
         if(map.interactables.some(b=>this.overlaps(box,b,10)))return false;
         if(map.doors.some(b=>this.overlaps(box,b,24)))return false;
@@ -24459,8 +24460,9 @@ const CampusScene = {
             const layer=document.createElement('canvas');layer.width=map.width;layer.height=map.height;
             const g=layer.getContext('2d');g.imageSmoothingEnabled=false;
             g.fillStyle=map.bgColor;g.fillRect(0,0,map.width,map.height);
+            g.translate(0,-map.minY);
             // Marcas discretas no gramado, estáveis entre quadros.
-            for(let y=4;y<map.height;y+=12)for(let x=4;x<map.width;x+=14){
+            for(let y=map.minY+4;y<map.minY+map.height;y+=12)for(let x=4;x<map.width;x+=14){
                 const n=((x*73+y*139)>>>0)%29;
                 g.fillStyle=n%2?'#789753':'#607e47';
                 if(n<9){g.fillRect(x+(n%3),y,2,1);g.fillRect(x+(n%3)+2,y-1,1,2);}
@@ -24501,7 +24503,7 @@ const CampusScene = {
             this.drawCrosswalks(g,map);
             this.groundCache=layer;
         }
-        ctx.drawImage(this.groundCache,0,0);
+        ctx.drawImage(this.groundCache,0,map.minY);
     },
     drawCafeteria(ctx,b) {
         const {x,y,w,h}=b;
@@ -25471,7 +25473,8 @@ function rectsOverlap(a, b) {
 }
 
 function canMoveTo(nx, ny) {
-    if (nx < 0 || ny < 0 || nx + player.w > currentMap.width || ny + player.h > currentMap.height) {
+    const top=currentMap.minY||0;
+    if (nx < 0 || ny < top || nx + player.w > currentMap.width || ny + player.h > top+currentMap.height) {
         return false;
     }
     const hitbox = { x: nx + 4, y: ny + 10, w: player.w - 8, h: player.h - 10 };
@@ -25575,7 +25578,8 @@ function updateProximity() {
 
 function updateCamera() {
     camera.x = currentMap.width <= canvas.width ? (currentMap.width-canvas.width)/2 : Math.max(0,Math.min(currentMap.width-canvas.width,player.x+12-canvas.width/2));
-    camera.y = currentMap.height <= canvas.height ? (currentMap.height-canvas.height)/2 : Math.max(0,Math.min(currentMap.height-canvas.height,player.y+12-canvas.height/2));
+    const top=currentMap.minY||0;
+    camera.y = currentMap.height <= canvas.height ? top+(currentMap.height-canvas.height)/2 : Math.max(top,Math.min(top+currentMap.height-canvas.height,player.y+12-canvas.height/2));
 }
 let frameScale = 1;
 
@@ -25679,6 +25683,7 @@ function draw() {
         ctx.fillStyle='rgba(19,40,35,.24)';ctx.fillRect(x+2,y+8,w-4,h+13);
     }
     for (const b of currentMap.buildings) {
+        if(b.kind==='east_fence'||b.kind==='closed_gate'){CampusScene.drawEastBoundary(ctx,b);continue;}
         if(b.kind==='gate_column'||b.kind==='gate_booth'){CampusScene.drawGateSupport(ctx,b);continue;}
         if(b.kind==='heritage_footprint'||b.rotatedFootprint)continue;
         if(b.kind==='cafeteria_container'){CampusScene.drawCafeteria(ctx,b);continue;}
@@ -25841,7 +25846,9 @@ function drawMinimap() {
     const scale=Math.min((mini.width-24)/currentMap.width,(mini.height-24)/currentMap.height);
     const ox=(mini.width-currentMap.width*scale)/2,oy=(mini.height-currentMap.height*scale)/2;
     m.clearRect(0,0,mini.width,mini.height);m.save();m.translate(ox,oy);m.scale(scale,scale);
-    m.fillStyle=currentMap.bgColor;m.fillRect(0,0,currentMap.width,currentMap.height);
+    const top=currentMap.minY||0;
+    m.translate(0,-top);
+    m.fillStyle=currentMap.bgColor;m.fillRect(0,top,currentMap.width,currentMap.height);
     for(const r of currentMap.groundZones.filter(r=>r.surface!=='pavers')){m.fillStyle=r.color;m.fillRect(r.x,r.y,r.w,r.h);}
     CampusScene.drawAccessRoad(m,currentMap,false);
     for(const r of currentMap.groundZones.filter(r=>r.surface==='pavers')){m.fillStyle=r.color;CampusScene.fillPavedZone(m,r);}
@@ -25860,7 +25867,7 @@ function drawMinimap() {
     }
     for(const r of currentMap.interactables){m.fillStyle=discoveries.has(r.id)?'#a5e2b4':'#fff';m.beginPath();m.arc(r.x+r.w/2,r.y+r.h/2,2.5/scale,0,Math.PI*2);m.fill();}
     m.strokeStyle='#ffffff80';m.lineWidth=1/scale;
-    m.strokeRect(Math.max(0,camera.x),Math.max(0,camera.y),Math.min(canvas.width,currentMap.width),Math.min(canvas.height,currentMap.height));
+    m.strokeRect(Math.max(0,camera.x),Math.max(top,camera.y),Math.min(canvas.width,currentMap.width),Math.min(canvas.height,currentMap.height));
     for(const label of currentMap.minimapLabels || []){
         m.font=`bold ${10/scale}px system-ui`;m.textAlign='center';
         const tw=m.measureText(label.text).width;
@@ -26255,7 +26262,7 @@ function drawMinimap() {
   pages:['Olá! O ambiente do campus é seguro. Estou circulando por aqui para ajudar.',
    'Se precisar de alguma ajuda ou orientação, é só chamar. Pode contar comigo!']};
  CampusScene.isGuardFree=function(map,a,x,y){
-  if(x<4||y<4||x+a.w>map.width-4||y+a.h>map.height-4)return false;
+  if(x<4||y<(map.minY||0)+4||x+a.w>map.width-4||y+a.h>(map.minY||0)+map.height-4)return false;
   const feet={x:x+5,y:y+a.h-11,w:a.w-10,h:10};
   return !map.buildings.some(b=>this.overlaps(feet,b,3))&&
    !map.interactables.some(b=>this.overlaps(feet,b,4))&&
@@ -26672,7 +26679,7 @@ const BenchControls={
     const nx=-dy/len,ny=dx/len,steps=Math.ceil(len/.75);
     for(let k=0;k<steps;k++){
      const t=(k+.5)/steps,x=ax+dx*t,y=ay+dy*t;
-     if(x<2||y<2||x>m.width-2||y>m.height-2)continue;
+     if(x<2||y<m.minY+2||x>m.width-2||y>m.minY+m.height-2)continue;
      // O patamar do portão permanece unido ao galpão.
      if(Math.abs(x-198)<1.5&&y>=979&&y<=1181)continue;
      const p=inside(x+nx*1.2,y+ny*1.2),q=inside(x-nx*1.2,y-ny*1.2);if(p===q)continue;
@@ -27548,7 +27555,7 @@ draw=()=>{
  const descending=currentMap.id==='predio_a1_3andar'&&currentMap.doors.some(d=>d.kind==='stairs'&&d.targetMap==='predio_a1_salas'&&Math.hypot((d.activation||d).x+(d.activation||d).w/2-t.x,(d.activation||d).y+(d.activation||d).h/2-t.y)<1);
  ctx.fillStyle=descending?'#ee806b':'#ffdb65';ctx.strokeStyle='#14281c';ctx.lineWidth=3;ctx.beginPath();[[-6,-16],[6,-16],[6,0],[14,0],[0,18],[-14,0],[-6,0]].forEach((p,i)=>ctx[i?'lineTo':'moveTo'](...p));ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
  const mini=document.getElementById('minimap'),m=mini.getContext('2d'),k=Math.min((mini.width-24)/currentMap.width,(mini.height-24)/currentMap.height);
- m.save();m.strokeStyle='#ff5a47';m.lineWidth=3;m.beginPath();m.arc((mini.width-currentMap.width*k)/2+t.x*k,(mini.height-currentMap.height*k)/2+t.y*k,7+Math.sin(tick*.12)*3,0,7);m.stroke();m.restore();
+ m.save();m.strokeStyle='#ff5a47';m.lineWidth=3;m.beginPath();m.arc((mini.width-currentMap.width*k)/2+t.x*k,(mini.height-currentMap.height*k)/2+(t.y-(currentMap.minY||0))*k,7+Math.sin(tick*.12)*3,0,7);m.stroke();m.restore();
 };
 
 // Música: toca já ao abrir (se o navegador permitir) ou no primeiro toque, sem parar nos diálogos.
@@ -29095,63 +29102,113 @@ const LemaRoom=(()=>{
 })();
 </script>
 <script>
-// v147 — árvores na faixa oeste do A2 e acesso de pedestres unido ao passeio do prédio.
-(() => {
+// v155 — circulação ao norte do A2. A extensão acima de y=0 preserva os demais acessos.
+(()=>{
  const m=MAPS.campus_externo;
- const arc=(cx,cy,r,a,b,n=16)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return[cx+Math.cos(t)*r,cy+Math.sin(t)*r]});
- // A via leste contorna o pátio por cima. O ramal termina na face norte do
- // estacionamento; a lateral leste fica separada da rua por uma faixa verde.
- m.asphaltPolygons.push({id:'acesso_norte_estacionamento_a2',color:'#5e6966',points:[
-  [1154,204],[1294,204],...arc(1294,268,64,-Math.PI/2,0),
-  [1358,700],[1278,700],[1278,300],...arc(1262,300,16,0,-Math.PI/2),
-  [1154,284],...arc(1154,300,16,-Math.PI/2,-Math.PI),
-  [1138,312],[1090,312],[1090,268],...arc(1154,268,64,Math.PI,Math.PI*1.5)
- ]});
- m.asphaltPolygons.push({id:'estacionamento_norte_a2',color:'#5e6966',points:[
-  [1048,300],[1180,300],...arc(1180,310,10,-Math.PI/2,0),
-  [1190,480],...arc(1180,480,10,0,Math.PI/2),
-  [1048,490],...arc(1048,480,10,Math.PI/2,Math.PI),
-  [1038,310],...arc(1048,310,10,Math.PI,Math.PI*1.5)
- ]});
- // Três vagas de cada lado do corredor central, com o fundo livre para manobra.
- for(const y of [312,372,432])for(const x of [1048,1140])m.parkingSlots.push({x,y,w:40,h:36});
- for(const c of [
-  {id:'carro_norte_a2_azul',x:1048,y:321,color:'#709ba8'},
-  {id:'carro_norte_a2_ocre',x:1140,y:441,color:'#b4976d'}
- ])m.buildings.push({...c,w:40,h:18,kind:'parked_car',technical:true,border:'#263d3c'});
- const tree=m.trees.find(t=>t.id==='arvore_9');tree.x=1398;tree.y=346;
- // Reutiliza as duas árvores em frente ao A3; as copas cabem na faixa de grama.
- const moved=[['arvore_7',566],['arvore_15',688]].map(([id,y])=>{
-  const t=m.trees.find(o=>o.id===id);Object.assign(t,{x:930,y,canopyW:40,canopyH:46});return t;
+ const arc=(x,y,r,a,b)=>Array.from({length:17},(_,i)=>{
+  const t=a+(b-a)*i/16;return [x+Math.cos(t)*r,y+Math.sin(t)*r];
  });
- // O passeio cruza ao sul das vagas e dobra para o acesso existente do DTIC.
- const additions=[
-  {id:'ligacao_estacionamento_norte_a2',x:910,y:486,w:150,h:24,axis:'h',spine:{x1:890,y1:498,x2:1048,y2:498}},
-  {id:'ligacao_estacionamento_norte_a2_dtic',x:1036,y:486,w:24,h:84,axis:'v',spine:{x1:1048,y1:498,x2:1048,y2:570}}
- ].map(z=>({...z,color:'#96998b',surface:'pavers',tactile:true}));
- m.groundZones.push(...additions);
- // Remove as linhas internas apenas nas novas junções entre passeios.
- const paths=m.groundZones.filter(z=>z.surface==='pavers');
- const inPoly=(p,x,y)=>{let inside=false;for(let i=0,j=p.length-1;i<p.length;j=i++){
-  const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])inside=!inside;
- }return inside;};
- const inside=(x,y)=>paths.some(z=>z.points?inPoly(z.points,x,y):x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h);
- const outline=e=>{
-  const [x,y,xx,yy]=e,dx=xx-x,dy=yy-y,len=Math.hypot(dx,dy);if(!len)return[];
-  if(!additions.some(z=>Math.max(x,xx)>=z.x&&Math.min(x,xx)<=z.x+z.w&&Math.max(y,yy)>=z.y&&Math.min(y,yy)<=z.y+z.h))return[e];
-  const out=[],n=Math.ceil(len/2),nx=-dy/len*.2,ny=dx/len*.2;
-  for(let k=0;k<n;k++){const t=(k+.5)/n,px=x+dx*t,py=y+dy*t;
-   if(inside(px+nx,py+ny)!==inside(px-nx,py-ny))out.push([x+dx*k/n,y+dy*k/n,x+dx*(k+1)/n,y+dy*(k+1)/n]);
-  }return out;
- };
- m.pathOutline=m.pathOutline.flatMap(outline);
- for(const z of additions)for(const e of [[z.x,z.y,z.x+z.w,z.y],[z.x+z.w,z.y,z.x+z.w,z.y+z.h],[z.x+z.w,z.y+z.h,z.x,z.y+z.h],[z.x,z.y+z.h,z.x,z.y]])m.pathOutline.push(...outline(e));
- if(currentMap===m&&!canMoveTo(player.x,player.y)&&
-  [...m.buildings.filter(b=>b.id?.startsWith('carro_norte_a2_')),tree].some(o=>rectsOverlap(player,o))){
-  player.x=1102;player.y=386;updateCamera();
+ const road=(id,points)=>m.asphaltPolygons.push({id,points,color:'#5e6966'});
+ // Curva da via leste, trecho em frente ao Café e continuação para noroeste.
+ road('via_norte',[
+  [1278,700],[1278,244],...arc(1218,244,60,0,-Math.PI/2),
+  [1000,184],[295,76],[272,72],[251,63],[234,46],[223,26],[179,-64],
+  [253,-96],[283,-22],[289,-12],[299,-5],[310,-3],[1006,104],
+  ...arc(1218,244,140,-Math.PI/2,0),[1358,700]
+ ]);
+ road('ramal_guarita_ne',[ [1150,114],[1330,0],[1430,0],[1430,80],[1351,80],[1210,175] ]);
+ road('acesso_norte_estacionamento_a2',[[986,170],[1038,170],[1038,312],[986,312]]);
+ road('estacionamento_norte_a2',[
+  ...arc(946,306,10,Math.PI,1.5*Math.PI),...arc(1078,306,10,-Math.PI/2,0),
+  ...arc(1078,476,10,0,Math.PI/2),...arc(946,476,10,Math.PI/2,Math.PI)
+ ]);
+ for(const y of [308,368,428])for(const x of [946,1038])m.parkingSlots.push({x,y,w:40,h:36});
+ for(const [id,x,y,color] of [['azul',946,317,'#709ba8'],['ocre',1038,437,'#b4976d']]){
+  m.buildings.push({id:'carro_norte_a2_'+id,x,y,w:40,h:18,kind:'parked_car',technical:true,color,border:'#263d3c'});
  }
- if(currentMap===m&&!canMoveTo(player.x,player.y)&&moved.some(t=>rectsOverlap(player,t))){
-  player.x=878;updateCamera();
+ // O contêiner, o toldo, as mesas, o veterano e o rótulo se deslocam juntos.
+ const cafe=m.buildings.find(b=>b.kind==='cafeteria_container'),dy=-72-cafe.y;
+ const terrace=m.groundZones.find(z=>z.surface==='pavers'&&z.x===cafe.x&&z.w===cafe.w);
+ const furniture=m.buildings.filter(b=>b===cafe||b.kind==='cafeteria_post'||(b.kind==='dining_table'&&b.y===173));
+ const veteran=m.interactables.find(o=>o.id==='cafeteria_truco');
+ for(const o of [...furniture,terrace,veteran,m.minimapLabels.find(l=>l.text==='Café')])o.y+=dy;
+ // O piso tátil termina em cada bordo da faixa de segurança.
+ m.mapLabels.find(l=>l.buildingId==='cafeteria').y=cafe.y+16;
+ const paths=m.groundZones.filter(z=>z.surface==='pavers');
+ const main=paths.find(z=>z.spine?.x1===530&&z.spine.y1===236);
+ main.w=657;main.spine.x2=1180;
+ const approach=paths.find(z=>z.spine?.x1===1060);
+ Object.assign(approach,{y:184,h:73,spine:{x1:1060,y1:236,x2:1060,y2:187}});
+ const path=(id,x,y,w,h,x1,y1,x2,y2,points)=>{
+  const z={id,x,y,w,h,surface:'pavers',color:main.color,tactile:true,spine:{x1,y1,x2,y2}};
+  if(points)z.points=points;
+  paths.push(z);m.groundZones.push(z);
+ };
+ path('acesso_cafe',1037.6,19,44.8,85,1060,19,1060,101);
+ m.crosswalks.push({id:'faixa_cafe',x:1036,y:108,w:48,h:72,bars:6,barHeight:7,barStep:13});
+ path('calcada_guarita_ne',1172,86,190,172,1180,236,1354,108,
+  [[1172,213.6],[1346,86],[1362,130],[1187,258.4]]);
+ path('patamar_guarita_ne',1346,86,82,44,1354,108,1418,108);
+ path('ligacao_estacionamento_norte_a2',910,486,150,24,890,498,1048,498);
+ path('ligacao_estacionamento_norte_a2_dtic',1036,486,24,84,1048,498,1048,570);
+ // Contorno da união dos passeios, inclusive na curva diagonal.
+ const vertices=z=>z.points||[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
+ const inside=(x,y)=>paths.some(z=>{
+  if(!z.points)return x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h;
+  const p=z.points;let hit=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+   const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;
+  }return hit;
+ });
+ m.pathOutline=[];
+ for(const z of paths){
+  const p=vertices(z);
+  p.forEach(([x,y],i)=>{
+   const [xx,yy]=p[(i+1)%p.length],dx=xx-x,dy=yy-y,len=Math.hypot(dx,dy),n=Math.ceil(len/2);
+   const nx=-dy/len*.2,ny=dx/len*.2;
+   for(let k=0;k<n;k++){
+    const t=(k+.5)/n,a=x+dx*t,b=y+dy*t;
+    if(inside(a+nx,b+ny)!==inside(a-nx,b-ny))m.pathOutline.push([x+dx*k/n,y+dy*k/n,x+dx*(k+1)/n,y+dy*(k+1)/n]);
+   }
+  });
+ }
+ // Mantém as copas no gramado, com as duas árvores menores a oeste do DTIC.
+ for(const [num,x,y] of [[7,930,566],[15,930,688],[9,1392,346],[11,388,-24],[12,636,3],[13,822,32],[14,1226,-20],[17,1034,-95],[18,505,-63]]){
+  const tree=m.trees.find(t=>t.id==='arvore_'+num);
+  Object.assign(tree,{x,y});if(num===7||num===15)Object.assign(tree,{canopyW:40,canopyH:46});
+ }
+ // Cerca contínua até o muro da portaria principal. A guarita não tem gatilho de saída.
+ m.buildings.push({id:'cerca_leste',kind:'east_fence',x:1428,y:m.minY,w:12,h:1264-m.minY,color:'#899d9f'},
+  {id:'guarita_ne',kind:'closed_gate',x:1394,y:-2,w:34,h:168,color:'#e6e6d6'});
+ CampusScene.drawEastBoundary=(g,o)=>{
+  const {x,y,w,h}=o;
+  const R=(a,b,c,d,color)=>{g.fillStyle=color;g.fillRect(x+a,y+b,c,d)};
+  if(o.kind==='east_fence'){
+   R(0,0,w,h,'#52676a');R(2,0,8,h,'#809398');R(2,0,2,h,'#c5d0c8');
+   for(let j=0;j<h;j+=6)R(4,j,6,2,'#405856');
+   for(let j=0;j<h-6;j+=32){R(-1,j,13,6,'#425858');R(0,j,11,4,'#c3ccc6');}
+   return;
+  }
+  R(0,0,w,h,'#173d33');R(2,2,w-4,h-4,'#dfdfcd');
+  for(let j=7;j<h-4;j+=10)R(3,j,w-6,2,'#b5c2b6');
+  R(2,2,10,h-4,'#00653b');
+  for(const j of [7,94]){
+   const len=j===7?64:32;
+   R(-5,j,5,len,'#722f29');R(-4,j,3,len,'#f9f1d8');
+   for(let k=0;k<len;k+=12)R(-4,j+k,3,6,'#cf4937');
+  }
+  R(-3,71,19,23,'#1f3935');R(-1,73,15,12,'#8dbbbb');R(0,74,12,2,'#d7ebe0');
+  R(6,73,2,12,'#435e5e');R(-1,87,15,5,'#b6c6ad');
+  R(-6,51,9,9,'#222f31');R(-4,53,5,5,'#ff5e47');
+  g.save();g.translate(x+22,y+82);g.rotate(-Math.PI/2);g.fillStyle='#193e36';g.font='bold 10px monospace';g.textAlign='center';g.fillText('PORTARIA FECHADA',0,3);g.restore();
+ };
+ if(currentMap===m){
+  const {map,x,y}=Quest.state;
+  if(map===m.id&&Number.isFinite(x)&&Number.isFinite(y)&&y<500&&canMoveTo(x,y))Object.assign(player,{x,y});
+  if(!canMoveTo(player.x,player.y)){
+   player.x=player.x>1360?1356:1048;player.y=player.x===1356?94:62;
+  }
+  updateCamera();updateProximity();
  }
  CampusScene.groundCache=null;
 })();
