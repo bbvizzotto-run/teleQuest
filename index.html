@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v168 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v169 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -23949,7 +23949,8 @@ drawAccessArrow(ctx, color) {
         const { x, y, w, h, type } = obj;
         const pulse = Math.sin(tick * 0.08) * 2;
         const labLogo = typeof LAB_LOGOS !== 'undefined' ? LAB_LOGOS[obj.id] : null;
-        const visualTop = labLogo ? y+h-40 : type === 'statue_pedro_pampa' ? y+h-this.statueSize.h : type==='npc_cozinheiro' ? y-18 : type==='npc_porteiro' ? y-7 : y;
+        const logoSize=obj.logoSize||40;
+        const visualTop = labLogo ? y+h-logoSize : type === 'statue_pedro_pampa' ? y+h-this.statueSize.h : type==='npc_cozinheiro' ? y-18 : type==='npc_porteiro' ? y-7 : y;
 
         ctx.fillStyle = "rgba(0,0,0,0.3)";
         ctx.fillRect(x + 2, y + h - 4, w - 4, 6);
@@ -23959,7 +23960,7 @@ drawAccessArrow(ctx, color) {
         } else if (labLogo) {
             if (labLogo.complete && labLogo.naturalWidth) {
                 ctx.save();ctx.imageSmoothingEnabled=false;
-                ctx.drawImage(labLogo,Math.round(x+w/2-20),visualTop,40,40);
+                ctx.drawImage(labLogo,Math.round(x+(w-logoSize)/2),visualTop,logoSize,logoSize);
                 ctx.restore();
             } else {
                 ctx.fillStyle='#d5decf';ctx.fillRect(x+w/2-16,visualTop+4,32,32);
@@ -28174,6 +28175,27 @@ const LemaRoom=(()=>{
   'Oi! Eu sou a Ana, técnica do Laboratório de Telecomunicações. Dou suporte aos professores e estudantes do curso nas atividades do laboratório. Se precisar de ajuda com os equipamentos, pode me chamar!']};
  DIALOG_DATA.a3_geotopo={zone:'A3 — 2º Andar',speaker:'GEOTOPO',tag:'GEOPROCESSAMENTO E TOPOGRAFIA',pages:[
   'O GEOTOPO (Laboratório de Geoprocessamento e Topografia) é um laboratório de ensino, pesquisa e extensão voltado às áreas de geoprocessamento, topografia, cartografia e mapeamento.']};
+ // Patamar alinhado ao banheiro e à parede norte da Física.
+ const stairs=m.doors.find(d=>d.kind==='stairs');
+ Object.assign(stairs,{x:252,y:477,w:46,h:80,activation:{x:252,y:492,w:46,h:65},stairVisual:{x:252,y:477,w:46,h:80}});
+ const up=MAPS.predio_a3_1andar.doors.find(d=>d.targetMap===m.id);
+ Object.assign(up,{spawnX:263,spawnY:424});
+ for(const b of m.buildings){
+  if(b.x===252&&b.y===607){b.y=557;if(!b.wall)b.h+=50;}
+  if(b.x===240&&b.y===545)b.h=12;
+  if(b.x===240&&b.y===607)b.y=557;
+ }
+ // Os dois símbolos ocupam 50 px, mantendo a proporção original.
+ for(const id of ['gama','lema']){
+  const r=m.rooms.find(room=>room.id===id).bounds;
+  const cx=Math.round(r.x+r.w/2),cy=Math.round(r.y+r.h/2);
+  if(id==='gama'){
+   Object.assign(m.interactables.find(o=>o.id==='a3_gama'),{x:cx-25,y:cy-25,w:50,h:50,logoSize:50,labelLines:['GAMA']});
+  }else{
+   Object.assign(m.buildings.find(b=>b.logoId==='a3_lema'),{x:cx-25,y:cy-25,w:50,h:50});
+   Object.assign(m.mapLabels.find(l=>l.text==='LEMA'),{x:cx,y:cy-29});
+  }
+ }
  locationNotes[m.id][1]='Encontre a Ana entre o Lab. de Telecomunicações e o LEMA. Na ala leste, o GEOTOPO fica entre o GPTEC e o LAOC.';
  for(const id of ['ana','geotopo','gptec']){
   const point=m.interactables.find(o=>o.id==='a3_'+id);
@@ -28189,6 +28211,7 @@ const LemaRoom=(()=>{
  const saved=Quest.state;
  if(saved.map===m.id&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){
   player.x=saved.x;player.y=saved.y;
+  if(rectsOverlap(player,{x:252,y:477,w:46,h:130}))Object.assign(player,{x:up.spawnX,y:up.spawnY});
   if(!saved.a3SecondExpanded&&player.y+17>=cut(player.x+12))player.y+=extra;
   if(!canMoveTo(player.x,player.y)||m.doors.some(d=>rectsOverlap(player,d.activation||d))){
    Object.assign(player,player.x<190?{x:154,y:688}:{x:396,y:726});
