@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v149** — A entrada do campus ganhou uma faixa de pedestres alinhada ao piso tátil e dois acessos de veículos. A placa da Unipampa fica junto ao acesso esquerdo. O muro, a nova calçada externa e a rua se estendem até as bordas do mapa.
+**v150** — O ponto de exclamação aparece apenas quando o personagem está perto o suficiente para interagir. As placas e os ícones continuam visíveis à distância.
 
 ## Como jogar
 
@@ -44,7 +44,7 @@ As instruções específicas de cada desafio aparecem durante o jogo. As zonas d
 
 ## Arquivos
 
-- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v149.html`.
+- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v150.html`.
 - `README.md`: apresentação e instruções de execução.
 
 As próximas alterações podem ser feitas diretamente em `index.html`. Este repositório contém a versão consolidada atual, sem as cópias históricas numeradas e arquivos temporários de desenvolvimento.
