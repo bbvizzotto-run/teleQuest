@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v157 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v158 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29162,6 +29162,49 @@ const LemaRoom=(()=>{
  path('patamar_guarita_ne',1346,86,82,44,1354,108,1418,108);
  path('ligacao_estacionamento_norte_a2',910,486,150,24,890,498,1048,498);
  path('ligacao_estacionamento_norte_a2_dtic',1036,486,24,84,1048,498,1048,570);
+ // Mantém as copas no gramado, com as duas árvores menores a oeste do DTIC.
+ for(const [num,x,y] of [[7,930,566],[15,930,688],[9,1392,346],[11,388,-24],[12,636,3],[13,822,32],[14,1226,-20],[17,1034,-95],[18,505,-63]]){
+  const tree=m.trees.find(t=>t.id==='arvore_'+num);
+  Object.assign(tree,{x,y});if(num===7||num===15)Object.assign(tree,{canopyW:40,canopyH:46});
+ }
+ // v158 — traçado do estudo 02 em coordenadas da planta de 720 × 799.
+ {
+  const pt=([x,y])=>[2*x,2*y-168];
+  function westRoad(p){road('via_oeste_a3_ru',p.map(pt))}
+  function tile(x,y,w,h){m.groundZones.push({x:x*2,y:y*2-168,w:w*2,h:h*2,surface:'pavers',color:'#96998b'})}
+  function walk(p,w=16){for(let i=1;i<p.length;i++){
+   const [x1,y1]=pt(p[i-1]),[x2,y2]=pt(p[i]),l=Math.hypot(x2-x1,y2-y1),a=w*(y2-y1)/l,d=w*(x1-x2)/l;
+   const points=[[x1+a,y1+d],[x1-a,y1-d],[x2-a,y2-d],[x2+a,y2+d]];
+   m.groundZones.push({surface:'pavers',tactile:true,points,x:Math.min(x1,x2)-w,y:Math.min(y1,y2)-w,w:Math.abs(x1-x2)+w*2,h:Math.abs(y1-y2)+w*2,spine:{x1,y1,x2,y2}});
+   if(i>1)tile(p[i-1][0]-w/2,p[i-1][1]-w/2,w,w)
+  }}
+  westRoad([[40,228],[83,228],[200,259],[245,281],[228,312],[195,296],[107,414],[107,470],[110,481],[120,488],[150,491],[149,568],[95,580],[79,579],[79,414],[175,293],[37,255]]);
+  // Identifica os percursos substituídos pelo início da guia no mapa original.
+  const replaced=new Set(['188,183','530,183','530,236','656,632','626,580','671,606','1048,570','1168,570','846,741','1048,498']);
+  m.groundZones=m.groundZones.filter(z=>!z.spine||!replaced.has(Math.round(z.spine.x1)+','+Math.round(z.spine.y1)));
+  tile(81,136,49,49);
+  walk([[94,176],[94,154],[121,154],[220,202],[590,202]],17);
+  walk([[220,202],[265,245],[265,300]],16);
+  walk([[334,202],[476,179],[154,126],[113,109],[78,33]],13);
+  walk([[313,374],[445,445]],19);
+  walk([[347.5,393],[314,467]],14);
+  walk([[347.5,393],[347.5,416]],19);
+  walk([[590,202],[550,281],[550,368],[621,368]],15);
+  walk([[590,202],[621,260],[621,461.5],[584,461.5]],15);
+  walk([[524,333],[550,333]],12);
+  tile(530,351,32,24);
+  const lot=m.asphaltPolygons.find(p=>p.id==='estacionamento_leste_a1');lot.points.splice(2,1,pt([644,560]),pt([627,560]),pt([573,603]),pt([570,631]));
+  walk([[518.5,651],[554,651],[574,633],[580,607],[633,567],[603,630],[574,633]],11);
+  for(const [id,x,y] of [[2,120,326],[4,42,406],[6,160,457],[5,40,477],[10,590,312],[8,394,479]]){
+   const t=m.trees.find(t=>t.id==='arvore_'+id);t.x=2*x;t.y=y*2-168;
+  }
+  // O guarda percorre a diagonal do A3 e segue até o pátio do RU.
+  const patrol=[[780,1166],[900,1166],[900,1067],[418,1067],[418,905],[695,905],[695,618],[890,722],[890,236],[440,236],[242,140],[206,140]];
+  const guard=CampusScene.actors.find(a=>a.species==='guard');
+  guard.route=patrol.concat(patrol.slice(1,-1).reverse());guard.routeIndex=1;
+ }
+ paths.length=0;
+ paths.push(...m.groundZones.filter(z=>z.surface==='pavers'));
  // Contorno da união dos passeios, inclusive na curva diagonal.
  const vertices=z=>z.points||[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
  const inside=(x,y)=>paths.some(z=>{
@@ -29182,11 +29225,6 @@ const LemaRoom=(()=>{
     if(inside(a+nx,b+ny)!==inside(a-nx,b-ny))m.pathOutline.push([x+dx*k/n,y+dy*k/n,x+dx*(k+1)/n,y+dy*(k+1)/n]);
    }
   });
- }
- // Mantém as copas no gramado, com as duas árvores menores a oeste do DTIC.
- for(const [num,x,y] of [[7,930,566],[15,930,688],[9,1392,346],[11,388,-24],[12,636,3],[13,822,32],[14,1226,-20],[17,1034,-95],[18,505,-63]]){
-  const tree=m.trees.find(t=>t.id==='arvore_'+num);
-  Object.assign(tree,{x,y});if(num===7||num===15)Object.assign(tree,{canopyW:40,canopyH:46});
  }
  // Cerca contínua até o muro da portaria principal. A guarita não tem gatilho de saída.
  m.buildings.push({id:'cerca_leste',kind:'east_fence',x:1428,y:m.minY,w:12,h:1264-m.minY,color:'#899d9f'},
