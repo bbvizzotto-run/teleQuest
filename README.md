@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v165** — Ao norte do RU, a placa da construção apresenta o Centro de Caracterização Eletromagnética e sugere a futura mudança do LEMA.
+**v166** — A calçada a nordeste acompanha a curva da via até a diagonal da portaria fechada. O estacionamento entre o RU e o A3 segue o contorno da calçada.
 
 ## Como jogar
 
@@ -44,7 +44,7 @@ As instruções específicas de cada desafio aparecem durante o jogo. As zonas d
 
 ## Arquivos
 
-- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v165.html`.
+- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v166.html`.
 - `README.md`: apresentação e instruções de execução.
 
 As próximas alterações podem ser feitas diretamente em `index.html`. Este repositório contém a versão consolidada atual, sem as cópias históricas numeradas e arquivos temporários de desenvolvimento.
