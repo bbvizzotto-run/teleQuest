@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v151 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v152 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -1184,6 +1184,7 @@ const MAPS = {
         "tactile": false
       }
     ],
+    "gateRoof": {"x":630,"y":1231,"w":172,"h":34},
     "buildings": [
       {
         "id": "muro_oeste",
@@ -1212,6 +1213,10 @@ const MAPS = {
         "border": "#183526",
         "kind": "unipampa_sign"
       },
+      {"kind":"gate_column","x":632,"y":1264,"w":6,"h":29,"color":"#405b52"},
+      {"kind":"gate_booth","x":676,"y":1264,"w":22,"h":29,"color":"#bbd2c6"},
+      {"kind":"gate_column","x":738,"y":1264,"w":6,"h":29,"color":"#405b52"},
+      {"kind":"gate_column","x":794,"y":1264,"w":6,"h":29,"color":"#405b52"},
       {
         "x": 445,
         "y": 965,
@@ -24351,6 +24356,46 @@ LAB_LOGOS.a3_laoc.src = 'data:image/webp;base64,UklGRrIcAABXRUJQVlA4WAoAAAAQAAAA
 // Camada visual e fauna do exterior. Coordenadas de salas e portas não são alteradas.
 const CampusScene = {
     groundCache: null,
+    drawGateSupport(g,{x,y,w,h,kind}){
+        const r=(a,b,c,d,color)=>{g.fillStyle=color;g.fillRect(x+a,y+b,c,d);};
+        r(-1,h,w+3,2,'#243b344d');
+        r(0,0,w,h,'#29483f');
+        r(1,0,w-2,h-3,'#c4c9b6');
+        r(1,0,1,h-3,'#f0efdb');
+        if(kind==='gate_booth'){
+            // Guichê envidraçado ao lado do caminho tátil.
+            r(1,2,20,15,'#203e39');r(2,3,18,12,'#59817d');
+            r(3,4,16,2,'#a7d4c9');r(14,3,1,13,'#29483f');
+            r(16,6,2,4,'#8bb3ac');r(4,9,8,6,'#1e3536');r(5,10,6,3,'#95c7bd');
+            r(-1,16,24,2,'#31574b');r(2,19,18,6,'#e6e5d4');r(1,24,20,3,'#007a45');
+        }else{
+            r(1,17,4,9,'#263a35');
+            for(const top of [17,22]){r(1,top,2,3,'#efc557');r(3,top+1,2,3,'#efc557');}
+        }
+    },
+    drawGateRoof(ctx,roof,p){
+        const {x,y,w,h}=roof;
+        if(!this.gateRoofCache){
+            const layer=document.createElement('canvas');layer.width=w;layer.height=h;
+            const g=layer.getContext('2d');
+            const r=(a,b,c,d,color)=>{g.fillStyle=color;g.fillRect(a,b,c,d);};
+            r(0,0,w,h,'#183e34');r(2,2,w-4,16,'#e6e6d6');
+            for(let i=7;i<w-4;i+=10){r(i,3,2,15,'#c0c9bb');r(i+2,3,1,15,'#f6f4e6');}
+            r(2,2,w-4,2,'#fffce9');r(2,17,w-4,2,'#9cab9e');
+            r(1,20,w-2,11,'#00653b');r(1,20,w-2,1,'#469365');
+            r(w/2-32,18,64,14,'#194b38');
+            g.fillStyle='#fffce6';g.font='bold 10px monospace';g.textAlign='center';
+            g.fillText('PORTARIA',w/2,29);
+            for(const cx of [27,w-33]){r(cx-7,31,14,2,'#c1b67a');r(cx-5,31,10,2,'#fff5c8');}
+            this.gateRoofCache=layer;
+        }
+        // A cobertura fica acima dos personagens e perde opacidade durante a travessia.
+        const overlap=Math.min(p.x+p.w-x,x+w-p.x,p.y+p.h-y,y+h-p.y);
+        ctx.save();
+        ctx.globalAlpha=1-.74*Math.max(0,Math.min(1,overlap/12));
+        ctx.drawImage(this.gateRoofCache,x,y);
+        ctx.restore();
+    },
     actors: [...MAPS.campus_externo.wildlife,...(MAPS.campus_externo.students||[])].map((a,i)=>({...a,homeX:a.x,homeY:a.y,seed:12345+i*917,wait:30+i*19,goalX:a.x,goalY:a.y,face:1,walk:0,moving:false})),
     random(a) { a.seed=(Math.imul(a.seed,1664525)+1013904223)>>>0;return a.seed/4294967296; },
     overlaps(a,b,pad=0) {return a.x<b.x+b.w+pad && a.x+a.w>b.x-pad && a.y<b.y+b.h+pad && a.y+a.h>b.y-pad;},
@@ -25605,7 +25650,12 @@ function draw() {
         }
     }
 
+    if(currentMap.gateRoof){
+        const {x,y,w,h}=currentMap.gateRoof;
+        ctx.fillStyle='rgba(19,40,35,.24)';ctx.fillRect(x+2,y+8,w-4,h+13);
+    }
     for (const b of currentMap.buildings) {
+        if(b.kind==='gate_column'||b.kind==='gate_booth'){CampusScene.drawGateSupport(ctx,b);continue;}
         if(b.kind==='heritage_footprint'||b.rotatedFootprint)continue;
         if(b.kind==='cafeteria_container'){CampusScene.drawCafeteria(ctx,b);continue;}
         if(b.kind==='metalwork_shed'){CampusScene.drawMetalworkShed(ctx,b);continue;}
@@ -25705,6 +25755,7 @@ function draw() {
             else if(entry.kind==='player')SpriteRenderer.drawPlayer(ctx,player);
             else SpriteRenderer.drawInteractable(ctx,obj,tick,nearestInteractable?.id===obj.id);
         }
+        if(currentMap.gateRoof)CampusScene.drawGateRoof(ctx,currentMap.gateRoof,player);
     }else{
     for (const obj of currentMap.interactables) {
         const isNear = nearestInteractable && nearestInteractable.id === obj.id;
@@ -25771,6 +25822,11 @@ function drawMinimap() {
     CampusScene.drawAccessRoad(m,currentMap,false);
     for(const r of currentMap.groundZones.filter(r=>r.surface==='pavers')){m.fillStyle=r.color;CampusScene.fillPavedZone(m,r);}
     CampusScene.drawCrosswalks(m,currentMap);
+    if(currentMap.gateRoof){
+        const {x,y,w,h}=currentMap.gateRoof;
+        m.fillStyle='#e6e6d6';m.fillRect(x,y,w,h);
+        m.fillStyle='#00653b';m.fillRect(x,y+h-10,w,10);
+    }
     for(const r of currentMap.buildings){m.fillStyle=r.color;if(r.points){m.beginPath();r.points.forEach(([x,y],i)=>m[i?'lineTo':'moveTo'](x,y));m.closePath();m.fill();}else m.fillRect(r.x,r.y,r.w,r.h);}
     for(const r of currentMap.doors){
         const marker=r.stairVisual || r;
