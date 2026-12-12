@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v152 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v153 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -23868,7 +23868,18 @@ drawAccessArrow(ctx, color) {
     drawFurniture(ctx, obj, tick=0) {
         const {x,y,w,h,kind}=obj;
         // Peças formadas por blocos inteiros, na mesma linguagem dos sprites do jogo.
-        if(kind==='office_workstation'){
+        if(kind==='computer_desk'){
+            const R=(a,b,c,d,color)=>{ctx.fillStyle=color;ctx.fillRect(x+a,y+b,c,d)};
+            R(2,5,w-4,39,'#31454445');
+            for(const i of [5,w-11])R(i,26,6,14,'#624a34');
+            R(0,0,w,32,'#795437');R(1,1,w-2,27,'#ba9566');R(2,2,w-4,2,'#ddc294');
+            R(41,15,6,6,'#344244');R(34,19,20,3,'#425852');
+            R(27,-3,34,21,'#223b40');R(29,-1,30,17,'#809998');R(30,0,28,15,'#254b55');
+            R(32,2,24,1,'#477780');R(54,16,3,1,'#9cd2ae');
+            R(29,24,30,5,'#384c4d');for(let k=31;k<58;k+=4)R(k,25,2,2,'#9bada6');
+            R(64,23,5,6,'#405657');R(65,24,3,2,'#97a8a1');
+            R(30,34,28,19,'#324943');R(32,35,24,14,'#526d66');R(28,46,32,10,'#2d4642');R(30,47,28,6,'#648177');
+        }else if(kind==='office_workstation'){
             const staff=obj.staff;
             const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const typing=reduced?0:Math.floor((tick+staff.phase)/18)%2;
@@ -25513,7 +25524,8 @@ canvas.addEventListener('pointermove', event => {
 function interactionDistance(obj, px, py) {
     // Em mesas largas, o jogador também pode conversar pelas laterais.
     const dx = Math.max(0, Math.abs(px - (obj.x + obj.w / 2)) - (obj.interactionSpan || 0) / 2);
-    return Math.hypot(dx, py - (obj.y + obj.h / 2));
+    const dy = Math.max(0, Math.abs(py - (obj.y + obj.h / 2)) - (obj.interactionHeight || 0) / 2);
+    return Math.hypot(dx, dy);
 }
 
 function updateProximity() {
@@ -25663,7 +25675,7 @@ function draw() {
             SpriteRenderer.drawInteriorFixture(ctx,b);
             continue;
         }
-        if(['dining_table','dining_chair','buffet','office_workstation','office_cabinet','blackboard'].includes(b.kind)){
+        if(['dining_table','dining_chair','buffet','computer_desk','office_workstation','office_cabinet','blackboard'].includes(b.kind)){
             SpriteRenderer.drawFurniture(ctx,b,tick);
             continue;
         }
@@ -27508,7 +27520,7 @@ function target(){
  const m=collecting?['a1_secretaria','predio_a1_1andar']:MISSIONS[s.step],k=m?null:Object.keys(SEALS).find(x=>!s.seals.includes(x));
  if(!m&&!k)return null;
  const id=m?m[0]:k==='a3_laoc'?'laoc_fusion_station':k==='a3_lema'?'lema_server_rack':k,map=m?m[1]:k==='a3_laoc'?'laoc_interno':k==='a3_lema'?'lema_interno':'predio_a3_2andar';
- if(currentMap.id===map){const o=currentMap.interactables.find(o=>o.id===id),r=o?.visual||o;return r&&{x:r.x+r.w/2,y:r.y};}
+ if(currentMap.id===map){const o=currentMap.interactables.find(o=>o.id===id),r=o?.visual||o;return r&&{x:r.x+r.w/2,y:r.y-(o.markerOffset||0)};}
  const dist={[map]:0},q=[map];
  while(q.length){const t=q.shift();for(const mp of Object.values(MAPS))if(!(mp.id in dist)&&mp.doors.some(d=>d.targetMap===t)){dist[mp.id]=dist[t]+1;q.push(mp.id);}}
  const far=d=>{const r=d.activation||d;return Math.hypot(r.x+r.w/2-player.x,r.y+r.h/2-player.y)};
@@ -27956,31 +27968,37 @@ const LemaRoom=(()=>{
  a3.mapLabels.push({x:98,y:694,text:'LEMA',font:'bold 11px monospace',color:'#e9f1ed'});
  a3.doors.push({id:'entrada_lema',x:142,y:662,w:48,h:10,activation:{x:144,y:658,w:44,h:14},kind:'door',accessDirection:'south',label:'Entrar no LEMA',targetMap:'lema_interno',spawnX:434,spawnY:66});
  const wall=(x,y,w,h)=>({x,y,w,h,wall:true,color:'#284c49',border:'#8ab2af'});
+ const cabinet={x:46,y:152,w:56,h:76,technical:true,color:'#263940',border:'#839c9c'};
+ const booth={x:390,y:316,w:94,h:168,technical:true,color:'#34404c',border:'#839c9c'};
  const m=MAPS.lema_interno={id:'lema_interno',name:'LEMA · Eletromagnetismo, Micro-ondas e Antenas',width:520,height:520,bgColor:'#15212a',isOutdoor:false,
   groundZones:[{x:36,y:44,w:448,h:440,color:'#94a3b8'}],
   buildings:[wall(24,32,396,12),wall(472,32,24,12),wall(24,32,12,464),wall(484,32,12,464),wall(24,484,472,12),
-   {x:220,y:54,w:64,h:64,kind:'office_cabinet',color:'#aaa78c'},
-   {x:46,y:434,w:148,h:40,kind:'blackboard',color:'#234b3d'},
-   {x:346,y:120,w:72,h:104,technical:true,color:'#263940',border:'#839c9c'},
-   {x:324,y:346,w:142,h:112,technical:true,color:'#34404c',border:'#839c9c'}],
+   wall(36,316,20,18),wall(152,316,238,18),cabinet,booth,
+   ...[152,292].map(x=>({x,y:52,w:88,h:56,kind:'computer_desk',color:'#ba9566'}))],
   doors:[{id:'saida_lema',x:420,y:32,w:52,h:12,activation:{x:422,y:36,w:48,h:12},kind:'door',accessDirection:'north',label:'Sair para o A3 · 2º andar',targetMap:'predio_a3_2andar',spawnX:154,spawnY:620}],
   interactables:[
-   {id:'a3_lema',x:66,y:92,w:112,h:78,type:'laoc_teacher',label:'PROF. MARCOS',staff:{shirt:'#537699',skin:'#e6ba92',hair:'#64615a',phase:0}},
-   {id:'lema_edson',x:66,y:270,w:112,h:78,type:'laoc_teacher',label:'PROF. EDSON',staff:{shirt:'#546d5e',skin:'#d9aa82',hair:'#55544e',phase:24}},
-   {id:'lema_server_rack',x:350,y:178,w:64,h:46,type:'lema_rack',label:'RACK · ANTENAS',visual:{x:346,y:120,w:72,h:104}},
-   {id:'lema_chamber',x:368,y:338,w:52,h:24,type:'lema_chamber',label:'CÂMARA ANECOICA',visual:{x:324,y:346,w:142,h:112}}
-  ],trees:[],passages:[],corridors:[],rooms:[],mapLabels:[],minimapLabels:[{x:260,y:250,text:'LEMA'}]};
+   {id:'a3_lema',x:46,y:394,w:112,h:78,interactionSpan:64,type:'laoc_teacher',facing:'north',label:'PROF. MARCOS',staff:{shirt:'#537699',skin:'#e6ba92',hair:'#64615a',phase:0}},
+   {id:'lema_edson',x:274,y:348,w:78,h:112,type:'lema_profile',label:'PROF. EDSON',staff:{shirt:'#546d5e',skin:'#d9aa82',hair:'#55544e',phase:24}},
+   {id:'lema_herick',x:326,y:222,w:64,h:88,type:'lema_profile',label:'Herick',staff:{shirt:'#863d43',skin:'#d8a47c',hair:'#362d29',phase:10}},
+   {id:'lema_server_rack',...cabinet,type:'lema_rack',label:'Rack',markerOffset:12},
+   {id:'lema_chamber',...booth,interactionHeight:132,type:'lema_chamber',label:'CÂMARA'}
+  ],trees:[],passages:[{x:56,y:316,w:96,h:18,color:'#ffda53'}],corridors:[],rooms:[],mapLabels:[],minimapLabels:[{x:260,y:180,text:'LEMA'}]};
  Object.assign(DIALOG_DATA.a3_lema,{zone:'LEMA · Interior do laboratório',speaker:'PROFESSOR MARCOS',tag:'CONHEÇA O LEMA',pages:[
   'Bem-vindo ao LEMA! Sou o professor Marcos, idealizador do curso de Engenharia de Telecomunicações.',
   'No Laboratório de Eletromagnetismo, Micro-ondas e Antenas, você aprende na prática sobre propagação de ondas, radiofrequência (RF), linhas de transmissão e projeto de antenas.',
   'Para acessar o desafio de alinhamento de antenas, mexa no rack de servidores. O professor Edson também pode mostrar a câmara anecoica, no canto inferior direito da sala.']});
+ DIALOG_DATA.lema_herick={zone:'LEMA · Interior do laboratório',speaker:'HERICK',tag:'ALUNO DE TELECOM',pages:[
+  'Bem-vindo ao LEMA, calouro! Eu sou o Herick, aluno de Telecom. Já pensou em como o sinal do Wi-Fi chega ao teu celular?',
+  'O roteador transmite dados por ondas de rádio. No Wi-Fi de 2,4 GHz, essas ondas oscilam cerca de 2,4 bilhões de vezes por segundo. Essa é a radiofrequência do sinal!',
+  'Quer testar a pontaria? Acessa o Rack na parede esquerda para começar o desafio de alinhamento de antenas.']};
+ for(const o of m.interactables)if(Quest.state.found.includes(o.id))discoveries.add(o.id);
  DIALOG_DATA.lema_edson={zone:'LEMA · Interior do laboratório',speaker:'PROFESSOR EDSON',tag:'CONHEÇA A CÂMARA',pages:[
   'Olá, calouro! Sou o professor Edson. Quer conhecer a câmara anecoica? Ela fica no canto inferior direito da sala e nos ajuda a estudar antenas em um ambiente que reduz as reflexões das ondas.']};
  DIALOG_DATA.lema_server_rack={zone:'LEMA · Rack de servidores',speaker:'RACK DO LEMA',tag:'DESAFIO DE ANTENAS',pages:[
   'Você mexe no rack e encontra a bancada virtual de antenas. Ajuste o azimute e a elevação para apontar a antena para a receptora. Vamos experimentar?']};
  DIALOG_DATA.lema_chamber={zone:'LEMA · Câmara anecoica',speaker:'PROFESSOR EDSON',tag:'VISITA À CÂMARA',pages:[
   'As paredes da câmara possuem material absorvente para reduzir as reflexões das ondas eletromagnéticas. Assim, podemos observar e medir melhor o comportamento das antenas.']};
- locationNotes.lema_interno=['LEMA · Interior','Converse com os professores Marcos e Edson. O desafio está no rack; a câmara anecoica fica no canto inferior direito. A saída fica na parede norte, no canto superior direito.'];
+ locationNotes.lema_interno=['LEMA · Interior','Herick está junto à câmara anecoica. Converse com os professores Marcos e Edson ao sul da divisória. O desafio fica no Rack à esquerda e a saída, no canto superior direito.'];
  // Módulos em pixels: a sala não carrega imagens externas.
  function chamber(g,x,y,w,h){
   const R=(a,b,c,d,col)=>{g.fillStyle=col;g.fillRect(x+a,y+b,c,d)};
@@ -27990,24 +28008,60 @@ const LemaRoom=(()=>{
    R(xx,yy,12,12,'#283d3d');R(xx+2,yy+2,8,8,'#5b695e');R(xx+4,yy+3,4,7,'#8c9479');R(xx+5,yy+2,2,6,'#b5b994');
   }
   R(24,24,w-48,h-48,'#233e3e');R(27,27,w-54,h-54,'#415b57');
-  R(40,h-45,w-80,20,'#6b7e70');R(42,h-44,w-84,2,'#9cae91');
+  const base=Math.min(40,w/2-16);
+  R(base,h-45,w-2*base,20,'#6b7e70');R(base+2,h-44,w-2*base-4,2,'#9cae91');
   R(w/2-2,36,4,h-64,'#c5cbb4');R(w/2-12,34,24,4,'#e7dfb1');R(w/2-7,29,14,3,'#9fae90');
   R(0,h-15,w,15,'#536b71');R(5,h-12,w-10,3,'#bec9be');R(10,h-7,4,4,'#263d43');R(w-14,h-7,4,4,'#263d43');
   R(w-12,10,5,5,'#8ce0b2');
  }
- function rack(g,o,tick){const {x,y,w,h}=o,R=(a,b,c,d,col)=>{g.fillStyle=col;g.fillRect(x+a,y+b,c,d)};
-  R(2,5,w-4,h-4,'#172a32');R(0,0,w,h-6,'#718a8d');R(4,4,w-8,h-14,'#142831');R(5,5,w-10,3,'#bfd0c5');
-  for(let i=0;i<6;i++){const yy=16+i*12;R(8,yy,w-16,9,'#405961');R(10,yy+1,w-20,2,'#829695');for(let k=0;k<7;k++)R(13+k*5,yy+4,3,2,'#172e37');R(w-16,yy+3,3,3,i%2?'#81d6b2':'#e6c36c');}
-  R(11,h-12,6,6,'#253c43');R(w-17,h-12,6,6,'#253c43');
+ function rack(g,{x,y,w,h}){
+  const R=(a,b,c,d,col)=>{g.fillStyle=col;g.fillRect(x+a,y+b,c,d)};
+  R(1,3,w-2,h-3,'#172a32');R(0,0,w,h-5,'#718a8d');R(3,3,w-6,h-12,'#142831');R(4,4,w-8,2,'#bfd0c5');
+  for(let i=0;i<6;i++){
+   const yy=11+i*9;
+   R(6,yy,w-12,7,'#405961');R(7,yy+1,w-14,1,'#829695');
+   for(let k=0;k<7;k++)R(9+k*4,yy+3,2,2,'#172e37');
+   R(w-13,yy+2,3,2,i%2?'#81d6b2':'#e6c36c');
+  }
+  for(const a of [8,w-14])R(a,h-9,6,5,'#253c43');
+ }
+ // Pessoas sentadas de perfil, com o monitor à esquerda e o encosto à direita.
+ function profile(g,{x,y,w,h,staff},tick){
+  const R=(a,b,c,d,col)=>{g.fillStyle=col;g.fillRect(x+a,y+b,c,d)};
+  const wide=w===78,t=wide?10:2,seat=wide?9:14;
+  const step=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.floor((tick+staff.phase)/18)%2;
+  R(1,3,t+24,h-4,'#26372e45');
+  for(const i of [6,h-12])R(0,i,t+4,6,'#624a34');
+  R(t,0,27,h,'#795437');R(t+3,1,23,h-2,'#bb9668');R(t+4,3,2,h-6,'#d5b589');
+  if(wide){R(t+7,h-38,14,27,'#e9e5d4');R(t+8,h-25,12,1,'#969e96');R(t+11,h-34,1,6,'#61798b');R(t+11,h-21,1,6,'#61798b');}
+  R(t+9,seat+25,7,15,'#405557');R(t+5,seat+9,14,26,'#223c40');R(t+8,seat+11,10,22,'#83b8bc');
+  R(t+10,seat+14,2,15,'#d6e5d2');R(t+14,seat+15,1,11,'#d6e5d2');
+  R(t+22,seat+23,5,24,'#465d57');for(let i=25;i<46;i+=4)R(t+23,seat+i,2,2,'#a4b9aa');
+  const S=(a,b,c,d,col)=>R(t+26+a,seat+b,c,d,col);
+  S(28,18,7,32,'#344e48');S(29,20,3,25,'#58756b');S(8,46,26,6,'#344e48');
+  for(const j of [10,28])S(j,52,4,12,'#344e48');
+  S(6,41,20,8,'#33413d');S(5,47,7,13,'#33413d');S(0,59,12,5,'#24352e');
+  S(10,21,18,22,staff.shirt);S(6,28,11,11,staff.shirt);S(14,19,8,5,staff.skin);
+  S(9,5,16,15,staff.skin);S(6,11,4,4,staff.skin);S(7,2,19,6,staff.hair);S(22,7,5,11,staff.hair);
+  S(11,10,2,2,'#25372e');S(10,17,4,1,'#754d37');S(2,34+step,11,5,staff.skin);S(-2,33+step,6,5,staff.skin);
+  if(wide){S(23,12,3,5,'#b6ada1');S(8,9,9,1,'#33413d');S(8,10,1,4,'#33413d');S(8,14,7,1,'#33413d');}
+  else{S(11,0,12,3,staff.hair);S(13,21,7,3,'#e6cfab');S(19,26,5,3,'#e6cfab');}
  }
  const oldDraw=SpriteRenderer.drawInteractable;
  SpriteRenderer.drawInteractable=function(g,o,tick,near){
-  if(!['lema_rack','lema_chamber'].includes(o.type))return oldDraw.call(this,g,o,tick,near);
-  const v=o.visual;g.save();g.imageSmoothingEnabled=false;
-  if(o.type==='lema_rack')rack(g,v,tick);else chamber(g,v.x,v.y,v.w,v.h);
-  g.font='bold 9px monospace';g.textAlign='center';const w=g.measureText(o.label).width+10;
-  g.fillStyle=near?'#224838':'#1e293b';g.fillRect(v.x+v.w/2-w/2,v.y-19,w,14);g.fillStyle='#edf1de';g.fillText(o.label,v.x+v.w/2,v.y-9);
-  if(near){g.fillStyle='#f5ce79';g.fillText('!',v.x+v.w/2,v.y-25+Math.sin(tick*.08)*2);}
+  if(!['lema_rack','lema_chamber','lema_profile'].includes(o.type))return oldDraw.call(this,g,o,tick,near);
+  const {x,y,w,h}=o;
+  g.save();g.imageSmoothingEnabled=false;
+  if(o.type==='lema_rack')rack(g,o);
+  else if(o.type==='lema_chamber')chamber(g,x,y,w,h);
+  else profile(g,o,tick);
+  if(o.id==='lema_edson'){g.translate(x+w+12,y+h/2);g.rotate(Math.PI/2);}
+  else g.translate(x+w/2,y+(o.type==='lema_chamber'?9:-11));
+  g.font='bold 10px monospace';g.textAlign='center';
+  const width=Math.max(54,Math.ceil(g.measureText(o.label).width)+12);
+  g.fillStyle=near?'#224838':'#1e293b';g.fillRect(-width/2,-7,width,14);
+  g.fillStyle=near?'#fff3bd':'#eef3ec';g.fillText(o.label,0,4);
+  if(near){g.fillStyle='#f5ce79';g.fillText('!',width/2+5,4+Math.sin(tick*.08)*2);}
   g.restore();
  };
  function drawTourScene(g){
@@ -28019,11 +28073,14 @@ const LemaRoom=(()=>{
  }
  canvas.addEventListener('click',e=>{
   if(currentMap!==m||dialogState.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden')||!document.getElementById('priscilla-dialog').classList.contains('hidden'))return;
-  const p=canvasWorldPoint(e),o=m.interactables.find(o=>{const v=o.visual||o;return p.x>=v.x&&p.x<=v.x+v.w&&p.y>=v.y-20&&p.y<=v.y+v.h&&Math.hypot(player.x+12-o.x-o.w/2,player.y+12-o.y-o.h/2)<64});
+  const p=canvasWorldPoint(e),o=m.interactables.find(o=>{
+   const side=o.id==='lema_edson';
+   return p.x>=o.x&&p.x<=o.x+o.w+(side?22:0)&&p.y>=o.y-(side?0:20)&&p.y<=o.y+o.h&&interactionDistance(o,player.x+12,player.y+12)<64;
+  });
   if(o){nearestInteractable=o;handleAction();}
  });
  // Posição salva após uma visita pode ser retomada com segurança.
- if(Quest.state.map===m.id){currentMap=m;player.x=Quest.state.x;player.y=Quest.state.y;if(!canMoveTo(player.x,player.y)){player.x=434;player.y=66;}refreshLocation();updateCamera();}
+ if(Quest.state.map===m.id){currentMap=m;player.x=Quest.state.x;player.y=Quest.state.y;if(!canMoveTo(player.x,player.y)){player.x=434;player.y=66;}refreshLocation();updateCamera();updateProximity();}
  return {drawTourScene};
 })();
 </script>
