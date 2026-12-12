@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v159 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v160 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29214,7 +29214,9 @@ const LemaRoom=(()=>{
  // Administrativo, porta leste e volta pelo canteiro.
  walk(34,[[1037,750],[1037,1138]]);
  walk(24,[[1000,980],[1056,980]],'ligacao_estacionamento_leste');
- walk(24,[[900,1138],[1108,1138],[1148,1098],[1160,1046],[1254,976],[1206,1092],[1148,1098]],'passeio_sul_adm');
+ // A guia acompanha o arco interno da via (raio 60), com recuo constante de 22.
+ const curvaAdm=arc(1218,1100,38,Math.PI/2,0);
+ walk(24,[[900,1138],[1152,1138],...curvaAdm,[1256,976],[1160,1046],[1152,1084],[1152,1138]],'passeio_sul_adm');
  const paths=m.groundZones.filter(z=>z.surface==='pavers');
  // Contorno da união dos passeios, inclusive na curva diagonal.
  const vertices=z=>z.points||[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
