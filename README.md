@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v172** — As duas saídas do térreo do A1 Acadêmico junto ao espaço do mate e ao LEA foram alinhadas e recuadas até a metade dos respectivos corredores.
+**v173** — A calçada a leste do A1 encosta no meio-fio nos dois lados do acesso ao estacionamento, com a guia tátil centralizada.
 
 ## Como jogar
 
@@ -44,7 +44,7 @@ As instruções específicas de cada desafio aparecem durante o jogo. As zonas d
 
 ## Arquivos
 
-- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v172.html`.
+- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v173.html`.
 - `README.md`: apresentação e instruções de execução.
 
 As próximas alterações podem ser feitas diretamente em `index.html`. Este repositório contém a versão consolidada atual, sem as cópias históricas numeradas e arquivos temporários de desenvolvimento.
