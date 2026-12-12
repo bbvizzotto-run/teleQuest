@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v155 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v156 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -4753,7 +4753,7 @@ const MAPS = {
         "w": 16,
         "h": 120,
         "targetMap": "campus_externo",
-        "spawnX": 1032,
+        "spawnX": 1025,
         "spawnY": 964,
         "label": "ENTRADA / SAÍDA A1",
         "accessDirection": "east"
@@ -29025,11 +29025,14 @@ const LemaRoom=(()=>{
   [1004,1240],[1004,1160],[1218,1160],...arc(1218,1100,60,Math.PI/2,0)
  ]};
  const parking={id:'estacionamento_leste_a1',color:asphalt,points:[
-  [1138,808],[1288,808],[1288,1094],[1138,1094],
-  ...arc(1138,1084,10,Math.PI/2,Math.PI,8),[1128,818],...arc(1138,818,10,Math.PI,Math.PI*1.5,8)
+  [1064,872],[1288,872],[1288,1094],[1064,1094],
+  ...arc(1064,1084,10,Math.PI/2,Math.PI,8),[1054,882],...arc(1064,882,10,Math.PI,Math.PI*1.5,8)
  ]};
  m.asphaltPolygons.push(road,parking);
- for(let i=0;i<8;i++)m.parkingSlots.push({x:1140,y:824+i*32,w:60,h:26});
+ // v156 — seis vagas junto ao passeio e duas perpendiculares no extremo norte.
+ const spaces=Array.from({length:6},(_,i)=>({x:1066,y:887+i*32,w:60,h:26}));
+ for(const x of [1175,1207])spaces.push({x,y:879,w:26,h:60});
+ m.parkingSlots.push(...spaces);
  // v149 — duas entradas de veículos ladeiam o passeio central da portaria.
  const street=m.groundZones.find(z=>z.id==='via_externa');
  const entry=m.groundZones.find(z=>z.id==='entrada_pedestres');
@@ -29047,19 +29050,25 @@ const LemaRoom=(()=>{
  // As sete listras brancas começam e terminam com a mesma margem na rua.
  const bars=7,barHeight=8,barStep=14,h=(bars-1)*barStep+barHeight,w=56;
  m.crosswalks.push({x:mid-w/2,y:street.y+(street.h-h)/2,w,h,bars,barHeight,barStep});
- // Preserva os passeios atuais e acrescenta uma conexão curta na altura da porta leste.
- m.groundZones.push({id:'ligacao_estacionamento_leste',x:1068,y:968,w:64,h:24,color:'#96998b',surface:'pavers',tactile:true,axis:'h',spine:{x1:1046,y1:980,x2:1128,y2:980}});
- m.pathOutline=m.pathOutline.flatMap(e=>{
-  const [x,y,xx,yy]=e;
-  if(Math.abs(x-xx)>.01||x<1067||x>1074)return[e];
-  const a=Math.min(y,yy),b=Math.max(y,yy);if(b<=968||a>=992)return[e];
-  const out=[];if(a<968)out.push([x,a,x,968]);if(b>992)out.push([x,992,x,b]);return out;
- });
- m.pathOutline.push([1072,968,1128,968],[1072,992,1128,992]);
+ // O eixo da guia acompanha o centro do passeio até a volta ao sul do prédio.
+ const paths=m.groundZones.filter(z=>z.surface==='pavers');
+ const lateral=paths.find(z=>z.spine?.x1===1046&&z.spine.x2===1046);
+ const south=paths.find(z=>z.spine?.x1===418&&z.spine.y1===1067);
+ const door=paths.find(z=>z.spine?.x1===1008&&z.spine.y1===980);
+ const midX=1037,midY=1138;
+ Object.assign(lateral,{x:1020,w:34,h:midY+12-lateral.y,spine:{x1:midX,y1:lateral.y,x2:midX,y2:midY}});
+ south.w=921-south.x;south.spine.x2=900;
+ Object.assign(door,{id:'ligacao_estacionamento_leste',w:1060-door.x,y:968,h:24,spine:{x1:1008,y1:980,x2:1060,y2:980}});
+ // A ligação termina antes da primeira vaga, cobrindo o meio-fio.
+ m.groundZones.push({id:'passeio_sul_adm',x:900,y:midY-12,w:midX-900,h:24,color:lateral.color,surface:'pavers',axis:'h',tactile:true,spine:{x1:900,y1:midY,x2:midX,y2:midY}});
+ Object.assign(m.parkingSlots.find(p=>p.x===961&&p.y===1132),{x:953,y:1157,w:34,h:26});
  // A única árvore sobre as novas vagas passa para o gramado externo à via.
  const tree=m.trees.find(t=>t.id==='arvore_16');tree.x=1398;
- const colors=['#709ba8','#b4976d','#a96b68'];
- for(const [j,i] of [0,3,6].entries())m.buildings.push({id:'carro_leste_'+i,x:1149,y:829+i*32,w:40,h:18,kind:'parked_car',technical:true,color:colors[j],border:'#263d3c'});
+ const colors=['#709ba8','#b4976d','#a96b68','#a96b68'];
+ for(const [j,i] of [0,1,4,6].entries()){
+  const slot=spaces[i],vertical=slot.h>slot.w,w=vertical?18:40,h=vertical?40:18;
+  m.buildings.push({id:'carro_leste_'+i,x:slot.x+(slot.w-w)/2,y:slot.y+(slot.h-h)/2,w,h,vertical,kind:'parked_car',technical:true,color:colors[j],border:'#263d3c'});
+ }
  // Setas discretas de circulação, pintadas no próprio piso e guardadas no cache.
  const accessRoad=CampusScene.drawAccessRoad;
  CampusScene.drawAccessRoad=function(g,map,detailed=true){
