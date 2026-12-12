@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v144 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v145 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -28859,7 +28859,8 @@ const LemaRoom=(()=>{
   architecture.call(this,g,map);
   if(map!==m)return;
   for(const c of map.buildings.filter(b=>b.kind==='parked_car')){
-   const {x,y,w,h}=c;g.save();g.imageSmoothingEnabled=false;
+   let {x,y,w,h}=c;g.save();g.imageSmoothingEnabled=false;
+   if(c.vertical){g.translate(x+w,y);g.rotate(Math.PI/2);x=0;y=0;[w,h]=[h,w];}
    g.fillStyle='#22352f';for(const dx of [6,28]){g.fillRect(x+dx,y-2,7,3);g.fillRect(x+dx,y+h-1,7,3);}
    g.fillStyle='#344d4b';g.fillRect(x,y,w,h);g.fillStyle=c.color;g.fillRect(x+1,y+1,w-2,h-2);
    g.fillStyle='#253e45';g.fillRect(x+12,y+2,17,h-4);g.fillStyle='#aac9c6';g.fillRect(x+13,y+3,5,h-6);g.fillRect(x+24,y+3,4,h-6);
@@ -28883,6 +28884,46 @@ const LemaRoom=(()=>{
  DIALOG_DATA[id]={zone:'A3 — Térreo',speaker:'ALUNA',tag:'FIQUE ALERTA',pages:[
   'Está cheio de energia calouro? Cuidado com o choque na bancada de eletrônica, fique alerta como um escoteiro!'
  ]};
+})();
+</script>
+<script>
+// v145 — estacionamento ao norte do A2, ligado à via interna leste do A1.
+(() => {
+ const m=MAPS.campus_externo;
+ const arc=(cx,cy,r,a,b,n=12)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return[cx+Math.cos(t)*r,cy+Math.sin(t)*r]});
+ // Pátio e prolongamento formam um único piso. A sobreposição em y=690–700
+ // elimina o meio-fio na junção com a via existente, sem alterar sua curva sul.
+ m.asphaltPolygons.push({id:'estacionamento_norte_a2',color:'#5e6966',points:[
+  [972,310],[1266,310],...arc(1266,322,12,-Math.PI/2,0),
+  [1278,374],[1334,374],...arc(1334,398,24,-Math.PI/2,0),
+  [1358,700],[1278,700],[1278,491],...arc(1262,491,16,0,-Math.PI/2),
+  [972,475],...arc(972,463,12,Math.PI/2,Math.PI),[960,322],...arc(972,322,12,Math.PI,Math.PI*1.5)
+ ]});
+ // Duas fileiras de cinco vagas; a faixa central fica livre para circulação.
+ for(const y of [320,419])for(let i=0;i<5;i++)m.parkingSlots.push({x:978+i*54,y,w:44,h:46});
+ for(const c of [
+  {id:'carro_norte_a2_azul',x:1207,y:323,color:'#709ba8'},
+  {id:'carro_norte_a2_ocre',x:1045,y:422,color:'#b4976d'}
+ ])m.buildings.push({...c,w:18,h:40,kind:'parked_car',vertical:true,technical:true,border:'#263d3c'});
+ // A copa permanece fora do asfalto e das vagas.
+ const tree=m.trees.find(t=>t.id==='arvore_9');tree.x=1398;tree.y=346;
+ // Acesso de pedestres alinhado ao corredor de manobra, sem atravessar o A2.
+ m.groundZones.push({id:'ligacao_estacionamento_norte_a2',x:910,y:386,w:54,h:24,
+  color:'#96998b',surface:'pavers',tactile:true,axis:'h',spine:{x1:890,y1:398,x2:964,y2:398}});
+ m.pathOutline=m.pathOutline.flatMap(e=>{
+  const [x,y,xx,yy]=e;
+  if(Math.abs(x-xx)>.01||Math.abs(x-912.4)>.01)return[e];
+  const a=Math.min(y,yy),b=Math.max(y,yy);if(b<=386||a>=410)return[e];
+  const out=[];if(a<386)out.push([x,a,x,386]);if(b>410)out.push([x,410,x,b]);return out;
+ });
+ m.pathOutline.push([912.4,386,960,386],[912.4,410,960,410]);
+ // Uma partida salva no antigo gramado pode coincidir com um dos novos carros.
+ // Nessa situação, retorna ao corredor central, em vez de prender o personagem.
+ if(currentMap===m&&!canMoveTo(player.x,player.y)&&
+  [...m.buildings.filter(b=>b.id?.startsWith('carro_norte_a2_')),tree].some(o=>rectsOverlap(player,o))){
+  player.x=1100;player.y=380;updateCamera();
+ }
+ CampusScene.groundCache=null;
 })();
 </script>
 </body>
