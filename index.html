@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v166 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v167 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -24455,6 +24455,14 @@ const CampusScene = {
             }else{a.goalX=a.x;a.goalY=a.y;a.wait=15+this.random(a)*35;}
         }
     },
+    clipWalkways(g,map) {
+        g.save();
+        const access=map.asphaltPolygons?.find(r=>r.id==='acesso_ru');
+        if(!access)return;
+        g.beginPath();g.rect(0,map.minY,map.width,map.height);
+        access.points.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));
+        g.closePath();g.clip('evenodd');
+    },
     drawGround(ctx,map) {
         if(!this.groundCache){
             const layer=document.createElement('canvas');layer.width=map.width;layer.height=map.height;
@@ -24483,6 +24491,7 @@ const CampusScene = {
             }
             this.drawAccessRoad(g,map);
             this.drawAsphaltCurb(g,map);
+            this.clipWalkways(g,map);
             g.fillStyle='#b1b4a6';for(const z of paths)this.fillPavedZone(g,z,2);
             g.fillStyle=pattern;for(const z of paths)this.fillPavedZone(g,z);
             const spines=paths.filter(z=>z.tactile&&z.spine).map(z=>z.spine);
@@ -24505,6 +24514,7 @@ const CampusScene = {
             }
             g.strokeStyle='#6e7869';g.lineWidth=1;g.beginPath();
             for(const [x,y,xx,yy] of map.pathOutline||[]){g.moveTo(x,y);g.lineTo(xx,yy);}g.stroke();
+            g.restore();
             this.drawCrosswalks(g,map);
             this.groundCache=layer;
         }
@@ -25858,7 +25868,9 @@ function drawMinimap() {
     m.fillStyle=currentMap.bgColor;m.fillRect(0,top,currentMap.width,currentMap.height);
     for(const r of currentMap.groundZones.filter(r=>r.surface!=='pavers')){m.fillStyle=r.color;m.fillRect(r.x,r.y,r.w,r.h);}
     CampusScene.drawAccessRoad(m,currentMap,false);
+    CampusScene.clipWalkways(m,currentMap);
     for(const r of currentMap.groundZones.filter(r=>r.surface==='pavers')){m.fillStyle=r.color;CampusScene.fillPavedZone(m,r);}
+    m.restore();
     CampusScene.drawCrosswalks(m,currentMap);
     if(currentMap.gateRoof){
         const {x,y,w,h}=currentMap.gateRoof;
@@ -29151,7 +29163,7 @@ const LemaRoom=(()=>{
    }
   }
   g.restore();if(!detailed)return;
-  for(const [x,y,angle] of [[1338,972,0],[1298,1016,Math.PI]]){
+  for(const [x,y,angle] of [[1338,972,0],[1298,1016,Math.PI],[738,83,Math.atan2(107,696)-Math.PI/2],[770,132,Math.atan2(107,696)+Math.PI/2]]){
    g.save();g.translate(x,y);g.rotate(angle);g.fillStyle='#e8e8d5';
    g.fillRect(-2,-3,4,17);g.fillRect(-7,-3,14,3);g.fillRect(-5,-6,10,3);g.fillRect(-3,-9,6,3);g.fillRect(-1,-12,2,3);g.restore();
   }
@@ -29231,8 +29243,21 @@ const LemaRoom=(()=>{
  {
   const pt=([x,y])=>[2*x,2*y-168];
   function westRoad(p){road('via_oeste_a3_ru',p.map(pt))}
+  // Acesso diagonal do RU, com concordâncias tangentes à via norte e ao pátio.
+  const bend=(a,b,c)=>Array.from({length:13},(_,i)=>{
+   const t=i/12,u=1-t;
+   return a.map((v,k)=>u*u*v+2*u*t*b[k]+t*t*c[k]);
+  });
+  const edge=x=>76+(x-295)*108/705;
+  road('acesso_ru',[
+   [514,90],...bend([514,edge(514)],[555,edge(555)],[531,142]),
+   ...bend([429,249],[421,258],[404,256]),[403,276],[452,340],
+   ...bend([489,326],[475,313],[487,300]),
+   ...bend([630,152],[650,edge(650)],[687,edge(687)]),[687,103]
+  ]);
+  m.interactables.find(o=>o.id==='pedro_pampa').x=660;
   // Pátio entre o RU e o A3, com entrada pela via oeste.
-  westRoad([[40,228],[80,228],[80,212],[203,212],[207,213],[210,215],[246,248],[248,252],[248,255],[244,280],[228,312],[195,296],[107,414],[107,470],[110,481],[120,488],[150,491],[149,568],[95,580],[79,579],[79,414],[175,293],[182,274],[42,274],[39,272]]);
+  westRoad([[40,228],[80,228],[80,212],[202,212],[220,224],[244.5,247],[248,252],[248,255],[244,280],[228,312],[195,296],[107,414],[107,470],[110,481],[120,488],[150,491],[149,568],[95,580],[79,579],[79,414],[175,293],[182,274],[42,274],[39,272]]);
   for(const [id,x,y] of [[2,120,326],[4,42,406],[6,160,457],[5,40,477],[10,590,312],[8,394,479]]){
    const t=m.trees.find(t=>t.id==='arvore_'+id);t.x=2*x;t.y=y*2-168;
   }
