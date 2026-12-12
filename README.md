@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v169** — No segundo andar do A3, a escada começa junto ao corredor central. Os logos do LEMA e do GAMA foram centralizados e ampliados em 25%.
+**v170** — O térreo do A3 ganhou o Laboratório de Metalografia, Tratamentos Térmicos e Ensaios Mecânicos. O ícone de forno mostra a responsável, o contato e o horário de atendimento.
 
 ## Como jogar
 
@@ -44,7 +44,7 @@ As instruções específicas de cada desafio aparecem durante o jogo. As zonas d
 
 ## Arquivos
 
-- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v169.html`.
+- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v170.html`.
 - `README.md`: apresentação e instruções de execução.
 
 As próximas alterações podem ser feitas diretamente em `index.html`. Este repositório contém a versão consolidada atual, sem as cópias históricas numeradas e arquivos temporários de desenvolvimento.
