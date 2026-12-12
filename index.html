@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v173 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v174 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25695,6 +25695,7 @@ function draw() {
         ctx.fillStyle='rgba(19,40,35,.24)';ctx.fillRect(x+2,y+8,w-4,h+13);
     }
     for (const b of currentMap.buildings) {
+        if(b.kind==='se_fence')continue;
         if(b.kind==='east_fence'||b.kind==='closed_gate'){CampusScene.drawEastBoundary(ctx,b);continue;}
         if(b.kind==='construction'){CampusScene.drawConstruction(ctx,b,nearestInteractable?.id===b.id);continue;}
         if(b.kind==='parked_bike'){CampusScene.drawBike(ctx,b);continue;}
@@ -25874,7 +25875,7 @@ function drawMinimap() {
         m.fillStyle='#e6e6d6';m.fillRect(x,y,w,h);
         m.fillStyle='#00653b';m.fillRect(x,y+h-10,w,10);
     }
-    for(const r of currentMap.buildings){m.fillStyle=r.color;if(r.points){m.beginPath();r.points.forEach(([x,y],i)=>m[i?'lineTo':'moveTo'](x,y));m.closePath();m.fill();}else m.fillRect(r.x,r.y,r.w,r.h);}
+    for(const r of currentMap.buildings){m.fillStyle=r.color;const vertices=r.miniPoints||r.points;if(vertices){m.beginPath();vertices.forEach(([x,y],i)=>m[i?'lineTo':'moveTo'](x,y));m.closePath();m.fill();}else m.fillRect(r.x,r.y,r.w,r.h);}
     for(const r of currentMap.doors){
         const marker=r.stairVisual || r;
         m.save();m.translate(marker.x+marker.w/2,marker.y+marker.h/2);
@@ -29105,10 +29106,10 @@ const LemaRoom=(()=>{
 (() => {
  const m=MAPS.campus_externo,asphalt='#5e6966';m.width=1440;
  const arc=(cx,cy,r,a,b,n=28)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return[cx+Math.cos(t)*r,cy+Math.sin(t)*r]});
- // v162 — via sul de 160 px. A curva externa alarga a pista progressivamente.
+ // A borda externa retorna ao estacionamento frontal na altura de y=1322.
  const road={id:'via_interna_leste_a1',color:asphalt,points:[
-  [1278,690],[1358,690],...arc(1218,1174,140,0,Math.PI/2).map(([x,y])=>[x,1174+(y-1174)*220/140]),
-  [1004,1394],[1004,1234],[1218,1234],...arc(1218,1174,60,Math.PI/2,0)
+  [1278,690],[1358,690],...arc(1236,1180,122,0,Math.PI/2).map(([x,y])=>[x,1180+(y-1180)*142/122]),
+  [1004,1322],[1004,1234],[1218,1234],...arc(1218,1174,60,Math.PI/2,0)
  ]};
  // Abertura ao sul entre o passeio do prédio e o canteiro.
  const parking={id:'estacionamento_leste_a1',color:asphalt,points:[
@@ -29143,7 +29144,7 @@ const LemaRoom=(()=>{
  // O gramado acompanha a nova fachada até o passeio sul.
  const driveY=lot.y+lot.h,mid=entry.spine.x1;
  const southEdge=1200;
- m.groundZones.push({...lot,y:southEdge,h:driveY-southEdge});
+ m.groundZones.push({...lot,w:1026-lot.x,y:southEdge,h:driveY-southEdge});
  lot.w=920-lot.x;lot.h=southEdge-lot.y;
  for(const [side,wall,x,end] of [['oeste',west,west.x+west.w,entry.x],['leste',east,entry.x+entry.w,east.x]]){
   m.groundZones.push({id:'acesso_viario_'+side,x,y:driveY,w:end-x,h:street.y-driveY,color:asphalt,surface:'asphalt',tactile:false});
@@ -29400,8 +29401,26 @@ const LemaRoom=(()=>{
    }
   });
  }
- // Cerca contínua até o muro da portaria principal. A guarita não tem gatilho de saída.
- m.buildings.push({id:'cerca_leste',kind:'east_fence',x:1428,y:m.minY,w:12,h:1418-m.minY,color:'#899d9f'},
+ // O limite leste acompanha a curva da via e termina no muro da entrada.
+ const turnY=1180,front=m.buildings.find(b=>b.id==='muro_leste').y;
+ const fence=[[1434,turnY],[1364,1287]];
+ for(let i=1;i<=18;i++){
+  const t=i/18,u=1-t;
+  fence.push([1364*u*u+2*1325*u*t+1290*t*t,1287*u*u+2*1346*u*t+1346*t*t]);
+ }
+ fence.push([1042,1346],[1042,front]);
+ // Faixas de colisão até a borda do mapa impedem que partidas antigas
+ // sejam retomadas fora do perímetro. No minimapa aparece só a grade.
+ for(let i=1;i<fence.length;i++){
+  const [x,y]=fence[i-1],[xx,yy]=fence[i],dx=xx-x,dy=yy-y;
+  const n=Math.max(1,Math.ceil(dy/4)),len=Math.hypot(dx,dy),a=6*dy/len,b=-6*dx/len;
+  for(let k=0;k<n;k++){
+   const left=xx===x?x-6:dy===0?xx-6:x+dx*(k+1)/n-6;
+   m.buildings.push({kind:'se_fence',technical:true,x:left,y:dy?y+dy*k/n:y-6,w:m.width-left,h:dy?dy/n:12,
+    color:'#899d9f',miniPoints:k?[]:[[x-a,y-b],[xx-a,yy-b],[xx+a,yy+b],[x+a,y+b]]});
+  }
+ }
+ m.buildings.push({id:'cerca_leste',kind:'east_fence',x:1428,y:m.minY,w:12,h:turnY-m.minY,color:'#899d9f'},
   {id:'guarita_ne',kind:'closed_gate',x:1394,y:-2,w:34,h:168,color:'#e6e6d6'});
  CampusScene.drawEastBoundary=(g,o)=>{
   const {x,y,w,h}=o;
@@ -29410,6 +29429,33 @@ const LemaRoom=(()=>{
    R(0,0,w,h,'#52676a');R(2,0,8,h,'#809398');R(2,0,2,h,'#c5d0c8');
    for(let j=0;j<h;j+=6)R(4,j,6,2,'#405856');
    for(let j=0;j<h-6;j+=32){R(-1,j,13,6,'#425858');R(0,j,11,4,'#c3ccc6');}
+   g.save();g.lineJoin='round';g.lineCap='butt';
+   g.beginPath();g.moveTo(1434,turnY-4);
+   for(const [px,py] of fence)g.lineTo(px,py);
+   for(const [width,col] of [[12,'#52676a'],[8,'#899d9f']]){
+    g.strokeStyle=col;g.lineWidth=width;g.stroke();
+   }
+   let next=0;
+   for(let i=1;i<fence.length;i++){
+    const [px,py]=fence[i-1],[qx,qy]=fence[i],len=Math.hypot(qx-px,qy-py);
+    g.save();g.translate(px,py);g.rotate(Math.atan2(qy-py,qx-px)-Math.PI/2);
+    g.fillStyle='#c5d0c8';g.fillRect(-4,0,2,len+.4);
+    for(;next<len;next+=6){g.fillStyle='#405856';g.fillRect(-2,next,6,2);}
+    next-=len;g.restore();
+   }
+   const post=(px,py,angle)=>{
+    g.save();g.translate(px,py);g.rotate(angle);
+    g.fillStyle='#425858';g.fillRect(-7,-3,14,6);
+    g.fillStyle='#c3ccc6';g.fillRect(-6,-2,12,4);g.restore();
+   };
+   let gap=0;
+   for(let i=1;i<fence.length;i++){
+    const [px,py]=fence[i-1],[qx,qy]=fence[i],dx=qx-px,dy=qy-py,len=Math.hypot(dx,dy);
+    if(!dx)gap=0;
+    for(;gap<len;gap+=32)post(px+gap*dx/len,py+gap*dy/len,Math.atan2(dy,dx)-Math.PI/2);
+    gap-=len;
+   }
+   post(1042,front-3,0);g.restore();
    return;
   }
   R(0,0,w,h,'#173d33');R(2,2,w-4,h-4,'#dfdfcd');
@@ -29430,6 +29476,9 @@ const LemaRoom=(()=>{
   if(map===m.id&&Number.isFinite(x)&&Number.isFinite(y)&&(y<500||y>1088)&&canMoveTo(x,y))Object.assign(player,{x,y});
   if(map===m.id&&x>=910&&x<1000&&y>1101&&y<1186&&!canMoveTo(x,y)){
    Object.assign(player,{x:1025,y:1195});
+  }
+  if(map===m.id&&m.buildings.some(b=>b.kind==='se_fence'&&rectsOverlap({...player,x,y},b))){
+   Object.assign(player,{x:1120,y:1250});
   }
   if(!canMoveTo(player.x,player.y)){
    const parked=m.buildings.find(b=>b.kind?.startsWith('parked_')&&rectsOverlap(player,b));
