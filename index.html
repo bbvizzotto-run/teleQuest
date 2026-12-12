@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v164 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v165 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25689,6 +25689,7 @@ function draw() {
     }
     for (const b of currentMap.buildings) {
         if(b.kind==='east_fence'||b.kind==='closed_gate'){CampusScene.drawEastBoundary(ctx,b);continue;}
+        if(b.kind==='construction'){CampusScene.drawConstruction(ctx,b,nearestInteractable?.id===b.id);continue;}
         if(b.kind==='parked_bike'){CampusScene.drawBike(ctx,b);continue;}
         if(b.kind==='gate_column'||b.kind==='gate_booth'){CampusScene.drawGateSupport(ctx,b);continue;}
         if(b.kind==='heritage_footprint'||b.rotatedFootprint)continue;
@@ -29400,6 +29401,61 @@ const LemaRoom=(()=>{
   player.x=stairs.returnSpawn.x;player.y=stairs.returnSpawn.y;releaseKeys();updateCamera();
  }
  updateProximity();updateDiscovery();
+})();
+// Canteiro ao norte do RU. A placa faz parte da fachada interativa.
+(()=>{
+ const m=MAPS.campus_externo,id='obra_cce';
+ const site={id,kind:'construction',buildingId:id,x:30,y:-137,w:124,h:146};
+ m.buildings.push(site);
+ m.buildingInteractions.push({id,buildingId:id,label:'CONSTRUÇÃO'});
+ DIALOG_DATA[id]={zone:'Pátio — Norte do RU',speaker:'CONSTRUÇÃO',tag:'CAMPUS',pages:[
+  'Aqui está sendo construído o Centro de Caracterização Eletromagnética. Parece que o LEMA virá para cá.'
+ ]};
+ CampusScene.drawConstruction=(g,b,near)=>{
+  g.save();g.translate(b.x,b.y);
+  const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const ink='#293632',steel='#606d6a',light='#e1dfc9',gold='#ffc94d';
+  r(3,5,124,144,'#435636');r(0,0,124,146,'#766447');r(2,2,120,142,'#bba279');
+  for(let i=0;i<58;i++)r(3+i*43%115,4+i*17%137,3,2,i%2?'#a78d65':'#d3bb92');
+  // Lajes, alvenaria incompleta e ferros de espera.
+  r(9,12,106,91,ink);r(11,14,102,87,'#435052');
+  for(const y of [12,54]){
+   for(let i=0;i<3;i++){
+    const x=17+32*i;
+    r(x,y+6,27,33,'#313e3f');r(x,y+9,27,2,steel);
+    for(let j=0;j<[3,1,5,6,0,3][i+(y===54?3:0)];j++){
+     const top=y+35-j*5;
+     r(x,top,27,5,'#915039');
+     for(let k=0;k<27;k+=10)r(x+k,top,Math.min(9,27-k),4,(k+j)%3?'#c76d46':'#e98e59');
+     r(x+(j%2?5:10),top,1,4,'#824b39');
+    }
+   }
+  }
+  for(const x of [10,42,74,106]){
+   for(const a of [1,5])r(x+a,-7,2,20,'#713e29');
+   r(x,9,8,90,'#87918b');r(x,9,3,90,light);
+  }
+  for(const y of [10,52,94]){r(7,y,110,8,steel);r(7,y,110,5,'#bcbfad');r(7,y,110,2,light);}
+  // Andaime com travessas cruzadas.
+  for(const x of [4,36])r(x,19,3,91,gold);
+  for(const y of [23,51,79]){
+   r(3,y,37,3,'#cc842d');
+   for(let i=0;i<14;i++){r(7+i*2,y+2+i*2,2,2,gold);r(33-i*2,y+2+i*2,2,2,gold);}
+  }
+  for(const x of [6,108]){
+   r(x,130,11,4,ink);r(x+1,125,9,5,'#dc5d26');r(x+2,121,7,4,'#fff2d6');r(x+3,116,5,5,'#ef772d');
+  }
+  for(const x of [26,94])r(x,126,4,18,ink);
+  r(18,110,88,25,ink);r(20,112,84,21,gold);
+  for(let i=0;i<10;i++)for(let j=0;j<3;j++)r(21+8*i+j,112+j,4,1,ink);
+  g.font='bold 12px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText('CONSTRUÇÃO',62,124,80);
+  if(near){r(54,88,16,20,ink);r(60,91,4,9,gold);r(60,102,4,3,gold);}
+  g.restore();
+ };
+ if(currentMap===m){
+  if(rectsOverlap(player,site)&&!canMoveTo(player.x,player.y))Object.assign(player,{x:80,y:14});
+  updateCamera();updateProximity();
+ }
 })();
 </script>
 </body>
