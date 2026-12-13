@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v177** — O professor Jacson Menezes recebe os calouros no Laboratório de Microscopia do A1 e apresenta o GOMNDI com um link para o site do grupo.
+**v178** — As conversas com os professores Edson e Mauro exibem os logos do LEMA e do LAOC, respectivamente.
 
 ## Como jogar
 
