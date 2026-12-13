@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v176** — No GAMA, Paulo Aguirre ocupa o gabinete superior e Cristian Müller, o inferior. O visual de Herick foi atualizado no LEMA.
+**v177** — O professor Jacson Menezes recebe os calouros no Laboratório de Microscopia do A1 e apresenta o GOMNDI com um link para o site do grupo.
 
 ## Como jogar
 
