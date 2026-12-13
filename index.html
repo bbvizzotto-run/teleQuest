@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v174 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v175 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -27560,7 +27560,7 @@ function target(){
  const collecting=complete()&&!s.diplomaIssued;
  const m=collecting?['a1_secretaria','predio_a1_1andar']:MISSIONS[s.step],k=m?null:Object.keys(SEALS).find(x=>!s.seals.includes(x));
  if(!m&&!k)return null;
- const id=m?m[0]:k==='a3_laoc'?'laoc_fusion_station':k==='a3_lema'?'lema_server_rack':k,map=m?m[1]:k==='a3_laoc'?'laoc_interno':k==='a3_lema'?'lema_interno':'predio_a3_2andar';
+ const id=m?m[0]:k==='a3_laoc'?'laoc_fusion_station':k==='a3_lema'?'lema_server_rack':k,map=m?m[1]:k==='a3_laoc'?'laoc_interno':k==='a3_lema'?'lema_interno':k==='a3_gama'?'gama_interno':'predio_a3_2andar';
  if(currentMap.id===map){const o=currentMap.interactables.find(o=>o.id===id),r=o?.visual||o;return r&&{x:r.x+r.w/2,y:r.y-(o.markerOffset||0)};}
  const dist={[map]:0},q=[map];
  while(q.length){const t=q.shift();for(const mp of Object.values(MAPS))if(!(mp.id in dist)&&mp.doors.some(d=>d.targetMap===t)){dist[mp.id]=dist[t]+1;q.push(mp.id);}}
@@ -29630,6 +29630,98 @@ const LemaRoom=(()=>{
   if(rectsOverlap(player,site)&&!canMoveTo(player.x,player.y))Object.assign(player,{x:80,y:14});
   updateCamera();updateProximity();
  }
+})();
+// GAMA — entrada pelo corredor do segundo andar e duas salas a oeste.
+(()=>{
+ const hall=MAPS.predio_a3_2andar,lema=MAPS.lema_interno;
+ const logo=hall.interactables.find(o=>o.id==='a3_gama');
+ hall.interactables=hall.interactables.filter(o=>o!==logo);
+ hall.buildings.push({x:logo.x,y:logo.y,w:logo.w,h:logo.h,kind:'lab_logo',logoId:logo.id,color:'#64748b'});
+ hall.mapLabels.push({x:logo.x+logo.w/2,y:logo.y-5,text:'GAMA',font:'bold 11px monospace',color:'#e9f1ed'});
+ const entrance=hall.rooms.find(r=>r.id==='gama').entrance;
+ const back={x:154,y:402},start={x:434,y:432};
+ hall.doors.push({...entrance,id:'entrada_gama',kind:'door',accessDirection:'north',label:'Entrar no GAMA',
+  targetMap:'gama_interno',spawnX:start.x,spawnY:start.y});
+ const wall=(x,y,w,h)=>({x,y,w,h,wall:true,color:'#284c49',border:'#8ab2af'});
+ const desk=(id,label,x,y,shirt,skin,hair,phase)=>({id,label,x,y,w:112,h:78,type:'laoc_teacher',
+  interactionSpan:64,staff:{shirt,skin,hair,phase}});
+ const m=MAPS.gama_interno={
+  id:'gama_interno',name:'GAMA · Arquitetura de Computadores e Microeletrônica',
+  width:lema.width,height:lema.height,bgColor:lema.bgColor,isOutdoor:false,
+  groundZones:[{...lema.groundZones[0]},{x:36,y:44,w:156,h:214,color:'#8597a9'},{x:36,y:270,w:156,h:214,color:'#8597a9'}],
+  buildings:[wall(24,32,472,12),wall(24,44,12,440),wall(484,44,12,440),wall(24,484,396,12),wall(472,484,24,12),
+   wall(192,44,12,136),wall(192,240,12,156),wall(192,456,12,28),wall(36,258,156,12),
+   ...[232,368].flatMap(x=>[228,344].map(y=>({x,y,w:88,h:56,kind:'computer_desk',color:'#ba9566'})))],
+  passages:[180,396].map(y=>({x:192,y,w:12,h:60,color:'#ffda53'})),
+  doors:[{id:'saida_gama',x:420,y:484,w:52,h:12,activation:{x:422,y:480,w:48,h:14},kind:'door',
+   accessDirection:'south',label:'Sair para o A3 · 2º andar',targetMap:hall.id,spawnX:back.x,spawnY:back.y}],
+  interactables:[
+   desk('gama_cristian','PROF. CRISTIAN',58,94,'#33668a','#e6b58c','#543b30',0),
+   desk('gama_paulo','PROF. PAULO',58,310,'#426855','#dba27a','#65605b',22),
+   desk('gama_aluno','ALUNO',218,86,'#96482e','#ba825f','#302622',12),
+   {id:'a3_gama',type:'gama_bench',label:'BANCADA DE TESTE',x:350,y:86,w:122,h:78,interactionSpan:76,markerOffset:22}
+  ],trees:[],corridors:[],rooms:[],mapLabels:[],minimapLabels:[{x:332,y:296,text:'GAMA'}]
+ };
+ const group=DIALOG_DATA.a3_gama,zone='GAMA · Interior do laboratório';
+ DIALOG_DATA.gama_cristian={...group,zone,speaker:'Prof. Cristian Müller',tag:'GAMA',pages:[
+  'Olá, calouro! Eu sou o professor Cristian Müller.',
+  'Bem-vindo ao GAMA, o Grupo de Arquitetura de Computadores e Microeletrônica! Aqui projetamos hardware e chips.'
+ ]};
+ DIALOG_DATA.gama_paulo={...group,zone,speaker:'Prof. Paulo Aguirre',tag:'GAMA',pages:[
+  'Sou o professor Paulo Aguirre. Quer saber o que a turma faz no GAMA?',
+  group.pages[1]
+ ]};
+ DIALOG_DATA.gama_aluno={zone,speaker:'Aluno do GAMA',tag:'DICA',pages:[
+  'Oi, calouro! Tá a fim de testar um chip? Tem um desafio na bancada de teste aqui à direita, no canto nordeste da sala. Tenta acender o LED nos três circuitos!'
+ ]};
+ DIALOG_DATA.a3_gama={zone,speaker:'Bancada de teste',tag:'GAMA · CIRCUITOS',pages:[
+  'O chip está conectado à bancada. Altere as entradas de cada circuito para acender o LED de saída. Vamos testar?'
+ ]};
+ locationNotes[m.id]=['GAMA · Interior','Os professores ficam nas duas salas à esquerda. A bancada de teste fica no canto superior direito e a saída, no canto inferior direito.'];
+ const previous=SpriteRenderer.drawInteractable;
+ SpriteRenderer.drawInteractable=function(g,o,tick,near){
+  if(o.type!=='gama_bench')return previous.call(this,g,o,tick,near);
+  g.save();g.translate(o.x,o.y);
+  const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const dark='#19333d',metal='#bdd0c8',green='#68efaf',gold='#f7ce6b';
+  r(4,35,114,43,'#26334248');
+  for(const x of [5,110])r(x,58,7,18,'#4c453e');
+  r(0,22,122,46,'#60412e');r(2,24,118,38,'#b98c59');r(3,60,116,2,'#e0bd85');
+  // Osciloscópio com sinal digital, fonte e placa de teste.
+  r(4,0,61,38,dark);r(6,2,57,32,metal);r(9,5,39,26,'#113e43');
+  for(let i=0;i<4;i++)r(15+i*9,6,1,24,'#265553');
+  for(let i=0;i<3;i++)r(10,10+i*7,37,1,'#265553');
+  for(const x of [11,28]){r(x,22,6,2,green);r(x+5,12,2,12,green);r(x+6,12,9,2,green);r(x+14,12,2,12,green);r(x+15,22,3,2,green);}
+  for(const y of [6,15,24]){r(52,y,7,6,dark);r(53,y+1,4,3,y===15?gold:'#8199a1');}
+  r(73,7,44,31,dark);r(75,9,40,26,metal);r(78,12,24,10,dark);
+  g.font='bold 8px monospace';g.fillStyle=green;g.fillText('3.3V',79,20);
+  r(106,13,6,6,dark);r(79,26,6,6,'#b43734');r(90,26,6,6,dark);r(105,26,7,5,green);
+  r(25,42,70,17,'#205541');r(27,44,66,13,'#30815d');
+  for(let i=0;i<6;i++)r(49+i*4,43,2,15,metal);
+  r(47,45,26,11,dark);r(49,47,2,2,'#faf3cb');
+  for(const x of [31,38,78,85])r(x,48,4,5,x===85?green:gold);
+  r(80,31,2,13,'#c34941');r(91,31,2,13,dark);
+  r(3,-20,116,15,near?'#224838':'#1e293b');
+  g.font='bold 10px monospace';g.textAlign='center';g.fillStyle='#fff5d9';g.fillText(o.label,61,-9);
+  if(near){g.fillStyle=gold;g.fillText('!',61,-25);}
+  g.restore();
+ };
+ canvas.addEventListener('click',e=>{
+  if(currentMap!==m||dialogState.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden')||!document.getElementById('priscilla-dialog').classList.contains('hidden'))return;
+  const p=canvasWorldPoint(e);
+  const o=m.interactables.find(o=>p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-20&&p.y<=o.y+o.h&&interactionDistance(o,player.x+12,player.y+12)<64);
+  if(o){nearestInteractable=o;handleAction();}
+ });
+ for(const o of m.interactables)if(Quest.state.found.includes(o.id))discoveries.add(o.id);
+ if(Quest.state.map===m.id){
+  currentMap=m;
+  const {x,y}=Quest.state;
+  Object.assign(player,Number.isFinite(x)&&Number.isFinite(y)&&canMoveTo(x,y)?{x,y}:start);
+  refreshLocation();updateCamera();updateProximity();
+ }else if(currentMap===hall&&rectsOverlap(player,entrance)){
+  Object.assign(player,back);updateCamera();updateProximity();
+ }
+ updateDiscovery();
 })();
 </script>
 </body>
