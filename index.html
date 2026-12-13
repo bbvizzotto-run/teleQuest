@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v177 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v178 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25965,7 +25965,7 @@ function drawMinimap() {
     Object.assign(old, {zone:'LAOC · Interior do laboratório',speaker:'PROFESSOR RICARDO',tag:'CONHEÇA O LAOC',
         pages:['Olá, calouro! Sou o professor Ricardo. '+old.pages[0],...old.pages.slice(1),
             'Para experimentar a fusão de fibra óptica, procure a máquina sobre a mesa no canto inferior direito do laboratório.']});
-    DIALOG_DATA.laoc_mauro = {zone:'LAOC · Interior do laboratório',speaker:'PROFESSOR MAURO',tag:'EXTENSÃO',
+    DIALOG_DATA.laoc_mauro = {zone:'LAOC · Interior do laboratório',speaker:'PROFESSOR MAURO',logoId:'a3_laoc',tag:'EXTENSÃO',
         pages:['Bem-vindo ao LAOC! Sou o professor Mauro. Posso ajudar você a conhecer as ações de extensão e encontrar uma forma de participar.',
             'A extensão aproxima a universidade e a comunidade. Se você quer colaborar, compartilhar conhecimentos e aprender na prática, venha conversar comigo sobre os projetos e as possibilidades de ajudar!']};
     DIALOG_DATA.laoc_fusion_station = {zone:'LAOC · Bancada de fibra óptica',speaker:'MÁQUINA DE FUSÃO',tag:'DESAFIO DE FIBRA',
@@ -27267,7 +27267,16 @@ function showPriscilla(stage,title,message,choices,field=null){
  priscillaBox.innerHTML=`<h2 id="priscilla-title"></h2><canvas id="priscilla-scene" width="320" height="120" aria-label="${stage.startsWith('enrollment')?'Atendimento em pixel art na Secretaria para matrícula do calouro.':stage.startsWith('adjustment')?'Atendimento em pixel art com o coordenador Bruno para ajuste de matrícula.':stage==='lema-tour'?'Visita do calouro com o professor Edson à câmara anecoica do LEMA em pixel art.':'Cena em pixel art do calouro, do professor Mauro e do material encontrado no armário do LAOC.'}"></canvas>
  <p id="priscilla-message" aria-live="polite"></p>${field?`<div class="priscilla-field"><label for="${field.id}">${field.label}</label><input id="${field.id}" type="text" maxlength="40" autocomplete="given-name" required></div>`:''}<div class="priscilla-choices">${choices.map(c=>`<button type="button" class="retro-btn" id="${c.id}">${c.label}</button>`).join('')}</div>
  <p class="priscilla-hint">${field?'Digite seu nome. ↓ ou Tab: opções · Enter: confirmar · Botão A: editar/escolher':'Setas: escolher · Enter/Espaço ou botão A: confirmar · Esc: sair'}</p>`;
- priscillaBox.querySelector('#priscilla-title').textContent=title;
+ const heading=priscillaBox.querySelector('#priscilla-title');
+ heading.textContent=title;
+ const lab=stage==='lema-tour'?'LEMA':(stage==='ask'||stage==='granted')?'LAOC':null;
+ if(lab){
+  const badge=document.createElement('img');
+  badge.src=LAB_LOGOS['a3_'+lab.toLowerCase()].src;
+  badge.alt='Logo '+lab;
+  badge.style.cssText='width:28px;height:28px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-left:8px';
+  heading.append(badge);
+ }
  priscillaBox.querySelector('#priscilla-message').textContent=message;
  choices.forEach((choice,i)=>{
   const b=priscillaBox.querySelector('#'+choice.id);b.onclick=choice.action;
@@ -28082,11 +28091,11 @@ const LemaRoom=(()=>{
   'Bem-vindo ao LEMA, calouro! Eu sou o Herick, egresso da Telecom. Hoje faço mestrado no PPGEE.',
   'Quer testar a pontaria? Acessa o Rack na parede esquerda para começar o desafio de alinhamento de antenas.']};
  for(const o of m.interactables)if(Quest.state.found.includes(o.id))discoveries.add(o.id);
- DIALOG_DATA.lema_edson={zone:'LEMA · Interior do laboratório',speaker:'PROFESSOR EDSON',tag:'CONHEÇA A CÂMARA',pages:[
+ DIALOG_DATA.lema_edson={zone:'LEMA · Interior do laboratório',speaker:'PROFESSOR EDSON',logoId:'a3_lema',tag:'CONHEÇA A CÂMARA',pages:[
   'Olá, calouro! Sou o professor Edson. Quer conhecer a câmara anecoica? Ela fica no canto inferior direito da sala e nos ajuda a estudar antenas em um ambiente que reduz as reflexões das ondas.']};
  DIALOG_DATA.lema_server_rack={zone:'LEMA · Rack de servidores',speaker:'RACK DO LEMA',tag:'DESAFIO DE ANTENAS',pages:[
   'Você mexe no rack e encontra a bancada virtual de antenas. Ajuste o azimute e a elevação para apontar a antena para a receptora. Vamos experimentar?']};
- DIALOG_DATA.lema_chamber={zone:'LEMA · Câmara anecoica',speaker:'PROFESSOR EDSON',tag:'VISITA À CÂMARA',pages:[
+ DIALOG_DATA.lema_chamber={zone:'LEMA · Câmara anecoica',speaker:'PROFESSOR EDSON',logoId:'a3_lema',tag:'VISITA À CÂMARA',pages:[
   'As paredes da câmara possuem material absorvente para reduzir as reflexões das ondas eletromagnéticas. Assim, podemos observar e medir melhor o comportamento das antenas.']};
  locationNotes.lema_interno=['LEMA · Interior','Herick está junto à câmara anecoica. Converse com os professores Marcos e Edson ao sul da divisória. O desafio fica no Rack à esquerda e a saída, no canto superior direito.'];
  // Módulos em pixels: a sala não carrega imagens externas.
