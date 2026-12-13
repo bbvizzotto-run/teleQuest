@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v176 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v177 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -26081,7 +26081,20 @@ function drawMinimap() {
             else this.drawFurniture(g,{...o,kind:'office_workstation'},tick);
             // Caderno aberto ao lado do computador.
             const bookY=y+(o.facing==='north'?10:47);
-            if(o.flag==='GQ')drawEquatorialGuineaFlag(g,x+74,y+14);
+            if(o.microscope){
+                // Microscópio de bancada com ocular inclinada, platina e lâmina.
+                const block=(u,v,w,h,c)=>{g.fillStyle=c;g.fillRect(x+u,y+v,w,h)};
+                const ink='#192e38',steel='#9eb7b8',light='#e1ede6';
+                block(71,55,33,6,ink);block(73,55,29,3,light);
+                block(92,26,8,30,ink);block(93,28,4,25,steel);
+                block(85,24,12,8,ink);block(87,26,9,4,light);
+                for(let j=0;j<4;j++){block(73+j*3,14+j*3,9,8,ink);block(75+j*3,15+j*3,5,6,light)}
+                block(70,15,5,5,ink);block(74,11,5,5,ink);
+                block(79,30,9,7,ink);block(80,34,7,2,'#e6b64b');
+                block(72,41,23,4,ink);block(77,39,12,2,'#78e6df');
+                block(80,50,8,5,steel);block(81,49,6,2,light);
+                block(91,32,10,10,ink);block(93,34,6,6,steel);
+            }else if(o.flag==='GQ')drawEquatorialGuineaFlag(g,x+74,y+14);
             else{
                 g.fillStyle='#e6e4cf';g.fillRect(x+74,bookY,27,13);
                 g.fillStyle='#aab5ad';g.fillRect(x+86,bookY+1,1,11);
@@ -26110,7 +26123,7 @@ function drawMinimap() {
             g.fillStyle=near?'#224838':'#1e293b';g.fillRect(x+w/2-labelWidth/2,y-20,labelWidth,15);
             g.fillStyle=near?'#fff3bd':'#eef3ec';g.fillText(o.label,x+w/2,y-9);
         }
-        if(near){g.fillStyle='#f5ce79';g.fillText('!',x+w/2,y-27+Math.sin(tick*.08)*2);}
+        if(near){g.fillStyle='#f5ce79';g.fillText('!',o.microscope?x+w-6:x+w/2,(o.microscope?y-9:y-27)+Math.sin(tick*.08)*2);}
         g.restore();
     };
 })();
@@ -28904,6 +28917,23 @@ const LemaRoom=(()=>{
  ICON_BY_ID.a1_cozinha='cozinha_panela';ICON_BY_ID.a1_microscopia='microscopia';
  m.interactables.push({id:'a1_cozinha',x:1398,y:1004,w:34,h:28,type:'quadro',label:'COZINHA'},
   {id:'a1_microscopia',x:1485,y:1104,w:34,h:28,type:'quadro',label:'LAB. DE MICROSCOPIA',labelLines:['LAB. DE','MICROSCOPIA']});
+ const jacson={id:'a1_jacson',type:'laoc_teacher',label:'PROF. JACSON',x:1322,y:1080,w:112,h:78,
+  interactionSpan:76,microscope:true,roomBounds:m.rooms.find(r=>r.id==='microscopia'),
+  staff:{shirt:'#e6eee5',skin:'#d8a47c',hair:'#423831',phase:8}};
+ m.interactables.push(jacson);
+ DIALOG_DATA.a1_jacson={zone:'A1 Administrativo · Laboratório de Microscopia',speaker:'Prof. Jacson Menezes',tag:'TELECOM · GOMNDI',
+  linkText:'SITE DO GOMNDI',linkUrl:'https://sites.unipampa.edu.br/gomndi/',pages:[
+   'Bom dia, calouro! Eu sou Jacson, professor da Telecom. Sou físico de formação.',
+   'Sou pesquisador do GOMNDI, o Grupo de Óptica, Micro e Nanofabricação de Dispositivos.',
+   'Acho que o desenvolvedor do jogo não conhece todas as salas da Unipampa. Se você encontrar a sala, avise ao coordenador.'
+  ]};
+ canvas.addEventListener('click',event=>{
+  if(currentMap!==m||dialogState.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;
+  const {x,y}=canvasWorldPoint(event);
+  if(x>=jacson.x&&x<=jacson.x+jacson.w&&y>=jacson.y-20&&y<=jacson.y+jacson.h&&interactionDistance(jacson,player.x+12,player.y+12)<64){
+   nearestInteractable=jacson;handleAction();
+  }
+ });
  DIALOG_DATA.a1_cozinha={zone:'A1 Administrativo — Térreo',speaker:'COZINHA',tag:'ALA SUL',pages:['Cozinha de apoio do A1 Administrativo.']};
  DIALOG_DATA.a1_microscopia={zone:'A1 Administrativo — Térreo',speaker:'LABORATÓRIO DE MICROSCOPIA',tag:'LMEV · A1-123',pages:[
   'O Laboratório de Microscopia Eletrônica de Varredura apoia o ensino, a pesquisa e a extensão com análises de superfícies, composição e microestruturas de materiais.'
