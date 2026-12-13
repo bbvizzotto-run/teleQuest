@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v175** — O GAMA ganhou uma sala no segundo andar do A3, com gabinetes dos professores Cristian Müller e Paulo Aguirre, computadores, um aluno e uma bancada de teste com o desafio de circuitos.
+**v176** — No GAMA, Paulo Aguirre ocupa o gabinete superior e Cristian Müller, o inferior. O visual de Herick foi atualizado no LEMA.
 
 ## Como jogar
 
