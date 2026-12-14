@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v200** — Os dois atendentes da fileira sul da Secretaria Acadêmica e o professor Fabiano na A1-325 ficam voltados para o norte.
+**v201** — Vãos alinhados no segundo andar do A1, com ampliação da sala do CI Inovador e remoção do vidro superior e dos rótulos dos vãos.
 
 ## Como jogar
 
