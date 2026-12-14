@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v179 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v180 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -112,7 +112,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @media(max-width:640px){#dialog-text{font-size:10px;line-height:2.1}#dialog-speaker{font-size:10px}#dialog-header{align-items:flex-start}.dialog-meta{flex-wrap:wrap}#dialog-box{padding:16px}#dialog-footer .retro-btn,#dialog-link{font-size:8px}}
 
 /* Links e identidade dos laboratórios; a fonte pixel das falas permanece igual. */
-.dialog-heading{display:flex;align-items:center;gap:12px;min-width:0}
+.dialog-heading{display:flex;align-items:center;gap:12px;min-width:0;max-width:100%}
+#dialog-speaker{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 #dialog-logo{width:48px;height:48px;object-fit:contain;image-rendering:pixelated;flex-shrink:0}
 .dialog-resources{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #dialog-instagram{color:var(--mint);font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.8}
@@ -27268,7 +27269,10 @@ function showPriscilla(stage,title,message,choices,field=null){
  <p id="priscilla-message" aria-live="polite"></p>${field?`<div class="priscilla-field"><label for="${field.id}">${field.label}</label><input id="${field.id}" type="text" maxlength="40" autocomplete="given-name" required></div>`:''}<div class="priscilla-choices">${choices.map(c=>`<button type="button" class="retro-btn" id="${c.id}">${c.label}</button>`).join('')}</div>
  <p class="priscilla-hint">${field?'Digite seu nome. ↓ ou Tab: opções · Enter: confirmar · Botão A: editar/escolher':'Setas: escolher · Enter/Espaço ou botão A: confirmar · Esc: sair'}</p>`;
  const heading=priscillaBox.querySelector('#priscilla-title');
- heading.textContent=title;
+ const professor=stage==='lema-tour'?DIALOG_DATA.lema_edson:
+  (stage==='ask'||stage==='granted')?DIALOG_DATA.laoc_mauro:
+  stage.startsWith('adjustment')?DIALOG_DATA.coordenacao_bruno:null;
+ heading.textContent=professor?professor.dialogTitle:title;
  const lab=stage==='lema-tour'?'LEMA':(stage==='ask'||stage==='granted')?'LAOC':null;
  if(lab){
   const badge=document.createElement('img');
@@ -27276,6 +27280,12 @@ function showPriscilla(stage,title,message,choices,field=null){
   badge.alt='Logo '+lab;
   badge.style.cssText='width:28px;height:28px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-left:8px';
   heading.append(badge);
+ }
+ if(professor&&!title.startsWith('PROFESSOR ')){
+  const topic=document.createElement('div');
+  topic.textContent=title;
+  topic.style.cssText='font-size:11px;color:#a8e7c0';
+  heading.append(topic);
  }
  priscillaBox.querySelector('#priscilla-message').textContent=message;
  choices.forEach((choice,i)=>{
@@ -27401,7 +27411,7 @@ function enrollment(){
 }
 function adjustEnrollment(){
  if(!s.registered||s.enrollmentAdjusted)return;
- showPriscilla('adjustment','BRUNO - AJUSTE DE MATRÍCULA',`${s.name||'Calouro'}, bem-vindo ao curso! Sua matrícula está ativa. Vamos confirmar o ajuste com a Coordenação para continuar a jornada.`,[
+ showPriscilla('adjustment','AJUSTE DE MATRÍCULA',`${s.name||'Calouro'}, bem-vindo ao curso! Sua matrícula está ativa. Vamos confirmar o ajuste com a Coordenação para continuar a jornada.`,[
   {id:'adjustment-confirm',label:'CONFIRMAR AJUSTE',action:()=>{
    if(!s.registered||s.enrollmentAdjusted)return;
    s.enrollmentAdjusted=true;s.adjustedAt=new Date().toISOString();if(s.step===2)s.step=3;
@@ -29762,6 +29772,25 @@ const LemaRoom=(()=>{
  }
  updateDiscovery();
 })();
+
+// Nomes nas conversas, independentes das placas e dos avisos de proximidade.
+for(const [id,name] of Object.entries({
+  "laoc_mauro": "Mauro F. Rodrigues",
+  "a3_laoc": "Ricardo B. Venturelli",
+  "gama_cristian": "Cristian Müller",
+  "gama_paulo": "Paulo César C. de Aguirre",
+  "a1_jacson": "Jacson W. de Menezes",
+  "coordenacao_bruno": "Bruno B. Vizzotto",
+  "a1_3_coordenacao": "Juner M. Vieira",
+  "a3_lema": "Marcos V. T. Heckler",
+  "lema_edson": "Edson R. Schlosser",
+  "professor_jorge_pedraza_arpasi": "Jorge Pedraza A.",
+  "professor_fabiano_castoldi": "Fabiano Castoldi",
+  "professor_eliezer_soares_flores": "Eliezer S. Flores"
+})){
+ DIALOG_DATA[id].dialogTitle='Prof. '+name;
+}
+DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
 </script>
 </body>
 </html>
