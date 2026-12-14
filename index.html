@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v180 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v181 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -28460,7 +28460,7 @@ const LemaRoom=(()=>{
  for(let i=0;i<xs.length;i++)for(let j=0;j<ys.length-1;j++)if(full(i-1,j)!==full(i,j))out.push([xs[i],ys[j],xs[i],ys[j+1]]);
  for(let j=0;j<ys.length;j++)for(let i=0;i<xs.length-1;i++)if(full(i,j-1)!==full(i,j))out.push([xs[i],ys[j],xs[i+1],ys[j]]);
  m.wallOutline=out;
- if(!(Quest.state.a1SecondLayoutVersion>=120)){if(Quest.state.map===m.id&&currentMap===m){if(player.x>=cut)player.x+=dx;if(!canMoveTo(player.x,player.y)){player.x=650;player.y=510;}updateCamera();}Quest.state.a1SecondLayoutVersion=120;}
+ if(!(Quest.state.a1SecondLayoutVersion>=120)){if(Quest.state.map===m.id&&currentMap===m){if(player.x>=cut)player.x+=dx;if(!canMoveTo(player.x,player.y)){player.x=650;player.y=510;}Quest.state.x=player.x;Quest.state.y=player.y;updateCamera();}Quest.state.a1SecondLayoutVersion=120;}
 })();
 </script>
 <script>
@@ -29791,6 +29791,81 @@ for(const [id,name] of Object.entries({
  DIALOG_DATA[id].dialogTitle='Prof. '+name;
 }
 DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
+// A1 Acadêmico, segundo andar. Amplia o trecho entre a passarela e os átrios.
+(()=>{
+ const m=MAPS.predio_a1_salas,dx=168;
+ const move=o=>{if(o&&o.x>=840)o.x+=dx};
+ const stretch=o=>{if(o.x>=840)move(o);else if(o.x+o.w>840)o.w+=dx};
+ const ref=m.buildings.find(b=>b.wall);
+ const wall=(x,y,w,h)=>m.buildings.push({...ref,x,y,w,h});
+ const label=m.mapLabels.find(l=>l.x===788&&l.y===435);
+ m.width+=dx;
+ m.groundZones.forEach(stretch);
+ m.buildings=m.buildings.filter(b=>!(b.wall&&b.x>=724&&b.x<954&&
+  ((b.y===472&&b.x<840)||(b.y===560&&b.x>724))));
+ m.buildings.forEach(stretch);
+ m.passages=m.passages.filter(p=>p.x!==766&&p.x!==788);
+ m.mapLabels=m.mapLabels.filter(l=>l!==label&&!(l.x===839&&l.y===625));
+ for(const list of [m.passages,m.mapLabels,m.minimapLabels,m.interactables,m.decorations])list.forEach(move);
+ m.rooms=m.rooms.filter(r=>!['aula_leste','aula_sudeste'].includes(r.id));
+ for(const r of m.rooms){move(r.bounds);move(r.checkPoint)}
+ for(const d of m.doors){move(d);move(d.activation);move(d.stairVisual);move(d.returnSpawn)}
+ for(const map of Object.values(MAPS))for(const d of map.doors)if(d.targetMap===m.id&&d.spawnX>=840)d.spawnX+=dx;
+ const room=(id,x,w,north,doorX,doorW,text)=>{
+  const y=north?392:572,h=north?80:96,sy=north?472:560;
+  const bounds={x,y,w,h},entrance={x:doorX,y:sy,w:doorW,h:12};
+  m.rooms.push({id,bounds,checkPoint:{x:x+20,y:y+h/2},entrance});
+  m.passages.push(entrance);
+  wall(x,sy,doorX-x,12);wall(doorX+doorW,sy,x+w-doorX-doorW,12);
+  if(text)m.mapLabels.push({...label,x:x+w/2,y:y+h/2+4,text,maxWidth:w-8});
+  return bounds;
+ };
+ wall(724,472,12,12);
+ for(const x of [796,894])wall(x,392,12,92);
+ const wc=room('banheiro_leste_2',736,60,true,742,40);
+ m.decorations.push({type:'wc_symbol',x:wc.x+18,y:wc.y+26,w:24,h:28});
+ room('informatica_centro_2',808,86,true,818,48,'LAB. INFO.');
+ room('informatica_leste_2',906,102,true,918,48,'LAB. INFO.');
+ for(const x of [860,980,1110])wall(x,560,12,108);
+ room('aula_sudeste',736,124,false,784,48,'SALA DE AULA');
+ room('aula_leste',872,108,false,902,48,'SALA DE AULA');
+ const ci=room('ci_inovador',992,118,false,1027,48);
+ Object.assign(ICON_COLORS,{N:'#162e56',B:'#365890',Y:'#efba42'});
+ ICON_ART.ci_inovador='....NNNN.BBB|...NNNNN.YBB|...NNNNN.YYB|NNNNNNNN....|...NNN...BBB|...NNN...BBB|NNNNNN...BBB|...NNNNN.BBB|NNNNNNNN.BBB|...NNNNN.BBB|....NNNN.BB.|............';
+ ICON_BY_ID.a1_ci_inovador='ci_inovador';
+ const icon={id:'a1_ci_inovador',type:'quadro',label:'CI INOVADOR',x:1034,y:614,w:34,h:28,roomBounds:ci};
+ m.interactables.push(icon);
+ DIALOG_DATA[icon.id]={zone:'A1 Acadêmico · 2º andar',speaker:'CI INOVADOR',tag:'MICROELETRÔNICA',pages:[
+  'O CI Inovador é um programa de residência e capacitação em microeletrônica e semicondutores, fomentado pelo MCTI e coordenado pela Softex em rede com universidades brasileiras, incluindo a UNIPAMPA'
+ ]};
+ canvas.addEventListener('click',e=>{
+  if(currentMap!==m||nearestInteractable!==icon||dialogState.active||!textModal.classList.contains('hidden')||document.getElementById('quest-dialog').open)return;
+  const p=canvasWorldPoint(e);
+  if(Math.abs(p.x-1051)<=40&&p.y>=590&&p.y<=642)handleAction();
+ });
+ locationNotes[m.id][1]='Na ala acadêmica ficam as salas de aula e de desenho. Após a passarela, os laboratórios de informática ficam ao norte e o CI Inovador ao sul. A ala administrativa reúne NuDE, NInA e setores administrativos.';
+ // Contorno das paredes
+ const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
+ const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
+ const out=[];
+ for(let i=0;i<xs.length;i++)for(let j=0;j<ys.length-1;j++)if(full(i-1,j)!==full(i,j))out.push([xs[i],ys[j],xs[i],ys[j+1]]);
+ for(let j=0;j<ys.length;j++)for(let i=0;i<xs.length-1;i++)if(full(i,j-1)!==full(i,j))out.push([xs[i],ys[j],xs[i+1],ys[j]]);
+ m.wallOutline=out;
+ const s=Quest.state;
+ if(s.map===m.id&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&currentMap===m){
+  let x=s.x,y=s.y;
+   if(s.a1SecondLayoutVersion<181){
+    if(y<472&&x>=724&&x<840){x=840;y=420}
+    else if(y>=560&&x>=724&&x<942){x=790;y=610}
+    else if(x>=840)x+=dx;
+   }
+   Object.assign(player,canMoveTo(x,y)?{x,y}:{x:650,y:510});
+
+  s.x=player.x;s.y=player.y;refreshLocation();updateCamera();updateProximity();
+ }
+ s.a1SecondLayoutVersion=181;
+ updateDiscovery();
+})();
 </script>
 </body>
 </html>
