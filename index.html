@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v197 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v198 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -886,8 +886,8 @@ const MAPS = {
     "id": "campus_externo",
     "name": "Campus · Portaria e estacionamento",
     "width": 1280,
-    "minY": -168,
-    "height": 1752,
+    "minY": -218,
+    "height": 1802,
     "bgColor": "#6d8b50",
     "isOutdoor": true,
     "groundZones": [
@@ -25715,6 +25715,7 @@ function draw() {
         if(b.kind==='se_fence')continue;
         if(b.kind==='east_fence'||b.kind==='closed_gate'){CampusScene.drawEastBoundary(ctx,b);continue;}
         if(b.kind==='construction'){CampusScene.drawConstruction(ctx,b,nearestInteractable?.id===b.id);continue;}
+        if(b.kind==='recuo'){CampusScene.drawShelter(ctx,b);continue;}
         if(b.kind==='cycle_rack'){CampusScene.drawCycleRack(ctx,b);continue;}
         if(b.kind==='parked_bike'){CampusScene.drawBike(ctx,b);continue;}
         if(b.kind==='gate_column'||b.kind==='gate_booth'){CampusScene.drawGateSupport(ctx,b);continue;}
@@ -27813,7 +27814,7 @@ return {state:s,target};
 // A3: inclinação de 30° para nordeste, incluindo portas, pisos e colisões.
 (() => {
  const m=MAPS.campus_externo,angle=Math.PI/6,c=Math.cos(angle),s=Math.sin(angle),px=475,py=600;
- const dx=870-(px+443*c-52*s),dy=755-(py+443*s+52*c);
+ const dx=870-(px+443*c-52*s),dy=705-(py+443*s+52*c);
  // Amplia apenas a faixa de cobertura acadêmica: 26 → 52 pixels, sem mover a fachada sul.
  const academic=m.buildings.find(b=>b.buildingId==='a1'&&b.x===445);academic.y-=26;academic.h+=26;
  // A ala administrativa avança até a calçada sul, mantendo as portas.
@@ -27833,6 +27834,11 @@ return {state:s,target};
  m.asphaltPolygons[0].points=m.asphaltPolygons[0].points.map(([x,y],i)=>[x,i<=28?980-(980-y)*142/116:y===864?838:y===934?908:y]);
  // Abre espaço ao norte para o A3, levando RU, cafeteria e seus passeios juntos.
  const northShift=-112;
+ for(const o of [...m.buildings,...m.mapLabels,...m.minimapLabels,...m.doors]){
+  if(o.buildingId==='ru'||o.text==='RU'||o.targetMap==='restaurante_ru')o.y-=50;
+ }
+ m.buildingOutlines.ru=m.buildingOutlines.ru.map(([x,y,u,v])=>[x,y-50,u,v-50]);
+ for(const d of MAPS.restaurante_ru.doors)if(d.targetMap===m.id)d.spawnY-=50;
  for(const b of m.buildings)if(b.buildingId==='ru'||b.buildingId==='cafeteria'||b.y<320&&b.x>=900)b.y+=northShift;
  if(m.buildingOutlines.ru)m.buildingOutlines.ru=m.buildingOutlines.ru.map(([x,y,xx,yy])=>[x,y+northShift,xx,yy+northShift]);
  for(const l of m.mapLabels)if(l.buildingId==='ru'||l.buildingId==='cafeteria')l.y+=northShift;
@@ -27857,12 +27863,23 @@ return {state:s,target};
  const corners=r=>[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]];
  const bounds=points=>({x:Math.min(...points.map(p=>p[0])),y:Math.min(...points.map(p=>p[1])),w:Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0])),h:Math.max(...points.map(p=>p[1]))-Math.min(...points.map(p=>p[1]))});
  const rotate=r=>{const local={...r},points=corners(local).map(p=>point(...p));Object.assign(r,bounds(points),{points,rotation:angle,local,pivot:{x:px,y:py},offset:{x:dx,y:dy}});if(local.spine){const a=point(local.spine.x1,local.spine.y1),b=point(local.spine.x2,local.spine.y2);r.spine={x1:a[0],y1:a[1],x2:b[0],y2:b[1]};}return r;};
- const parts=m.buildings.filter(b=>b.buildingId==='a3'),originalParts=parts.map(b=>({...b}));
+ // Mantém o núcleo de ligação. Só as fachadas externas recuam.
+ const parts=m.buildings.filter(b=>b.buildingId==='a3');
+ const west=parts.reduce((a,b)=>a.x<b.x?a:b),eastWing=parts.reduce((a,b)=>a.x>b.x?a:b);
+ const right=eastWing.x+eastWing.w,inset=eastWing.w*.2;
+ west.x+=west.w*.2;west.w*=.8;eastWing.w*=.8;
+ const trim=x=>Math.max(west.x,Math.min(right-inset,x));
+ m.roofOutline=m.roofOutline.map(([x,y,u,v])=>[trim(x),y,trim(u),v]);
+ m.buildingOutlines.a3=m.roofOutline;
+ const originalParts=parts.map(b=>({...b}));
+ for(const l of m.mapLabels.filter(l=>l.buildingId==='a3')){l.x=eastWing.x+eastWing.w/2;l.maxWidth=83;}
+ m.doors.find(d=>d.targetMap==='predio_a3_1andar'&&d.accessDirection==='west').x-=inset;
+ MAPS.predio_a3_1andar.doors.find(d=>d.accessDirection==='east'&&d.targetMap===m.id).spawnX-=inset;
  const originalOutline=m.buildingOutlines.a3.map(e=>[...e]);
  const localMap={...m,buildings:originalParts,buildingOutlines:{a3:originalOutline}};
  for(const b of parts){rotate(b);b.rotatedFootprint=true;}
  // Bicicletário paralelo à fachada, fora do patamar da porta.
- const bikeRack={id:'bicicletario_a3',kind:'cycle_rack',x:609,y:505,w:28,h:80,color:'#859894',technical:true};
+ const bikeRack={id:'bicicletario_a3',kind:'cycle_rack',x:609-inset,y:505,w:28,h:80,color:'#859894',technical:true};
  rotate(bikeRack);m.buildings.push(bikeRack);
  CampusScene.drawCycleRack=(g,o)=>{
   g.save();g.translate(...o.points[0]);g.rotate(o.rotation);
@@ -29405,7 +29422,7 @@ const LemaRoom=(()=>{
  const pair=m.parkingSlots.find(p=>p.x===961&&p.y===1132);
  Object.assign(pair,{x:933,y:1234,w:26,h:46});
  m.parkingSlots.push({...pair,x:978});
- for(let x=182;x<=374;x+=48)m.parkingSlots.push({x,y:267,w:26,h:50});
+ for(let x=182;x<=374;x+=48)m.parkingSlots.push({x,y:217,w:26,h:50});
  // Os carros usam o centro da vaga também para a colisão.
  function park(x,y,color){
   const p=m.parkingSlots.find(s=>s.x===x&&s.y===y);
@@ -29414,7 +29431,7 @@ const LemaRoom=(()=>{
    x:x+Math.floor((p.w-w)/2),y:y+Math.floor((p.h-h)/2),w,h});
  }
  const blue='#5387a3',pearl='#c6c9bb',red='#b55546',gold='#c99c58';
- for(const args of [[182,267,pearl],[278,267,blue],[326,267,red],
+ for(const args of [[182,217,pearl],[278,217,blue],[326,217,red],
    [529,1105,pearl],[625,1105,blue],[817,1105,red],[417,1328,gold],
    [865,1328,blue],[961,1328,pearl]])park(...args);
  // Sorteia duas vagas por fileira uma vez ao carregar o campus.
@@ -29463,7 +29480,7 @@ const LemaRoom=(()=>{
    }
   }
   g.restore();if(!detailed)return;
-  for(const [x,y,angle] of [[1338,972,0],[1298,1016,Math.PI],[738,83,Math.atan2(107,696)-Math.PI/2],[770,132,Math.atan2(107,696)+Math.PI/2]]){
+  for(const [x,y,angle] of [[1338,972,0],[1298,1016,Math.PI],[738,64,Math.atan2(157,696)-Math.PI/2],[770,115,Math.atan2(157,696)+Math.PI/2]]){
    g.save();g.translate(x,y);g.rotate(angle);g.fillStyle='#e8e8d5';
    g.fillRect(-2,-3,4,17);g.fillRect(-7,-3,14,3);g.fillRect(-5,-6,10,3);g.fillRect(-3,-9,6,3);g.fillRect(-1,-12,2,3);g.restore();
   }
@@ -29511,8 +29528,8 @@ const LemaRoom=(()=>{
  // Curva da via leste, trecho em frente ao Café e continuação para noroeste.
  road('via_norte',[
   [1278,700],[1278,244],...arc(1218,244,60,0,-Math.PI/2),
-  [1000,184],[295,76],[272,72],[251,63],[234,46],[223,26],[179,-64],
-  [253,-96],[283,-22],[289,-12],[299,-5],[310,-3],[1006,104],
+  [1000,184],[295,26],[272,22],[251,13],[234,-4],[223,-24],[179,-114],
+  [253,-146],[283,-72],[289,-62],[299,-55],[310,-53],[1006,104],
   ...arc(1218,244,140,-Math.PI/2,0),[1358,700]
  ]);
  road('ramal_guarita_ne',[ [1150,114],[1330,0],[1430,0],[1430,80],[1351,80],[1210,175] ]);
@@ -29535,43 +29552,82 @@ const LemaRoom=(()=>{
  m.mapLabels.find(l=>l.buildingId==='cafeteria').y=cafe.y+16;
  m.crosswalks.push({id:'faixa_cafe',x:1036,y:108,w:48,h:72,bars:6,barHeight:7,barStep:13});
  // Mantém as copas no gramado, com as duas árvores menores a oeste do DTIC.
- for(const [num,x,y] of [[7,930,566],[15,930,688],[9,1392,346],[11,388,-24],[12,636,3],[13,822,32],[14,1226,-20],[17,1034,-95],[18,505,-63]]){
+ for(const [num,x,y] of [[7,930,566],[15,930,688],[9,1392,346],[11,388,-68],[12,636,3],[13,822,32],[14,1226,-20],[17,1034,-95],[18,505,-63]]){
   const tree=m.trees.find(t=>t.id==='arvore_'+num);
   Object.assign(tree,{x,y});if(num===7||num===15)Object.assign(tree,{canopyW:40,canopyH:46});
  }
  // v158 — traçado do estudo 02 em coordenadas da planta de 720 × 799.
  {
-  const pt=([x,y])=>[2*x,2*y-168];
+  const pt=([x,y])=>[2*x,2*y-168-(y<400?50:0)];
   function westRoad(p){road('via_oeste_a3_ru',p.map(pt))}
   // Acesso diagonal do RU, com concordâncias tangentes à via norte e ao pátio.
   const bend=(a,b,c)=>Array.from({length:13},(_,i)=>{
    const t=i/12,u=1-t;
    return a.map((v,k)=>u*u*v+2*u*t*b[k]+t*t*c[k]);
   });
-  const edge=x=>76+(x-295)*108/705;
+  const edge=x=>26+(x-295)*158/705;
   road('acesso_ru',[
-   [514,90],...bend([514,edge(514)],[555,edge(555)],[531,142]),
-   ...bend([429,249],[421,258],[404,256]),[403,276],[452,340],
-   ...bend([489,326],[475,313],[487,300]),
-   ...bend([630,152],[650,edge(650)],[687,edge(687)]),[687,103]
+   [514,55],...bend([514,edge(514)],[555,edge(555)],[531,108]),
+   ...bend([429,199],[421,208],[404,206]),[403,226],[452,290],
+   ...bend([489,276],[475,263],[487,250]),
+   ...bend([630,128],[650,edge(650)],[687,edge(687)]),[687,80]
   ]);
-  m.interactables.find(o=>o.id==='pedro_pampa').x=660;
+  Object.assign(m.interactables.find(o=>o.id==='pedro_pampa'),{x:660,y:145});
   // Pátio entre o RU e o A3, com entrada pela via oeste.
   // A via acompanha a fachada oeste do A3 e entra pelo recuo norte do estacionamento.
   westRoad([
    [40,228],[80,228],[80,212],[202,212],[220,224],[244.5,247],[248,252],[248,255],[244,280],
-   [228,312],[203,288],...bend([145,384],[143,387],[143,392]),
+   [234,315],[212,294],...bend([145,384],[143,387],[143,392]),
    ...bend([143,478],[161,466],[181,466]),[181,510],[149,568],[95,580],[79,579],
    ...bend([79,508],[95,494],[116,486]),...bend([116,383],[116,379],[118,376]),
    [182,274],[42,274],[39,272]
   ]);
-  for(const [id,x,y] of [[2,120,326],[4,42,406],[6,160,457],[5,45.5,535.5],[10,590,312],[8,394,479]]){
+  for(const [id,x,y] of [[2,120,326],[4,42,406],[6,160,457],[5,45.5,535.5],[10,590,312],[8,373,542]]){
    const t=m.trees.find(t=>t.id==='arvore_'+id);t.x=2*x;t.y=y*2-168;
   }
+  Object.assign(m.trees.find(t=>t.id==='arvore_8'),{canopyW:38,canopyH:43});
   Object.assign(m.trees.find(t=>t.id==='arvore_5'),{canopyW:96,canopyH:109});
-  m.trees.push({...m.trees.find(t=>t.id==='arvore_1'),id:'arvore_ru_a3',x:366,y:232});
+  m.trees.push({...m.trees.find(t=>t.id==='arvore_1'),id:'arvore_ru_a3',x:366,y:182});
+  for(const a of [...m.students,...CampusScene.actors])if(a.id==="aluno_mecanica")Object.assign(a,{x:727,y:758,homeX:727,homeY:758,goalX:727,goalY:758});
+  // Recuo coberto. A base fica no gramado e a projeção do telhado avança para o norte.
+  m.buildings.push({id:'recuo_a1',kind:'recuo',technical:true,x:775,y:813,w:38,h:24,color:'#75664e'});
+  CampusScene.drawShelter=(g,b)=>{
+   g.save();g.translate(b.x+19,b.y+12);
+   const box=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+   const wood='#47382a',ink='#262f27';
+   box(-22,-16,44,32,'#7c785a');box(-21,-15,42,30,'#94896c');
+   for(let i=0;i<60;i++)box((17*i)%40-20,(7*i)%29-14,2,1,i%2?'#81765b':'#aea284');
+   box(-21,-15,48,31,'#1c281e67');box(-17,-13,37,26,'#18251d44');
+   for(const x of [-19,13]){
+    for(const y of [-10,8])box(x+1,y,5,5,ink);
+    box(x,-13,6,25,wood);box(x,-12,5,22,'#93663d');box(x+1,-12,1,22,'#cb9962');
+    box(x+4,-10,1,17,'#684529');box(x+1,7,3,2,'#6a4b34');
+   }
+   box(-3,-14,6,22,ink);box(-2,-14,2,21,'#916b44');
+   for(let i=-6;i<=6;i++){
+    const half=Math.round(Math.sqrt(40-i*i)*1.35);
+    box(-half,i+3,2*half+1,1,wood);
+    box(-half,i+1,2*half+1,1,i%3?'#976d41':'#795335');
+   }
+   box(-3,-13,6,16,ink);box(-2,-13,3,15,'#775636');box(-2,-10,1,11,'#ac865b');
+   for(const dir of [-1,1]){
+    for(let i=0;i<12;i++)box(dir*i-1,-5-i,3,3,wood);
+    // Duas águas de telha ondulada com acabamento em madeira.
+    const shades=dir<0?['#b9b6a0','#dedac6','#9b9c8e']:['#898c82','#abac9e','#696e69'];
+    for(let i=23;i>=0;i--){
+     const y=Math.floor(i/5);
+     box(dir*i,-31+y,1,27,ink);
+     box(dir*i,-30+y,1,23,shades[i%3]);
+     box(dir*i,-7+y,1,1,i%3===1?'#dbd4bd':'#626359');
+     box(dir*i,-6+y,1,1,'#513f2e');
+     if(i%8===2)for(const k of [-27,-11])box(dir*i,k+y,1,1,'#5b5d54');
+    }
+   }
+   box(-1,-32,3,26,'#696b61');box(-1,-32,1,25,'#e3dec4');box(0,-32,1,25,'#c6c7b1');
+   g.restore();
+  };
   // O guarda percorre a diagonal do A3 e segue até o pátio do RU.
-  const patrol=[[780,1243],[900,1243],[900,1067],[418,1067],[418,905],[695,905],[695,618],[890,722],[890,236],[440,236],[242,140],[206,140]];
+  const patrol=[[780,1243],[900,1243],[900,1067],[418,1067],[418,905],[695,905],[695,568],[890,674],[890,236],[540,186],[440,186],[242,90],[206,90]];
   const guard=CampusScene.actors.find(a=>a.species==='guard');
   guard.route=patrol.concat(patrol.slice(1,-1).reverse());guard.routeIndex=1;
  }
@@ -29594,15 +29650,15 @@ const LemaRoom=(()=>{
   }
  }
  // RU, alameda norte, faixa do Café e portaria fechada.
- pave({x:160,y:104,w:100,h:100});
- walk(34,[[160,184],[188,184],[188,140],[242,140],[440,236],[1180,236],[1354,108],[1400,108]]);
- walk(32,[[440,236],[530,322],[530,418],[540,444]]);
- walk(26,[[890,180],[308,84],[226,50],[167,-59]]);
+ pave({x:160,y:54,w:100,h:100});
+ walk(34,[[160,134],[188,134],[188,90],[242,90],[440,186],[540,186],[890,236],[1180,236],[1354,108],[1400,108]]);
+ walk(32,[[440,186],[530,272],[530,368],[540,394]]);
+ walk(26,[[890,175],[308,36],[226,0],[167,-109]]);
  walk(44,[[1060,236],[1060,184]]);
  walk(44,[[1060,20],[1060,104]],'acesso_cafe');
  // A2: uma única travessa sul, com guia até o estacionamento do A1.
- pave({x:868,y:163,w:44,h:18,points:[[868,163.2],[912,170.4],[912,181],[868,181]]});
- walk(44,[[890,180],[890,938]]);
+ pave({x:868,y:163,w:44,h:18,points:[[868,156],[912,166],[912,181],[868,181]]});
+ walk(44,[[890,175],[890,938]]);
  // Borda da via em x=1278. O eixo tátil fica a meio passeio do meio-fio.
  const curbX=1278,eastAxis=curbX-17;
  walk(34,[[890,750],[eastAxis,750]]);
@@ -29613,9 +29669,9 @@ const LemaRoom=(()=>{
  walk(24,[[890,498],[1100,498]],'ligacao_estacionamento_norte_a2');
  walk(34,[[1100,568],[1032,568]]);
  // A3, entradas norte do A1 e conexão com as vagas.
- walk(38,[[626,580],[695,618],[890,722]]);
+ walk(38,[[606,519],[695,568],[890,674]]);
  walk(28,[[562,765],[562,727],[695,679]],'saida_estacionamento_a3');
- walk(44,[[695,618],[695,938]]);
+ walk(44,[[695,568],[695,938]]);
  walk(38,[[695,860],[890,860]]);
  // Contorno do Acadêmico e entrada principal.
  walk(40,[[695,923],[418,923],[418,1067],[900,1067],[900,1243],[716,1243]]);
@@ -29835,7 +29891,7 @@ const LemaRoom=(()=>{
 // Canteiro ao norte do RU. A placa faz parte da fachada interativa.
 (()=>{
  const m=MAPS.campus_externo,id='obra_cce';
- const site={id,kind:'construction',buildingId:id,x:30,y:-137,w:124,h:146};
+ const site={id,kind:'construction',buildingId:id,x:30,y:-187,w:124,h:146};
  m.buildings.push(site);
  m.buildingInteractions.push({id,buildingId:id,label:'CONSTRUÇÃO'});
  DIALOG_DATA[id]={zone:'Pátio — Norte do RU',speaker:'CONSTRUÇÃO',tag:'CAMPUS',pages:[
