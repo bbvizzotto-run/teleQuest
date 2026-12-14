@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v204 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v205 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29246,12 +29246,23 @@ const LemaRoom=(()=>{
  const entrance={x:1344,y:4,w:12,h:38};
  m.passages=m.passages.filter(p=>!(p.x===1426&&p.y<292));
  m.passages.push(entrance);
- m.rooms.push({id:'nude_norte',bounds:{x:1202,y:-18,w:142,h:68},checkPoint:{x:1306,y:16},entrance});
+ // O NInA ocupa a primeira sala. O segundo NuDE mantém o ID das partidas salvas.
+ m.rooms.find(r=>r.id==='nina').id='nude_sul';
+ m.rooms.push({id:'nina',bounds:{x:1202,y:-18,w:142,h:68},checkPoint:{x:1306,y:16},entrance});
  const nude=m.interactables.find(o=>o.id==='a1_2_nude');
- const extra={...nude,id:'a1_2_nude_norte',y:nude.y-80};
+ const extra={...nude,id:'a1_2_nude_norte'};
  m.interactables.push(extra);
  ICON_BY_ID[extra.id]=ICON_BY_ID[nude.id];
  DIALOG_DATA[extra.id]=DIALOG_DATA[nude.id];
+ for(const id of ['nina','nude','nude_sul','deposito']){
+  const room=m.rooms.find(r=>r.id===id);
+  const o=id==='nude_sul'?extra:m.interactables.find(t=>t.id==='a1_2_'+id);
+  const {x,y,w,h}=room.bounds;
+  // Centraliza o conjunto, incluindo a placa acima do ícone.
+  o.x=x+(w-o.w)/2;
+  o.y=y+(h-o.h)/2+2.5;
+  room.checkPoint={x:x+w-32,y:y+h/2};
+ }
  m.rooms=m.rooms.filter(r=>r.id!=='docentes');
  const faculty=m.interactables.find(o=>o.id==='a1_2_docentes');
  m.interactables=m.interactables.filter(o=>o!==faculty);
@@ -29266,7 +29277,7 @@ const LemaRoom=(()=>{
  }
  for(const l of m.minimapLabels){
   if(l.text==='Professores'&&l.y===220)Object.assign(l,{x:1509,y:131});
-  if(l.text==='NuDE / NInA')l.y=100;
+  if(l.text==='NuDE / NInA')Object.assign(l,{text:'NInA / NuDE',x:1273,y:95});
  }
 })();
 // A1 Administrativo · terceiro andar, ala sul.
