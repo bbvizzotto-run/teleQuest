@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v199 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v200 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -4674,6 +4674,7 @@ const MAPS = {
       },
       {
         "id": "secretaria_posto_3",
+        "facing": "north",
         "x": 918,
         "y": 876,
         "w": 68,
@@ -4691,6 +4692,7 @@ const MAPS = {
       },
       {
         "id": "secretaria_posto_4",
+        "facing": "north",
         "x": 1026,
         "y": 876,
         "w": 68,
@@ -23863,7 +23865,29 @@ drawAccessArrow(ctx, color) {
         }
     },
 
+    drawNorthDesk(g,o,tick){
+        const {x,y,w,staff}=o;
+        const typing=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.floor((tick+staff.phase)/18)%2;
+        g.fillStyle='#624a34';g.fillRect(x+6,y+25,6,22);g.fillRect(x+w-12,y+25,6,22);
+        g.fillStyle='#936d48';g.fillRect(x,y+2,w,30);
+        g.fillStyle='#bb9668';g.fillRect(x+2,y+3,w-4,24);
+        g.fillStyle='#d0b183';g.fillRect(x+3,y+4,w-6,2);
+        g.fillStyle='#795437';g.fillRect(x,y+28,w,4);
+        // O computador fica à frente do personagem; a nuca e o encosto ficam para o jogador.
+        g.fillStyle='#243c3d';g.fillRect(x+21,y+6,28,19);
+        g.fillStyle='#8ac4c0';g.fillRect(x+24,y+9,22,12);
+        g.fillStyle='#d8e5d2';g.fillRect(x+26,y+11,14,2);g.fillRect(x+26,y+16,11,1);
+        g.fillStyle='#314944';g.fillRect(x+32,y+25,6,4);
+        g.fillStyle='#596e65';g.fillRect(x+20,y+31,30,5);
+        g.fillStyle=staff.skin;g.fillRect(x+17,y+36+typing,7,5);g.fillRect(x+46,y+36-typing,7,5);
+        g.fillStyle=staff.shirt;g.fillRect(x+20,y+43,29,27);g.fillRect(x+17,y+39,7,15);g.fillRect(x+46,y+39,7,15);
+        g.fillStyle=staff.skin;g.fillRect(x+25,y+39,19,16);g.fillRect(x+30,y+53,8,4);
+        g.fillStyle=staff.hair;g.fillRect(x+24,y+38,21,14);g.fillRect(x+27,y+50,15,3);
+        g.fillStyle='#344e48';g.fillRect(x+17,y+64,34,12);g.fillRect(x+23,y+75,5,3);g.fillRect(x+41,y+75,5,3);
+        g.fillStyle='#58756b';g.fillRect(x+20,y+65,28,7);
+    },
     drawFurniture(ctx, obj, tick=0) {
+        if(obj.kind==="office_workstation" && obj.facing==="north") return this.drawNorthDesk(ctx,obj,tick);
         const {x,y,w,h,kind}=obj;
         // Peças formadas por blocos inteiros, na mesma linguagem dos sprites do jogo.
         if(kind==='computer_desk'){
@@ -26059,27 +26083,6 @@ function drawMinimap() {
         if(logo?.complete && logo.naturalWidth)g.drawImage(logo,o.x,o.y,o.w,o.h);
         g.restore();
     };
-    function drawNorthDesk(g,o,tick){
-        const {x,y,w,staff}=o;
-        const typing=window.matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.floor((tick+staff.phase)/18)%2;
-        g.fillStyle='#624a34';g.fillRect(x+6,y+25,6,22);g.fillRect(x+w-12,y+25,6,22);
-        g.fillStyle='#936d48';g.fillRect(x,y+2,w,30);
-        g.fillStyle='#bb9668';g.fillRect(x+2,y+3,w-4,24);
-        g.fillStyle='#d0b183';g.fillRect(x+3,y+4,w-6,2);
-        g.fillStyle='#795437';g.fillRect(x,y+28,w,4);
-        // O computador fica à frente de Ricardo; a nuca e o encosto ficam para o jogador.
-        g.fillStyle='#243c3d';g.fillRect(x+21,y+6,28,19);
-        g.fillStyle='#8ac4c0';g.fillRect(x+24,y+9,22,12);
-        g.fillStyle='#d8e5d2';g.fillRect(x+26,y+11,14,2);g.fillRect(x+26,y+16,11,1);
-        g.fillStyle='#314944';g.fillRect(x+32,y+25,6,4);
-        g.fillStyle='#596e65';g.fillRect(x+20,y+31,30,5);
-        g.fillStyle=staff.skin;g.fillRect(x+17,y+36+typing,7,5);g.fillRect(x+46,y+36-typing,7,5);
-        g.fillStyle=staff.shirt;g.fillRect(x+20,y+43,29,27);g.fillRect(x+17,y+39,7,15);g.fillRect(x+46,y+39,7,15);
-        g.fillStyle=staff.skin;g.fillRect(x+25,y+39,19,16);g.fillRect(x+30,y+53,8,4);
-        g.fillStyle=staff.hair;g.fillRect(x+24,y+38,21,14);g.fillRect(x+27,y+50,15,3);
-        g.fillStyle='#344e48';g.fillRect(x+17,y+64,34,12);g.fillRect(x+23,y+75,5,3);g.fillRect(x+41,y+75,5,3);
-        g.fillStyle='#58756b';g.fillRect(x+20,y+65,28,7);
-    }
     function drawEquatorialGuineaFlag(g,x,y){
         // Bandeira de mesa em pixel art: verde, branco, vermelho, triângulo azul e brasão simplificado.
         g.fillStyle='#495557';g.fillRect(x,y,2,35);g.fillRect(x-5,y+34,12,3);
@@ -26098,8 +26101,7 @@ function drawMinimap() {
         const {x,y,w,h}=o;
         g.save();g.imageSmoothingEnabled=false;
         if(o.type==='laoc_teacher') {
-            if(o.facing==='north')drawNorthDesk(g,o,tick);
-            else this.drawFurniture(g,{...o,kind:'office_workstation'},tick);
+            this.drawFurniture(g,{...o,kind:'office_workstation'},tick);
             // Caderno aberto ao lado do computador.
             const bookY=y+(o.facing==='north'?10:47);
             if(o.microscope){
@@ -29176,11 +29178,11 @@ const LemaRoom=(()=>{
    speech:'Eu sou prof. Eliézer Flores e trabalho no curso de Telecom, sou Eng. de Computação e trabalho com Visão Computacional, você pode me encontrar por aqui ou no LAPIA'},
   {id:'professor_jorge_pedraza_arpasi',name:'Jorge Pedraza Arpasi',x:252,y:68,shirt:'#6b8953',hair:'#373831',skin:'#d8aa85',phase:20,
    speech:'Meu nome é Jorge Pedraza Arpasi, bem vindo Calouro, sou Matemático e você poderá ter aulas de cálculo comigo'},
-  {id:'professor_fabiano_castoldi',name:'Fabiano Castoldi',x:252,y:188,shirt:'#95704e',hair:'#30332e',skin:'#c99a75',phase:40,
+  {id:'professor_fabiano_castoldi',name:'Fabiano Castoldi',facing:'north',x:252,y:188,shirt:'#95704e',hair:'#30332e',skin:'#c99a75',phase:40,
    speech:'Bom dia Calouro, sou prof. Fabiano Castoldi, trabalho com processamento de sinais, venha tirar suas dúvidas na sala de permanência quando tiver dificuldades'}
  ];
  for(const {id,name,x,y,speech,...appearance} of desks){
-  inside.interactables.push({id,x,y,w:112,h:78,interactionSpan:64,type:'laoc_teacher',
+  inside.interactables.push({id,x,y,facing:appearance.facing,w:112,h:78,interactionSpan:64,type:'laoc_teacher',
    label:'Prof. '+name.split(' ')[0],staff:{id,name,...appearance}});
   DIALOG_DATA[id]={zone:'Sala A1-325 · Professores de Telecom',speaker:'Prof. '+name,tag:'ENGENHARIA DE TELECOMUNICAÇÕES',pages:[speech]};
   if(Quest.state.found.includes(id))discoveries.add(id);
