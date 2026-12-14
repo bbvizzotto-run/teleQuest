@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v184** — O meio-fio acompanha a calçada ao sul do A1 Administrativo. Os dois lados do acesso ao estacionamento leste têm cantos arredondados.
+**v185** — A calçada do estacionamento entre o A1 e o A3 se liga à calçada central mais ao sul. O bicicletário fica junto à fachada leste do A3.
 
 ## Como jogar
 
