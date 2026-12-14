@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v205 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v206 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -28599,24 +28599,40 @@ const LemaRoom=(()=>{
  m.passages=m.passages.filter(p=>!(p.x<616&&p.y>=392&&p.y<668)&&!(p.x>=736&&p.x<954&&p.y===560));
  for(const [x,y,w,h] of [[94,472,56,12],[192,472,56,12],[296,472,46,8],[396,472,48,12],[522,472,48,12],[106,560,56,12],[270,560,56,12],[526,560,48,12],[788,560,48,12]])m.passages.push({x,y,w,h});
  m.rooms.find(r=>r.id==='aula_sudoeste_3').bounds.w=142;
- const lab=m.rooms.find(r=>r.id==='aula_sul_3');lab.id='labs_oeste_3';lab.bounds={x:224,y:572,w:122,h:96};lab.checkPoint={x:326,y:640};
+ const lab=m.rooms.find(r=>r.id==='aula_sul_3');lab.bounds={x:224,y:572,w:122,h:96};lab.checkPoint={x:326,y:640};
  const right=m.rooms.find(r=>r.id==='aula_sudeste_oeste_3');right.bounds={x:736,y:572,w:206,h:96};right.checkPoint={x:900,y:640};
  m.rooms=m.rooms.filter(r=>r.id!=='aula_sudeste_leste_3');
  const room=(id,x,y,w,h)=>({id,bounds:{x,y,w,h},checkPoint:{x:x+w-24,y:y+h/2}});
  m.rooms.push(room('banheiros_academico_3',176,392,108,80),room('aula_noroeste_nova_3',360,392,104,80),room('aula_sul_centro_3',360,572,244,96));
  m.interactables=m.interactables.filter(o=>!['a1_3_aula_norte','a1_3_aula_sudeste_oeste','a1_3_aula_sudeste_leste'].includes(o.id));
- const labs=m.interactables.find(o=>o.id==='a1_3_aula_sul');Object.assign(labs,{x:270,label:'LABS',type:'rack'});ICON_BY_ID[labs.id]=ICON_BY_ID.a1_labs_centro;
- DIALOG_DATA[labs.id]={zone:'Prédio A1 — 3º Andar',speaker:'LABORATÓRIOS',tag:'A1 ACADÊMICO',pages:['Este espaço integra a ala de laboratórios do terceiro andar do A1 Acadêmico.']};
+ // Ala oeste: duas placas com ícone e quatro salas com legenda simples.
+ for(const [id,roomId,offset] of [['a1_3_informatica','informatica_3',13.5],['a1_3_aula_sudoeste','aula_sudoeste_3',3.5]]){
+  const o=m.interactables.find(t=>t.id===id);
+  const {x,y,w,h}=m.rooms.find(r=>r.id===roomId).bounds;
+  o.x=x+(w-o.w)/2;o.y=y+(h-o.h)/2+offset;
+ }
+ for(const [roomId,id] of [['aula_noroeste_nova_3'],['aula_noroeste_3','a1_sala_profissional'],['aula_sul_3','a1_3_aula_sul'],['aula_sul_centro_3']]){
+  const {x,y,w,h}=m.rooms.find(r=>r.id===roomId).bounds;
+  const cx=x+w/2,cy=y+h/2;
+  m.mapLabels.push({x:cx,y:cy+3,text:'SALA DE AULA',font:'bold 10px system-ui',maxWidth:w-10,color:'#d4e1d4'});
+  // Mantém as conversas existentes nas salas que passaram a ter apenas texto.
+  if(id){
+   const o=m.interactables.find(t=>t.id===id);
+   Object.assign(o,{x:cx-o.w/2,y:cy-o.h/2,type:'classroom_label',label:'SALA DE AULA'});
+  }
+ }
  m.mapLabels.push({x:230,y:435,text:'Banheiros',font:'bold 12px system-ui',color:'#14231e'},
-  {x:412,y:435,text:'SALA DE AULA',font:'bold 10px system-ui',maxWidth:94,color:'#d4e1d4'},
   {x:788,y:435,text:'SALA DE AULA',font:'bold 10px system-ui',maxWidth:94,color:'#d4e1d4'},
-  {x:482,y:625,text:'SALA DE AULA',font:'bold 10px system-ui',maxWidth:226,color:'#d4e1d4'},
   {x:839,y:625,text:'SALA DE AULA',font:'bold 10px system-ui',maxWidth:190,color:'#d4e1d4'});
  // Quadro discreto fixado à face norte da parede: sem nomes ou conteúdo futuro.
  m.interactables.push({id:'a1_galeria_campeoes',x:396,y:552,w:100,h:14,type:'graduates_gallery',hideLabel:true,label:'GALERIA DOS CAMPEÕES'});
  DIALOG_DATA.a1_galeria_campeoes={zone:'Prédio A1 — 3º Andar',speaker:'GALERIA DOS CAMPEÕES',tag:'FORMANDOS',pages:['Você chegou na galeria dos Campeões']};
  const original=SpriteRenderer.drawInteractable;
  SpriteRenderer.drawInteractable=function(g,o,tick,near){
+  if(o.type==='classroom_label'){
+   if(near){g.save();g.fillStyle='#65efdc';g.textAlign='center';g.font='bold 12px monospace';g.fillText('!',o.x+o.w/2,o.y+o.h/2-10);g.restore();}
+   return;
+  }
   if(o.type!=='graduates_gallery')return original.call(this,g,o,tick,near);
   const {x,y,w,h}=o,R=(a,b,c,d,col)=>{g.fillStyle=col;g.fillRect(x+a,y+b,c,d)};
   g.save();g.imageSmoothingEnabled=false;
