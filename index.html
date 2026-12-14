@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v201 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v202 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29365,16 +29365,18 @@ const LemaRoom=(()=>{
  ]};
  // Abertura ao sul entre o passeio do prédio e o canteiro.
  const parking={id:'estacionamento_leste_a1',color:asphalt,points:[
-  [1064,872],[1288,872],[1288,940],[1256,940],[1138,1116],
+  [1095,767],[1244,767],[1244,843],[1288,843],[1288,890],
+  ...arc(1266,890,12,0,-Math.PI+Math.atan2(114,280),16),
+  [1141,1165],[1140,1170],
   ...arc(1130,1190,10,0,Math.PI/2),
   ...arc(1128,1212,12,-Math.PI/2,-1.5*Math.PI),
   [1128,1230],[1042,1230],...arc(1042,1212,12,Math.PI/2,0),
-  [1054,882],...arc(1064,882,10,Math.PI,Math.PI*1.5,8)
+  [1054,883],...arc(1065,883,11,Math.PI,Math.PI*1.5,8),[1095,872]
  ]};
  m.asphaltPolygons.push(road,parking);
- // Quatro vagas junto ao passeio e duas perpendiculares no extremo norte.
+ // Quatro vagas junto ao A1 e quatro perpendiculares ao passeio do A2.
  const spaces=Array.from({length:4},(_,i)=>({x:1066,y:887+i*32,w:60,h:26}));
- for(const x of [1175,1207])spaces.push({x,y:879,w:26,h:60});
+ for(const x of [1110,1142,1174,1206])spaces.push({x,y:773,w:26,h:60});
  m.parkingSlots.push(...spaces);
  // v149 — duas entradas de veículos ladeiam o passeio central da portaria.
  const street=m.groundZones.find(z=>z.id==='via_externa');
@@ -29464,8 +29466,8 @@ const LemaRoom=(()=>{
 
  // A única árvore sobre as novas vagas passa para o gramado externo à via.
  const tree=m.trees.find(t=>t.id==='arvore_16');tree.x=1398;
- const colors=['#709ba8','#b4976d','#a96b68','#a96b68'];
- for(const [j,i] of [0,1,2,4].entries()){
+ const colors=['#709ba8','#b4976d','#a96b68','#a96b68','#a96b68'];
+ for(const [j,i] of [0,1,2,4,6].entries()){
   const slot=spaces[i],vertical=slot.h>slot.w,w=vertical?18:40,h=vertical?40:18;
   m.buildings.push({id:'carro_leste_'+i,x:slot.x+(slot.w-w)/2,y:slot.y+(slot.h-h)/2,w,h,vertical,kind:'parked_car',technical:true,color:colors[j],border:'#263d3c'});
  }
@@ -29688,7 +29690,7 @@ const LemaRoom=(()=>{
  walk(34,[[890,750],[eastAxis,750]]);
  // Arco concêntrico à pista até o encontro com a diagonal da portaria.
  const curvaLeste=arc(1218,244,60-17,-1.372,0);
- walk(34,[...curvaLeste,[eastAxis,872]]);
+ walk(34,[...curvaLeste,[eastAxis,843]]);
  walk(34,[[1180,236],[1100,394],[1100,568],[eastAxis,568]]);
  walk(24,[[890,498],[1100,498]],'ligacao_estacionamento_norte_a2');
  walk(34,[[1100,568],[1032,568]]);
@@ -29702,7 +29704,8 @@ const LemaRoom=(()=>{
  walk(54,[[716,1243],[716,1482]],'entrada_pedestres');
  pave({x:689,y:1223,w:54,h:20});
  // Administrativo, porta leste e volta pelo canteiro.
- walk(34,[[1037,750],[1037,1212]]);
+ pave({x:1078,y:855,w:17,h:17});
+ walk(34,[[1078,750],[1078,855],...arc(1065,883,28,-Math.PI/2,-Math.PI,12),[1037,1212]]);
  walk(24,[[1000,980],[1056,980]],'ligacao_estacionamento_leste');
  // O passeio de 24 px encosta na lateral da via e retoma a guia sul em y=1212.
  const islandAxis=curbX-12;
@@ -29711,7 +29714,7 @@ const LemaRoom=(()=>{
  pave({x:1130,y:1190,w:10,h:10,points:[...arc(1130,1190,10,0,Math.PI/2),[1140,1200]]});
  for(const x of [1042,1128])pave({x:x-12,y:1200,w:24,h:24,points:arc(x,1212,12,0,2*Math.PI).slice(0,-1)});
  walk(24,[[900,1212],[1042,1212]],'passeio_sul_adm');
- walk(24,[[1128,1212],[1152,1212],...curvaAdm,[islandAxis,952],[1152,1124],[1152,1212]],'canteiro_sudeste');
+ walk(24,[[1128,1212],[1152,1212],...curvaAdm,[islandAxis,890],[1152,1170],[1152,1212]],'canteiro_sudeste');
  const paths=m.groundZones.filter(z=>z.surface==='pavers');
  // Contorno da união dos passeios, inclusive na curva diagonal.
  const vertices=z=>z.points||[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
