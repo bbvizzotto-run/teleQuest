@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v206 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v207 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25993,7 +25993,7 @@ function drawMinimap() {
             wall(724,32,12,28),wall(724,112,12,216),wall(24,316,712,12),
             {x:390,y:54,w:66,h:52,kind:'office_cabinet',color:'#aaa78c'},
             {x:480,y:54,w:62,h:84,kind:'bookcase',color:'#936d48'},
-            {x:292,y:290,w:228,h:28,kind:'blackboard',color:'#234b3d'}],
+            {x:206,y:290,w:228,h:28,kind:'blackboard',color:'#234b3d'}],
         doors:[{id:'saida_laoc',x:724,y:60,w:12,h:52,accessDirection:'east',
             activation:{x:718,y:62,w:12,h:48},kind:'door',label:'Sair para o A3 · 2º andar',
             targetMap:'predio_a3_2andar',spawnX:396,spawnY:658}],
@@ -26005,7 +26005,9 @@ function drawMinimap() {
             // Conserva o identificador de visita/missão e os links da versão 64.
             {id:'a3_laoc',x:76,y:235,w:112,h:78,type:'laoc_teacher',label:'PROF. RICARDO',facing:'north',
                 staff:{shirt:'#3c6092',skin:'#e9bd93',hair:'#b3b9bc',phase:40}},
-            {id:'laoc_fusion_station',x:572,y:230,w:112,h:62,type:'laoc_fusion',label:'FUSÃO DE FIBRA'},
+            {id:'laoc_bruno_aluno',x:604,y:230,w:110,h:78,type:'laoc_teacher',label:'ALUNO BRUNO',hideLabel:true,facing:'north',interactionSpan:64,
+                staff:{shirt:'#306c60',skin:'#dfad84',hair:'#392e28',phase:60}},
+            {id:'laoc_fusion_station',x:450,y:240,w:112,h:62,type:'laoc_fusion',label:'FUSÃO DE FIBRA'},
             {id:'laoc_priscilla_material',x:42,y:146,w:38,h:62,type:'laoc_cabinet',kind:'office_cabinet',orientation:'east',hideLabel:true,color:'#aaa78c'}
         ],
         trees:[],passages:[],corridors:[],rooms:[],
@@ -26015,10 +26017,12 @@ function drawMinimap() {
     const old = DIALOG_DATA.a3_laoc;
     Object.assign(old, {zone:'LAOC · Interior do laboratório',speaker:'PROFESSOR RICARDO',tag:'CONHEÇA O LAOC',
         pages:['Olá, calouro! Sou o professor Ricardo. '+old.pages[0],...old.pages.slice(1),
-            'Para experimentar a fusão de fibra óptica, procure a máquina sobre a mesa no canto inferior direito do laboratório.']});
+            'Para experimentar a fusão de fibra óptica, procure a máquina entre o quadro e a mesa do aluno Bruno.']});
     DIALOG_DATA.laoc_mauro = {zone:'LAOC · Interior do laboratório',speaker:'PROFESSOR MAURO',logoId:'a3_laoc',tag:'EXTENSÃO',
         pages:['Bem-vindo ao LAOC! Sou o professor Mauro. Posso ajudar você a conhecer as ações de extensão e encontrar uma forma de participar.',
             'A extensão aproxima a universidade e a comunidade. Se você quer colaborar, compartilhar conhecimentos e aprender na prática, venha conversar comigo sobre os projetos e as possibilidades de ajudar!']};
+    DIALOG_DATA.laoc_bruno_aluno = {zone:'LAOC · Interior do laboratório',speaker:'ALUNO BRUNO',tag:'TELECOM',
+        pages:['Olá Calouro, sou Bruno, discente da Telecom e sou responsável por esse jogo, está se achando? Se encontrar algum problema ou quiser deixar uma sugestão, me envie uma mensagem em brunoaa.aluno@unipampa.edu.br']};
     DIALOG_DATA.laoc_fusion_station = {zone:'LAOC · Bancada de fibra óptica',speaker:'MÁQUINA DE FUSÃO',tag:'DESAFIO DE FIBRA',
         pages:['Esta é a máquina de fusão de fibra óptica. Vamos emendar duas fibras? Segure para aquecer e solte na faixa verde.']};
     DIALOG_DATA.laoc_gerardo = {zone:'LAOC · Interior do laboratório',speaker:'GERARDO · GUINÉ EQUATORIAL',tag:'TELECOM · MESTRADO',
@@ -26027,13 +26031,13 @@ function drawMinimap() {
     DIALOG_DATA.laoc_priscilla_material={zone:'LAOC · Interior do laboratório',speaker:'ARMÁRIO DO LAOC',tag:'UM ACHADO NO LABORATÓRIO',
         pages:['Você encontra um material identificado como “Material da Eng. Priscilla”.',
             'Antes de retirar, pergunte ao professor Mauro se você tem autorização.']};
-    locationNotes.laoc_interno = ['LAOC · Interior','Converse com Mauro no canto superior esquerdo, Gerardo na mesa ao lado e Ricardo à esquerda. A máquina de fusão fica sobre a mesa inferior direita. A saída para o A3 está na parede da direita, no canto superior.'];
+    locationNotes.laoc_interno = ['LAOC · Interior','Converse com Mauro no canto superior esquerdo, Gerardo na mesa ao lado e Ricardo à esquerda. O aluno Bruno fica no canto inferior direito. A bancada de fusão fica entre o quadro e a mesa dele. A saída para o A3 está na parede da direita, no canto superior.'];
 
     // Clique/toque também conversa com os professores e aciona a bancada, de perto.
     canvas.addEventListener('click', event => {
         if(currentMap.id!=='laoc_interno'||dialogState.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;
         const p=canvasWorldPoint(event);
-        const obj=currentMap.interactables.find(o=>p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-20&&p.y<=o.y+o.h&&Math.hypot(player.x+12-o.x-o.w/2,player.y+12-o.y-o.h/2)<64);
+        const obj=currentMap.interactables.find(o=>p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-20&&p.y<=o.y+o.h&&interactionDistance(o,player.x+12,player.y+12)<64);
         if(obj){nearestInteractable=obj;handleAction();}
     });
 
