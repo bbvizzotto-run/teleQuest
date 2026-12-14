@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v196** — O térreo do A3 ganhou o LAPEC e a identificação do Laboratório de Eletrônica com responsável, contato e horário de atendimento.
+**v197** — Parede alinhada sobre a escada do térreo do A3, com acesso mais estreito e ícones centralizados nas salas.
 
 ## Como jogar
 
