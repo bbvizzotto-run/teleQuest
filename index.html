@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v189 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v190 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29934,33 +29934,47 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
   divide(doorX+doorWidth,sy,x+w-doorX-doorWidth,12);
  };
  for(const x of [724,796,894,1010,1068])divide(x,392,12,92);
- for(const x of [724,860,980,1054])divide(x,560,12,108);
+ for(const x of [724,860,980,1068])divide(x,560,12,108);
  classroom('banheiro_central_3',736,60,true,742,40);
  third.decorations.push({type:'wc_symbol',x:754,y:418,w:24,h:28});
  classroom('aula_norte_3',808,86,true,818);
  classroom('aula_norte_leste_3',906,104,true,918);
  classroom('pos_graduacao_3',736,124,false,784);
  classroom('aula_sul_central_3',872,108,false,902);
- classroom('aula_sul_leste_3',992,62,false,1003,40);
+ classroom('aula_sul_leste_3',992,76,false,1006,48);
  caption('SALA DE AULA',851,435,80);
  caption('SALA DE AULA',958,435,96);
  caption('SALA DA',798,614,116);
  caption('PÓS-GRADUAÇÃO',798,628,116);
  caption('SALA DE AULA',926,622,100);
- caption('SALA DE',1023,614,56);
- caption('AULA',1023,628,56);
+ caption('SALA DE',1030,614,68);
+ caption('AULA',1030,628,68);
  // Preserva o limite dos vãos junto ao Administrativo.
  const stairs=third.doors.find(d=>d.id==='a1_escada_central_descer_2');
  const shift=1022-stairs.stairVisual.x;
  for(const part of [stairs,stairs.activation,stairs.stairVisual,stairs.returnSpawn])part.x+=shift;
  m.doors.find(d=>d.id==='a1_escada_central_subir_3').spawnX+=shift;
  third.mapLabels.push({...m.mapLabels.find(l=>l.text==='1º ↓'),text:'2º ↓',x:1045,y:500});
- for(const z of [...third.buildings,...third.groundZones]){
-  if(z.kind==='atrium_void'||z.kind==='atrium_rail'||(z.x===960&&z.y===392)){
-   z.x+=shift;z.w-=shift;
+ // Os guarda-corpos laterais conservam a largura original junto ao corredor.
+ const atriumX=1080;
+ const hall=third.groundZones.find(z=>z.x===960&&z.y===392);
+ hall.x+=shift;hall.w-=shift;
+ const north=third.buildings.find(z=>z.id==='a1_atrio_norte_3andar');
+ const span=north.x+north.w-atriumX;
+ const topRail=third.buildings.find(z=>z.kind==='atrium_rail'&&z.y===392&&z.w>z.h);
+ for(const z of third.buildings){
+  if(z.kind==='atrium_void'||(z.kind==='atrium_rail'&&z.w>z.h)){
+   z.x=atriumX;z.w=span;
+   if(z.kind==='atrium_void')z.h=north.h;
   }
+  if(z.kind==='atrium_rail'&&z.h>z.w&&z.y===560)z.h=104;
  }
- for(const l of [...third.mapLabels,...third.minimapLabels])if(l.text==='VÃO LIVRE'||l.text==='Vãos')l.x+=shift/2;
+ third.buildings.push({...topRail,y:656});
+ divide(atriumX,664,span+10,4);
+ for(const l of [...third.mapLabels,...third.minimapLabels]){
+  if(l.text==='VÃO LIVRE'||l.text==='Vãos')l.x=atriumX+span/2;
+  if(l.text==='VÃO LIVRE'&&l.y>560)l.y=620;
+ }
  rebuildOutline(third);
  if(currentMap===third){
   if(!canMoveTo(player.x,player.y))Object.assign(player,{x:931,y:500});
