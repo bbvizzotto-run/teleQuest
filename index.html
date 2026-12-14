@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v207 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v208 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -26812,9 +26812,11 @@ function render(){
  panel.querySelector('#q-cert').onclick=()=>certificate();
  panel.querySelector('#q-reset').onclick=askReset;
 }
-function open(title,html){
+function open(title,html,embedded=false){
+ box.classList.toggle('diploma-screen',embedded);
+ if(embedded)box.setAttribute('autofocus','');else box.removeAttribute('autofocus');
  BenchControls.clear();releaseKeys();fusionKey=null;box.classList.remove('full','bench');box.innerHTML=`<h2 id="q-title">${title}</h2>${html}<p id="q-msg" aria-live="polite"></p><button class="retro-btn" id="q-close">Fechar</button>`;
- box.querySelector('#q-close').onclick=()=>box.close();const mini=/id="(?:ant-scene|gama-scene|tele-scene|fz)"/.test(html);if(mini)box.classList.add('bench');if(!box.open){if(mini)box.show();else box.showModal();}
+ box.querySelector('#q-close').onclick=()=>box.close();const mini=/id="(?:ant-scene|gama-scene|tele-scene|fz)"/.test(html);if(mini)box.classList.add('bench');if(!box.open){if(mini||embedded)box.show();else box.showModal();}
 }
 box.addEventListener('close',()=>{fusionKey=null;releaseKeys();canvas.focus({preventScroll:true});});
 const $=q=>box.querySelector(q), say=t=>$('#q-msg').textContent=t;
@@ -27241,7 +27243,7 @@ function selectPriscilla(index,focus=true){
 function movePriscilla(delta){selectPriscilla(priscillaSelection+delta);RetroAudio.playInteract();}
 function activatePriscilla(){const control=priscillaButtons()[priscillaSelection];if(control?.tagName==='INPUT')control.focus({preventScroll:true});else control?.click();}
 function closePriscilla(){
- priscillaView=null;document.body.classList.remove('gallery-playing');priscillaBox.classList.remove('champions-screen');priscillaBox.classList.add('hidden');releaseKeys();canvas.focus({preventScroll:true});
+ priscillaView=null;document.body.classList.remove('gallery-playing');priscillaBox.classList.remove('champions-screen','academic-screen');priscillaBox.classList.add('hidden');releaseKeys();canvas.focus({preventScroll:true});
 }
 function priscillaKeydown(e){
  if(e.isComposing)return;
@@ -27296,6 +27298,9 @@ function drawPriscillaScene(stage){
 }
 function showPriscilla(stage,title,message,choices,field=null){
  releaseKeys();document.getElementById('mate-box')?.classList.add('hidden');
+ const academic=stage.startsWith('enrollment')||stage.startsWith('adjustment');
+ priscillaBox.classList.toggle('academic-screen',academic);
+ priscillaBox.scrollTop=0;
  priscillaView={stage,choices,field};priscillaBox.classList.remove('hidden');
  priscillaBox.innerHTML=`<h2 id="priscilla-title"></h2><canvas id="priscilla-scene" width="320" height="120" aria-label="${stage.startsWith('enrollment')?'Atendimento em pixel art na Secretaria para matrícula do calouro.':stage.startsWith('adjustment')?'Atendimento em pixel art com o coordenador Bruno para ajuste de matrícula.':stage==='lema-tour'?'Visita do calouro com o professor Edson à câmara anecoica do LEMA em pixel art.':'Cena em pixel art do calouro, do professor Mauro e do material encontrado no armário do LAOC.'}"></canvas>
  <p id="priscilla-message" aria-live="polite"></p>${field?`<div class="priscilla-field"><label for="${field.id}">${field.label}</label><input id="${field.id}" type="text" maxlength="40" autocomplete="given-name" required></div>`:''}<div class="priscilla-choices">${choices.map(c=>`<button type="button" class="retro-btn" id="${c.id}">${c.label}</button>`).join('')}</div>
@@ -27325,7 +27330,9 @@ function showPriscilla(stage,title,message,choices,field=null){
   b.addEventListener('focus',()=>selectPriscilla(i+(field?1:0),false));b.addEventListener('pointerenter',()=>selectPriscilla(i+(field?1:0),false));
  });
  if(field){const input=priscillaBox.querySelector('#'+field.id);input.value=field.value||'';input.addEventListener('focus',()=>selectPriscilla(0,false));}
- drawPriscillaScene(stage);selectPriscilla(0);
+ drawPriscillaScene(stage);
+ if(academic)priscillaBox.scrollIntoView?.({block:'nearest'});
+ selectPriscilla(0,!academic||!field||!window.matchMedia('(pointer: coarse)').matches);
 }
 // Nomes e anos corrigidos pelo responsável pelo curso nesta conversa.
 // Preserva os nomes fornecidos por inteiro, inclusive os nomes compostos.
@@ -27532,12 +27539,24 @@ function certificate(collect=false){
   if(!collect||!complete()||!nearby)return;
   s.diplomaIssued=true;s.diplomaDate=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});save();render();RetroAudio.playDoor();
  }
- open('SECRETARIA · SEU DIPLOMA',`<label for="diploma-name">Nome no diploma</label><input id="diploma-name" type="text" maxlength="40">
- <canvas id="diploma-preview" width="480" height="336" aria-label="Diploma em pixel art do Telecom Quest, com nome do calouro e os selos dos quatro laboratórios."></canvas>
- <button class="retro-btn btn-accent" id="diploma-download">BAIXAR DIPLOMA PNG</button>`);
+ 
+ open('SECRETARIA · SEU DIPLOMA',`<div class="diploma-field"><label for="diploma-name">Nome no diploma</label><input id="diploma-name" type="text" maxlength="40"></div>
+ <div id="diploma-wrap">
+ <canvas id="diploma-preview" width="480" height="336" aria-label="Diploma em pixel art do Telecom Quest, com nome do calouro e os selos dos quatro laboratórios."></canvas></div>
+ <button type="button" class="retro-btn" id="diploma-zoom" aria-pressed="false">AMPLIAR</button>
+ <button class="retro-btn btn-accent" id="diploma-download">BAIXAR PNG</button>`,true);
+ const wrap=$('#diploma-wrap'),zoom=$('#diploma-zoom');
+ zoom.onclick=()=>{
+  const enlarged=wrap.classList.toggle('zoom');
+  zoom.textContent=enlarged?'REDUZIR':'AMPLIAR';
+  zoom.setAttribute('aria-pressed',String(enlarged));
+  wrap.scrollTop=wrap.scrollLeft=0;
+ };
+ box.scrollTop=0;
+ box.focus({preventScroll:true});box.scrollIntoView?.({block:'nearest'});
  const preview=$('#diploma-preview'),g=preview.getContext('2d'),name=$('#diploma-name');name.value=s.name;
  const redraw=()=>{s.name=name.value.slice(0,40);drawDiploma(g,s.name,s.diplomaDate);save();};
- box.oninput=redraw;redraw();
+ name.oninput=redraw;redraw();
  $('#diploma-download').onclick=()=>{
   const exportCanvas=document.createElement('canvas');exportCanvas.width=1440;exportCanvas.height=1008;
   const e=exportCanvas.getContext('2d');e.imageSmoothingEnabled=false;e.drawImage(preview,0,0,1440,1008);
@@ -27615,7 +27634,18 @@ closeDialog=()=>{
 };
 document.getElementById('btn-dialog-close').addEventListener('click',()=>talking=null);
 update=()=>{if(box.open||priscillaActive()||document.querySelector('#mate-box:not(.hidden)')){player.moving=false;RetroAudio.resetFootsteps();return;}_update();};
-for(const ev of ['keydown','keyup'])addEventListener(ev,e=>{if(box.open){if(BenchControls.active){BenchControls.key(e);e.stopImmediatePropagation();return;}if(e.code!=='Escape')fusionKey?.(e);if(ev==='keydown')e.stopImmediatePropagation();}
+for(const ev of ['keydown','keyup'])addEventListener(ev,e=>{if(box.open){
+ if(box.classList.contains('diploma-screen')){
+  e.stopImmediatePropagation();
+  if(ev==='keydown'&&e.key==='Escape'){e.preventDefault();box.close();}
+  if(ev==='keydown'&&e.key==='Tab'){
+   const controls=Array.from(box.querySelectorAll('input,button'));
+   const index=document.activeElement===box&&e.shiftKey?0:controls.indexOf(document.activeElement);
+   e.preventDefault();controls[(index+(e.shiftKey?-1:1)+controls.length)%controls.length].focus({preventScroll:true});
+  }
+  return;
+ }
+ if(BenchControls.active){BenchControls.key(e);e.stopImmediatePropagation();return;}if(e.code!=='Escape')fusionKey?.(e);if(ev==='keydown')e.stopImmediatePropagation();}
  else if(priscillaActive()){if(ev==='keydown')priscillaKeydown(e);else if(e.code==='Space'||e.code==='Enter')e.preventDefault();e.stopImmediatePropagation();}
  else if(document.querySelector('#mate-box:not(.hidden)')){if(ev==='keydown')mateKeydown(e);else if(e.code==='Space'||e.code==='Enter')e.preventDefault();e.stopImmediatePropagation();}},true);
 
@@ -27700,7 +27730,7 @@ function mate(answer){
 const mateOpen=()=>!mateBox.classList.contains('hidden');
 // O direcional tátil e o botão A usam a mesma seleção do teclado.
 const explorationAction=handleAction,explorationRoute=TouchControls.route;
-handleAction=()=>{if(priscillaActive()&&!box.open){activatePriscilla();return;}if(mateOpen()&&!box.open){activateMate();return;}explorationAction();};
+handleAction=()=>{if(box.open&&box.classList.contains('diploma-screen'))return;if(priscillaActive()&&!box.open){activatePriscilla();return;}if(mateOpen()&&!box.open){activateMate();return;}explorationAction();};
 TouchControls.route=function(pointer,key){
  if(priscillaActive()&&!box.open){pointer.visualKey=key;pointer.direction=null;if(key&&pointer.lastMenuKey!==key)movePriscilla(['ArrowUp','ArrowLeft'].includes(key)?-1:1);pointer.lastMenuKey=key;this.refresh();return;}
  if(!mateOpen())return explorationRoute.call(this,pointer,key);
@@ -28787,13 +28817,55 @@ const LemaRoom=(()=>{
  #quest-dialog.bench .ant-controls>div,#quest-dialog.bench .tele-controls>div{padding:7px}
  #quest-dialog.bench .ant-axis,#quest-dialog.bench .tele-axis{font-size:12px}
 }
-/* v114 · diploma: ampliação com rolagem para ler o texto no celular */
-#quest-dialog #diploma-wrap{overflow:auto;margin-top:12px;border:2px solid #416654;background:#173a30;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#quest-dialog #diploma-wrap canvas#diploma-preview{margin:0;max-width:100%}
-@media(max-width:640px){#quest-dialog #diploma-wrap canvas#diploma-preview{width:100%;max-width:none}}
-#quest-dialog #diploma-wrap.zoom canvas#diploma-preview{width:960px;max-width:none}
-@media(max-width:640px){#quest-dialog #diploma-wrap{max-height:56vh}}
-#quest-dialog #diploma-zoom{min-height:44px;margin-right:8px}
+/* A Secretaria usa o próprio mapa como limite, mesmo ao rever o diploma. */
+#game-container #quest-dialog.diploma-screen[open],
+#game-container #priscilla-dialog.academic-screen:not(.hidden){
+ position:absolute;inset:0;margin:auto;width:96%;height:94%;max-width:760px;max-height:490px;max-height:min(490px,calc(100dvh - 16px));
+ min-width:0;min-height:0;box-sizing:border-box;z-index:10;display:grid;gap:8px;padding:12px;
+ overflow:auto;overscroll-behavior:contain;border:3px solid #dbbd74;border-radius:0;
+ background:#101e2b;color:#f4f1db;box-shadow:inset 0 0 0 3px #29483d,0 0 0 1500px #06111a80;
+ font:14px/1.35 monospace;
+}
+#game-container #priscilla-dialog.academic-screen{
+ grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-auto-rows:auto;
+}
+#priscilla-dialog.academic-screen #priscilla-scene{
+ width:100%;height:100%;min-height:0;max-width:480px;object-fit:contain;border:0;background:transparent;
+}
+#priscilla-dialog.academic-screen #priscilla-message{padding:7px;overflow-wrap:anywhere}
+#priscilla-dialog.academic-screen .priscilla-choices{flex-wrap:nowrap}
+#priscilla-dialog.academic-screen .priscilla-field{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+#game-container #quest-dialog.diploma-screen{
+ grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto;
+}
+#quest-dialog.diploma-screen #q-title,#priscilla-dialog.academic-screen #priscilla-title{
+ grid-column:1/-1;margin:0;text-align:center;font:bold 16px/1.3 monospace;letter-spacing:1px;color:#f5ce79;border-bottom:2px solid #466b58;padding:0 0 5px;
+}
+#quest-dialog.diploma-screen #q-msg{display:none}
+#quest-dialog.diploma-screen .diploma-field{grid-column:1/-1;grid-row:3;display:flex;align-items:center;gap:8px}
+#quest-dialog.diploma-screen label{margin:0;color:#f5ce79;font:bold 12px monospace;white-space:nowrap}
+#quest-dialog.diploma-screen #diploma-name,#priscilla-dialog.academic-screen #enrollment-name{
+ min-width:0;min-height:36px;border:2px solid #739681;border-radius:0;padding:4px 8px;background:#162f36;color:white;font:16px monospace;
+}
+#quest-dialog.diploma-screen #diploma-wrap{grid-column:1/-1;grid-row:2;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y}
+#quest-dialog.diploma-screen #diploma-preview{display:block;margin:0 auto;width:100%;height:100%;object-fit:contain;background:transparent;image-rendering:pixelated}
+#quest-dialog.diploma-screen #diploma-wrap.zoom #diploma-preview{width:960px;height:672px;max-width:none;max-height:none}
+#quest-dialog.diploma-screen button,#priscilla-dialog.academic-screen button{
+ margin:0;min-width:0;min-height:40px;font:bold 13px monospace;padding:4px;border:2px solid #759b82;border-radius:0;
+ color:#fff9db;background:#233f35;box-shadow:0 3px #060e14;
+}
+#quest-dialog.diploma-screen #diploma-download,#priscilla-dialog.academic-screen .priscilla-selected{background:#146442;border-color:#f5ce79}
+#quest-dialog.diploma-screen button:focus-visible{outline:2px solid #f5ce79;outline-offset:1px}
+#priscilla-dialog.academic-screen .priscilla-choices button::before{display:none}
+@media(max-width:760px),(max-height:460px),(min-width:961px) and (max-width:1100px){
+ #game-container #quest-dialog.diploma-screen[open],#game-container #priscilla-dialog.academic-screen:not(.hidden){width:97%;height:97%;padding:7px;gap:5px;font-size:12px}
+ #priscilla-dialog.academic-screen .priscilla-hint{display:none}
+ #priscilla-dialog.academic-screen #priscilla-message{font:12px/1.2 monospace;padding:4px;max-height:6em;overflow:auto}
+ #game-container #priscilla-dialog.academic-screen{grid-template-rows:auto minmax(0,1fr)}
+ #quest-dialog.diploma-screen #q-title,#priscilla-dialog.academic-screen #priscilla-title{font-size:13px;padding-bottom:3px}
+ #quest-dialog.diploma-screen button,#priscilla-dialog.academic-screen button{font-size:11px;min-height:36px}
+ #priscilla-dialog.academic-screen .priscilla-field label,#quest-dialog.diploma-screen label{font-size:10px}
+}
 </style>
 <script>
 (()=>{
@@ -28804,17 +28876,7 @@ const LemaRoom=(()=>{
   const c=this.view?.scene;
   if(c&&c.width&&c.parentElement)c.parentElement.style.setProperty('--bench-ar',c.width+'/'+c.height);
  };
- // Diploma: envolve a prévia e adiciona o botão de ampliação.
- const box=document.getElementById('quest-dialog');
- new MutationObserver(()=>{
-  const c=box.querySelector('#diploma-preview');
-  if(!c||c.parentElement.id==='diploma-wrap')return;
-  const wrap=document.createElement('div');wrap.id='diploma-wrap';c.before(wrap);wrap.append(c);
-  const b=document.createElement('button');b.type='button';b.id='diploma-zoom';b.className='retro-btn';b.textContent='AMPLIAR';b.setAttribute('aria-pressed','false');
-  b.onclick=()=>{const z=wrap.classList.toggle('zoom');b.textContent=z?'AJUSTAR À TELA':'AMPLIAR';b.setAttribute('aria-pressed',String(z));};
-  wrap.after(b);
- }).observe(box,{childList:true,subtree:true});
-})();
+ })();
 </script>
 <script>
 // Liga a escada central do A1 Acadêmico ao patamar correspondente do segundo andar.

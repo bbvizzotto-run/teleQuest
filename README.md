@@ -15,7 +15,7 @@
 
 ## Versão atual
 
-**v207** — Aluno Bruno no canto sudeste do LAOC, com contato para sugestões. Quadro e bancada de fusão deslocados para a esquerda.
+**v208** — Matrícula, ajuste e diploma sobre o mapa, com cenas em pixel art, ampliação e download do diploma em PNG.
 
 ## Como jogar
 
