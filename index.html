@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v198 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v199 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25715,6 +25715,7 @@ function draw() {
         if(b.kind==='se_fence')continue;
         if(b.kind==='east_fence'||b.kind==='closed_gate'){CampusScene.drawEastBoundary(ctx,b);continue;}
         if(b.kind==='construction'){CampusScene.drawConstruction(ctx,b,nearestInteractable?.id===b.id);continue;}
+        if(b.kind==='rest_bench'){CampusScene.drawRestBench(ctx,b);continue;}
         if(b.kind==='recuo'){CampusScene.drawShelter(ctx,b);continue;}
         if(b.kind==='cycle_rack'){CampusScene.drawCycleRack(ctx,b);continue;}
         if(b.kind==='parked_bike'){CampusScene.drawBike(ctx,b);continue;}
@@ -29558,8 +29559,6 @@ const LemaRoom=(()=>{
  }
  // v158 — traçado do estudo 02 em coordenadas da planta de 720 × 799.
  {
-  const pt=([x,y])=>[2*x,2*y-168-(y<400?50:0)];
-  function westRoad(p){road('via_oeste_a3_ru',p.map(pt))}
   // Acesso diagonal do RU, com concordâncias tangentes à via norte e ao pátio.
   const bend=(a,b,c)=>Array.from({length:13},(_,i)=>{
    const t=i/12,u=1-t;
@@ -29569,18 +29568,18 @@ const LemaRoom=(()=>{
   road('acesso_ru',[
    [514,55],...bend([514,edge(514)],[555,edge(555)],[531,108]),
    ...bend([429,199],[421,208],[404,206]),[403,226],[452,290],
-   ...bend([489,276],[475,263],[487,250]),
+   ...bend([472,281],[482,255],[487,250]),
    ...bend([630,128],[650,edge(650)],[687,edge(687)]),[687,80]
   ]);
   Object.assign(m.interactables.find(o=>o.id==='pedro_pampa'),{x:660,y:145});
   // Pátio entre o RU e o A3, com entrada pela via oeste.
   // A via acompanha a fachada oeste do A3 e entra pelo recuo norte do estacionamento.
-  westRoad([
-   [40,228],[80,228],[80,212],[202,212],[220,224],[244.5,247],[248,252],[248,255],[244,280],
-   [234,315],[212,294],...bend([145,384],[143,387],[143,392]),
-   ...bend([143,478],[161,466],[181,466]),[181,510],[149,568],[95,580],[79,579],
-   ...bend([79,508],[95,494],[116,486]),...bend([116,383],[116,379],[118,376]),
-   [182,274],[42,274],[39,272]
+  road('via_oeste_a3_ru',[
+   [80,238],[160,238],[160,206],[404,206],[440,230],[486,258],
+   ...bend([284,591],[278,601],[278,613]),
+   ...bend([278,790],[322,764],[362,764]),[362,852],[298,968],[190,992],[158,990],
+   ...bend([158,848],[190,820],[232,804]),...bend([232,548],[232,540],[236,534]),
+   [364,330],[84,330],[78,326]
   ]);
   for(const [id,x,y] of [[2,120,326],[4,42,406],[6,160,457],[5,45.5,535.5],[10,590,312],[8,373,542]]){
    const t=m.trees.find(t=>t.id==='arvore_'+id);t.x=2*x;t.y=y*2-168;
@@ -29589,6 +29588,29 @@ const LemaRoom=(()=>{
   Object.assign(m.trees.find(t=>t.id==='arvore_5'),{canopyW:96,canopyH:109});
   m.trees.push({...m.trees.find(t=>t.id==='arvore_1'),id:'arvore_ru_a3',x:366,y:182});
   for(const a of [...m.students,...CampusScene.actors])if(a.id==="aluno_mecanica")Object.assign(a,{x:727,y:758,homeX:727,homeY:758,goalX:727,goalY:758});
+  // Bancos do A2. O assento e o encosto ficam inteiramente sobre o gramado.
+  for(const [id,x,y,vertical] of [['oeste',943,636,true],['sul',983,718,false],['sistemas',1149,709,false]]){
+   const w=vertical?12:34,h=vertical?34:12;
+   m.buildings.push({id:'banco_a2_'+id,kind:'rest_bench',technical:true,x:x-w/2,y:y-h/2,w,h,vertical,color:'#ad7848'});
+  }
+  CampusScene.drawRestBench=(g,b)=>{
+   g.save();g.translate(b.x,b.y);
+   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+   rect(2,3,b.w,b.h,'#20302855');
+   if(b.vertical){g.translate(12,0);g.rotate(Math.PI/2)}
+   const steel='#273e39';
+   for(const x of [3,27]){
+    rect(x,0,4,13,steel);rect(x+1,1,2,11,'#809088');
+   }
+   rect(0,0,34,5,'#543723');rect(1,1,32,2,'#bc8049');rect(1,1,32,1,'#efbd77');
+   rect(0,5,34,7,'#513725');
+   for(const y of [5,8]){
+    rect(1,y,32,3,'#af6e3f');rect(1,y,32,1,'#e4a960');
+    for(const x of [4,29])rect(x,y+1,1,1,steel);
+   }
+   for(const x of [2,30]){rect(x,3,2,7,steel);rect(x,3,1,6,'#93a698')}
+   g.restore();
+  };
   // Recuo coberto. A base fica no gramado e a projeção do telhado avança para o norte.
   m.buildings.push({id:'recuo_a1',kind:'recuo',technical:true,x:775,y:813,w:38,h:24,color:'#75664e'});
   CampusScene.drawShelter=(g,b)=>{
