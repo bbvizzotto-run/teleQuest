@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v193 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v194 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29198,6 +29198,53 @@ const LemaRoom=(()=>{
   if(l.text==='Professores'&&l.y===220)Object.assign(l,{x:1509,y:131});
   if(l.text==='NuDE / NInA')l.y=100;
  }
+})();
+// A1 Administrativo · terceiro andar, ala sul.
+(()=>{
+ const m=MAPS.predio_a1_3andar;
+ const ref=m.buildings.find(b=>b.wall);
+ const wall=(x,y,w,h)=>m.buildings.push({...ref,x,y,w,h});
+ const rows=[[680,104,716,48],[796,88,812,48],[896,80,914,42],[988,72,1006,42]];
+ m.height+=92;
+ Object.assign(m.groundZones.find(z=>z.x===1190&&z.y===668),{w:394,h:404});
+ m.groundZones.find(z=>z.x===1356&&z.y===668).h=392;
+ m.buildings=m.buildings.filter(b=>!(b.wall&&b.x>=1190&&b.y>=668));
+ m.passages=m.passages.filter(p=>p.y<668);
+ m.rooms=m.rooms.filter(r=>r.bounds.y<668);
+ m.interactables=m.interactables.filter(o=>o.y<668||o.label==='PET');
+ wall(1190,668,12,392);wall(1572,668,12,392);wall(1190,1060,394,12);
+ for(const [i,[y,h,doorY,doorH]] of rows.entries()){
+  for(const [side,x,doorX] of [['oeste',1202,1344],['leste',1430,1418]]){
+   const west=side==='oeste',cx=x+71,cy=y+h/2;
+   wall(west?1202:1418,y-12,154,12);
+   wall(doorX,y,12,doorY-y);
+   wall(doorX,doorY+doorH,12,y+h-doorY-doorH);
+   const entrance={x:doorX,y:doorY,w:12,h:doorH};
+   const id=west&&i===0?'pet':west&&i===2?'ppges':'docentes_sul_'+side+'_'+(i+1);
+   const bounds={x,y,w:142,h};
+   m.passages.push(entrance);
+   m.rooms.push({id,bounds,checkPoint:{x:west?1306:1468,y:cy},entrance});
+   if(id==='pet')continue;
+   if(id==='ppges'){
+    const icon={id:'a1_3_ppges',x:cx-17,y:cy-3,w:34,h:26,type:'quadro',label:'COORDENAÇÃO PPGES',labelLines:['COORDENAÇÃO','PPGES'],roomBounds:bounds};
+    m.interactables.push(icon);
+    m.minimapLabels.push({x:cx,y:cy,text:'PPGES'});
+    ICON_BY_ID[icon.id]='ppges';
+    // Monitor com código e base de apoio.
+    ICON_ART.ppges='kkkkkkkkkkkk|kbbbbbbbbbbk|kwwwwwwwwwwk|kwwgwwywgwwk|kwgwwywwwgwk|kwwgwywwgwwk|kwwwywwwwwwk|kkkkkkkkkkkk|cccccccccccc|.....kk.....|...kkkkkk...|............';
+    DIALOG_DATA[icon.id]={zone:'A1 Administrativo — 3º Andar',speaker:'Coordenação do PPGES',tag:'MESTRADO PROFISSIONAL',pages:[
+     'O PPGES é o curso de Mestrado Profissional ofertado pela UNIPAMPA no Campus Alegrete, voltado à pesquisa aplicada, inovação e integração com o setor produtivo e o PAMPATEC.'
+    ]};
+    canvas.addEventListener('click',event=>{
+     if(currentMap!==m||nearestInteractable!==icon||dialogState.active||!textModal.classList.contains('hidden')||document.getElementById('quest-dialog').open)return;
+     const p=canvasWorldPoint(event);
+     if(Math.abs(p.x-cx)<=40&&p.y>=cy-32&&p.y<=cy+26)handleAction();
+    });
+   }else m.interactables.push({id:'a1_3_'+id,x:cx-13,y:cy-13,w:26,h:26,type:'quadro',label:'PROFESSORES'});
+  }
+ }
+ const label=m.minimapLabels.find(l=>l.y===850);
+ if(label)Object.assign(label,{x:1501,y:870});
 })();
 // Salas genéricas de docentes/professores: apenas identificação fixa, sem ícone ou interação.
 (() => {
