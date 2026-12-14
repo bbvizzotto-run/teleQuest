@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v183** — O estacionamento entre o A1 e o A3 ganhou duas fileiras de cinco vagas maiores, com dois carros sorteados por fileira. O meio-fio acompanha os cantos da calçada oeste do A1.
+**v184** — O meio-fio acompanha a calçada ao sul do A1 Administrativo. Os dois lados do acesso ao estacionamento leste têm cantos arredondados.
 
 ## Como jogar
 
