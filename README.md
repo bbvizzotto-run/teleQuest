@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v194** — Ala sul do terceiro andar do A1 Administrativo ampliada, com seis salas de professores, PET e Coordenação do PPGES com ícone interativo.
+**v195** — A Coordenação de Curso A1-328 ganhou um ícone de torre de telecomunicações no mapa do terceiro andar.
 
 ## Como jogar
 
