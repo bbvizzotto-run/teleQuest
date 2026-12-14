@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v200 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v201 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -30113,14 +30113,25 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
  m.decorations.push({type:'wc_symbol',x:wc.x+18,y:wc.y+26,w:24,h:28});
  room('informatica_centro_2',808,86,true,818,48,'LAB. INFO.');
  room('informatica_leste_2',906,102,true,918,48,'LAB. INFO.');
- for(const x of [860,980,1110])wall(x,560,12,108);
+ // Alinha a divisória do CI e o guarda-corpo sul à borda oeste do vão norte.
+ const northVoid=m.buildings.find(b=>b.kind==='atrium_void'&&b.y===400);
+ const ciEnd=northVoid.x-12,ciCenter=(992+ciEnd)/2;
+ m.buildings=m.buildings.filter(b=>!(b.kind==='atrium_rail'&&b.y===392&&b.w>b.h));
+ wall(northVoid.x,392,northVoid.w,8);
+ for(const b of m.buildings){
+  if((b.kind==='atrium_void'&&b.y===572)||(b.kind==='atrium_rail'&&b.y===560&&b.w>b.h)){
+   b.x=northVoid.x;b.w=northVoid.w;
+  }
+ }
+ m.mapLabels=m.mapLabels.filter(l=>l.text!=='ABERTO AO TÉRREO');
+ for(const x of [860,980,ciEnd])wall(x,560,12,108);
  room('aula_sudeste',736,124,false,784,48,'SALA DE AULA');
  room('aula_leste',872,108,false,902,48,'SALA DE AULA');
- const ci=room('ci_inovador',992,118,false,1027,48);
+ const ci=room('ci_inovador',992,ciEnd-992,false,ciCenter-24,48);
  Object.assign(ICON_COLORS,{N:'#162e56',B:'#365890',Y:'#efba42'});
  ICON_ART.ci_inovador='....NNNN.BBB|...NNNNN.YBB|...NNNNN.YYB|NNNNNNNN....|...NNN...BBB|...NNN...BBB|NNNNNN...BBB|...NNNNN.BBB|NNNNNNNN.BBB|...NNNNN.BBB|....NNNN.BB.|............';
  ICON_BY_ID.a1_ci_inovador='ci_inovador';
- const icon={id:'a1_ci_inovador',type:'quadro',label:'CI INOVADOR',x:1034,y:614,w:34,h:28,roomBounds:ci};
+ const icon={id:'a1_ci_inovador',type:'quadro',label:'CI INOVADOR',x:ciCenter-17,y:614,w:34,h:28,roomBounds:ci};
  m.interactables.push(icon);
  DIALOG_DATA[icon.id]={zone:'A1 Acadêmico · 2º andar',speaker:'CI INOVADOR',tag:'MICROELETRÔNICA',pages:[
   'O CI Inovador é um programa de residência e capacitação em microeletrônica e semicondutores, fomentado pelo MCTI e coordenado pela Softex em rede com universidades brasileiras, incluindo a UNIPAMPA'
@@ -30128,7 +30139,7 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
  canvas.addEventListener('click',e=>{
   if(currentMap!==m||nearestInteractable!==icon||dialogState.active||!textModal.classList.contains('hidden')||document.getElementById('quest-dialog').open)return;
   const p=canvasWorldPoint(e);
-  if(Math.abs(p.x-1051)<=40&&p.y>=590&&p.y<=642)handleAction();
+  if(Math.abs(p.x-ciCenter)<=40&&p.y>=590&&p.y<=642)handleAction();
  });
  locationNotes[m.id][1]='Na ala acadêmica ficam as salas de aula e de desenho. Após a passarela, os laboratórios de informática ficam ao norte e o CI Inovador ao sul. A ala administrativa reúne NuDE, NInA e setores administrativos.';
  function rebuildOutline(m){
