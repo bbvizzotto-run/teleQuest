@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v187** — A ala administrativa do A1 foi ampliada 56 pixels para o norte. O Aljibe foi reposicionado no gramado entre a fachada e a calçada.
+**v188** — A ala oeste do segundo andar do A1 Acadêmico agora tem uma sala de aula ampla ao norte e duas salas de aula ao sul, ao lado da Sala de Desenho.
 
 ## Como jogar
 
