@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v186 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v187 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -1231,9 +1231,9 @@ const MAPS = {
       },
       {
         "x": 930,
-        "y": 895,
+        "y": 839,
         "w": 70,
-        "h": 230,
+        "h": 286,
         "color": "#e7e7da",
         "border": "#658576",
         "roof": true,
@@ -1765,9 +1765,9 @@ const MAPS = {
     "a1RoofOutline": [
       [
         930,
-        895,
+        839,
         1000,
-        895
+        839
       ],
       [
         445,
@@ -1795,7 +1795,7 @@ const MAPS = {
       ],
       [
         930,
-        895,
+        839,
         930,
         965
       ],
@@ -1807,7 +1807,7 @@ const MAPS = {
       ],
       [
         1000,
-        895,
+        839,
         1000,
         965
       ],
@@ -2141,9 +2141,9 @@ const MAPS = {
       "a1": [
         [
           930,
-          895,
+          839,
           1000,
-          895
+          839
         ],
         [
           445,
@@ -2171,7 +2171,7 @@ const MAPS = {
         ],
         [
           930,
-          895,
+          839,
           930,
           965
         ],
@@ -2183,7 +2183,7 @@ const MAPS = {
         ],
         [
           1000,
-          895,
+          839,
           1000,
           965
         ],
@@ -26427,9 +26427,9 @@ function drawMinimap() {
   g.fillStyle=palette[index-1];g.fillRect(x,y,1,1);
  }
  const map=MAPS.campus_externo;
- map.decorations=[...(map.decorations||[]),{id:'aljibe_seculo_19',x:953,y:840,w:24,h:36}];
+ map.decorations=[...(map.decorations||[]),{id:'aljibe_seculo_19',x:953,y:777,w:24,h:36}];
  // Apenas a base de alvenaria ocupa o chão; a armação acompanha a ordem de profundidade.
- map.buildings.push({id:'aljibe_base',kind:'heritage_footprint',x:956,y:870,w:18,h:6,color:'#a96d50'});
+ map.buildings.push({id:'aljibe_base',kind:'heritage_footprint',x:956,y:807,w:18,h:6,color:'#a96d50'});
  CampusScene.drawAljibe=function(ctx,obj){
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.fillStyle='rgba(25,40,25,.2)';ctx.fillRect(obj.x+2,obj.y+obj.h-2,obj.w,3);
