@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v180** — Os 12 professores aparecem com os nomes completos nas conversas. As placas das mesas mantêm os nomes curtos.
+**v181** — A ala acadêmica do segundo andar do A1 ganhou dois laboratórios de informática, um banheiro e a sala do CI Inovador com ícone interativo.
 
 ## Como jogar
 
