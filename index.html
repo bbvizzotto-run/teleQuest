@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v185 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v186 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -27920,7 +27920,7 @@ return {state:s,target};
 // Estacionamento com duas fileiras e passeios largos 20% mais estreitos.
 (() => {
  const m=MAPS.campus_externo,parking=m.groundZones.find(z=>z.surface==='asphalt'&&z.x===362);
- parking.y=764;parking.h=144;
+ parking.y=764;parking.h=144;parking.w=695-22-parking.x; // Borda oeste da calçada central de 44 px.
  m.parkingSlots=m.parkingSlots.filter(s=>s.y>=1000);
  for(const y of [777,842])for(let x=388;x<=580;x+=48)m.parkingSlots.push({x,y,w:26,h:51,lot:"a1_a3"});
  const curve=(a,b,c,d,n=28)=>Array.from({length:n},(_,i)=>{const t=(i+1)/n,u=1-t;return[u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]]});
@@ -29579,7 +29579,7 @@ const LemaRoom=(()=>{
  };
  if(currentMap===m){
   const {map,x,y}=Quest.state;
-  if(map===m.id&&Number.isFinite(x)&&Number.isFinite(y)&&(y<500||y>1088||(x>=350&&x<=643&&y>=740&&y<=908))&&canMoveTo(x,y))Object.assign(player,{x,y});
+  if(map===m.id&&Number.isFinite(x)&&Number.isFinite(y)&&(y<500||y>1088||(x>=350&&x<=673&&y>=740&&y<=908))&&canMoveTo(x,y))Object.assign(player,{x,y});
   if(map===m.id&&rectsOverlap({x,y,w:24,h:24},m.buildings.find(o=>o.kind==='cycle_rack'))&&!canMoveTo(x,y)){
    Object.assign(player,{x:695,y:526});
   }
