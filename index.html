@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v192 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v193 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29161,6 +29161,44 @@ const LemaRoom=(()=>{
 })();
 </script>
 <script>
+// A1 Administrativo · 2º andar. A fileira norte acompanha o corredor do terceiro andar.
+(()=>{
+ const m=MAPS.predio_a1_salas;
+ m.minY=-80;m.height+=80;m.width=Math.max(m.width,1652);
+ Object.assign(m.groundZones.find(z=>z.x===1190&&z.y===50),{y:-30,w:402,h:322});
+ Object.assign(m.groundZones.find(z=>z.x===1356&&z.y===62),{y:-18,h:410});
+ const ref=m.buildings.find(b=>b.wall);
+ const wall=(x,y,w,h)=>m.buildings.push({...ref,x,y,w,h});
+ m.buildings=m.buildings.filter(b=>!(b.wall&&b.y<292&&(b.x>=1426||(b.y===50&&b.h===12))));
+ wall(1190,-30,402,12);wall(1190,-18,12,68);wall(1190,50,166,12);
+ wall(1344,-18,12,22);wall(1344,42,12,8);
+ wall(1580,-18,12,310);
+ const entrance={x:1344,y:4,w:12,h:38};
+ m.passages=m.passages.filter(p=>!(p.x===1426&&p.y<292));
+ m.passages.push(entrance);
+ m.rooms.push({id:'nude_norte',bounds:{x:1202,y:-18,w:142,h:68},checkPoint:{x:1306,y:16},entrance});
+ const nude=m.interactables.find(o=>o.id==='a1_2_nude');
+ const extra={...nude,id:'a1_2_nude_norte',y:nude.y-80};
+ m.interactables.push(extra);
+ ICON_BY_ID[extra.id]=ICON_BY_ID[nude.id];
+ DIALOG_DATA[extra.id]=DIALOG_DATA[nude.id];
+ m.rooms=m.rooms.filter(r=>r.id!=='docentes');
+ const faculty=m.interactables.find(o=>o.id==='a1_2_docentes');
+ m.interactables=m.interactables.filter(o=>o!==faculty);
+ for(const [y,h,doorY,doorH] of [[-18,68,4,38],[62,68,84,38],[142,66,154,42],[220,60,226,48]]){
+  const door={x:1426,y:doorY,w:12,h:doorH};
+  wall(1426,y,12,doorY-y);wall(1426,doorY+doorH,12,y+h-doorY-doorH);
+  wall(1426,y+h,154,12);
+  m.passages.push(door);
+  const id=y===-18?'docentes':'docentes_leste_2_'+y;
+  m.rooms.push({id,bounds:{x:1438,y,w:142,h},checkPoint:{x:1546,y:y+h/2},entrance:door});
+  m.interactables.push({...faculty,id:y===-18?faculty.id:'a1_2_'+id,x:1495,y:y+h/2-12});
+ }
+ for(const l of m.minimapLabels){
+  if(l.text==='Professores'&&l.y===220)Object.assign(l,{x:1509,y:131});
+  if(l.text==='NuDE / NInA')l.y=100;
+ }
+})();
 // Salas genéricas de docentes/professores: apenas identificação fixa, sem ícone ou interação.
 (() => {
  const removed=new Set(),faculty=new Map();
@@ -29176,7 +29214,7 @@ const LemaRoom=(()=>{
    const b=room.bounds||room,x=b.x+b.w/2,y=b.y+b.h/2;
    const style={font:reference.font,color:reference.color,maxWidth:Math.max(40,b.w-12),facultyLabel:true};
    m.mapLabels.push({...style,x,y:y-2,text:'Sala de'},{...style,x,y:y+15,text:'Professores'});
-   rooms.push({...b});removed.add(o.id);delete DIALOG_DATA[o.id];delete ICON_BY_ID[o.id];return false;
+   rooms.push(b);removed.add(o.id);delete DIALOG_DATA[o.id];delete ICON_BY_ID[o.id];return false;
   });
   if(rooms.length)faculty.set(m.id,rooms);
   for(const l of m.minimapLabels||[])if(/^(Docentes|Professores)$/i.test(l.text))l.text='Professores';
