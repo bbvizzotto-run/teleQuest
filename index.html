@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v195 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v196 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -612,10 +612,10 @@ const DIALOG_DATA = {
     // ================= PRÉDIO A3 — 1º ANDAR =================
     a3_eletrotecnica: {
         zone: "Prédio A3 — 1º Andar",
-        speaker: "LAB. ELETROTÉCNICA (ENSINO)",
+        speaker: "Laboratório de Eletrônica",
         tag: "A3 — 1º ANDAR",
         pages: [
-            "Laboratório de ensino prático de circuitos elétricos, medidas elétricas, bancadas de tensão/corrente e instalações."
+            "Responsável: Gerson Evandro de Oliveira Sena\nContato: gersonsena@unipampa.edu.br\nAtendimento ao público: das 8h às 20h."
         ]
     },
     a3_eire: {
@@ -13084,7 +13084,7 @@ const MAPS = {
         "w": 32,
         "h": 42,
         "type": "equip_rf",
-        "label": "ELETROTÉC."
+        "label": "ELETRÔNICA"
       },
       {
         "id": "a3_eire",
@@ -25378,6 +25378,7 @@ function openDialog(data) {
     document.getElementById('exploration-tip').classList.add('hidden');
     dialogState.active = true;
     dialogState.pages = data.pages;
+    dialogState.emphasis = data.emphasis || [];
     dialogState.pageIndex = 0;
 
     dialogSpeaker.textContent = data.dialogTitle || data.speaker;
@@ -25423,6 +25424,20 @@ function closeDialog() {
     canvas.focus({preventScroll:true});
 }
 
+function renderDialogText(text){
+    if(!dialogState.emphasis?.length){dialogText.textContent=text;return;}
+    dialogText.textContent='';
+    for(const term of dialogState.emphasis){
+        const start=text.indexOf(term);
+        if(start<0)continue;
+        const strong=document.createElement('strong');
+        strong.textContent=term;
+        strong.style.color='#f5ce79';
+        dialogText.append(text.slice(0,start),strong);
+        text=text.slice(start+term.length);
+    }
+    dialogText.append(text);
+}
 function startTypingPage() {
     clearInterval(dialogState.typingTimer);
     const fullText = dialogState.pages[dialogState.pageIndex];
@@ -25435,13 +25450,13 @@ function startTypingPage() {
     dialogText.textContent = "";
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        dialogText.textContent=fullText; dialogState.charIndex=fullText.length; return;
+        renderDialogText(fullText); dialogState.charIndex=fullText.length; return;
     }
     dialogState.typingTimer = setInterval(() => {
         if (dialogState.charIndex < fullText.length) {
             dialogState.charIndex++;
             // textContent + slice preserva 100% dos espaços entre palavras (evita o bug do innerText +=)
-            dialogText.textContent = fullText.slice(0, dialogState.charIndex);
+            renderDialogText(fullText.slice(0, dialogState.charIndex));
             if (dialogState.charIndex % 3 === 0) RetroAudio.playBlip();
         } else {
             clearInterval(dialogState.typingTimer);
@@ -25458,7 +25473,7 @@ function handleAction() {
         const currentFullText = dialogState.pages[dialogState.pageIndex];
         if (dialogState.charIndex < currentFullText.length) {
             clearInterval(dialogState.typingTimer);
-            dialogText.textContent = currentFullText;
+            renderDialogText(currentFullText);
             dialogState.charIndex = currentFullText.length;
             return;
         }
@@ -28045,6 +28060,29 @@ return {state:s,target};
  if(currentMap===m&&player.x<385&&player.x+player.w>279&&player.y<400&&player.y+player.h>275&&!canMoveTo(player.x,player.y)){
   Object.assign(player,{x:368,y:340});updateCamera();updateProximity();
  }
+ // Eletrônica e LAPEC compartilham o corredor ao lado da subestação.
+ const electronics={x:42,y:575,w:90,h:104},lapec={x:42,y:689,w:148,h:69};
+ const sideDoor=m.passages.find(p=>p.x===132&&p.y===645);
+ sideDoor.y=613;
+ m.buildings.find(b=>b.x===132&&b.y===535).h=78;
+ Object.assign(m.buildings.find(b=>b.x===132&&b.y===693),{y:661,h:18});
+ const labDoor={x:148,y:679,w:34,h:10,id:'porta_lapec'};
+ m.groundZones.find(z=>z.x===142&&z.y===392).h=287;
+ m.buildings.push({...ref,x:42,y:679,w:106,h:10},{...ref,x:182,y:679,w:8,h:10});
+ m.passages.push(labDoor);
+ m.rooms.push({id:'eletronica',bounds:electronics,entrance:sideDoor},{id:'lapec',bounds:lapec,entrance:labDoor});
+ // Mantém o identificador para preservar as descobertas dos jogos salvos.
+ Object.assign(m.interactables.find(o=>o.id==='a3_eletrotecnica'),{x:71,y:616,label:'ELETRÔNICA',roomBounds:electronics});
+ m.interactables.push({id:'a3_lapec',x:73,y:713,w:28,h:28,type:'totem',label:'LAPEC',roomBounds:lapec});
+ // Sol sobre painel fotovoltaico com suporte.
+ ICON_ART.painel_lapec='..y..y..y...|...yyyyy....|.yyyrrryyy..|...yyyyy....|.kkkkkkkkkk.|.kbbbwbbbbk.|.kbbbwbbbbk.|kwwwwwwwwwk.|kbbbwbbbbk..|kkkkkkkkkk..|....kk......|..kkkkkk....';
+ ICON_BY_ID.a3_lapec='painel_lapec';
+ DIALOG_DATA.a3_lapec={zone:'A3 · Térreo',speaker:'LAPEC',tag:'A3 · TÉRREO',emphasis:['Eletrônica de Potência','Sistemas de Controle'],pages:[
+  'O LAPEC (Laboratório de Processamento de Energia e Controle) foca em Eletrônica de Potência (conversores para sistemas fotovoltaicos, veículos elétricos e baterias) e Sistemas de Controle (passividade e controladores adaptativos para integração de geração distribuída à rede elétrica).'
+ ]};
+ if(currentMap===m&&player.x<190&&player.y>560&&!canMoveTo(player.x,player.y)){
+  Object.assign(player,{x:153,y:592});updateCamera();updateProximity();
+ }
  // Hidráulica e Irrigação: acesso lateral e entrada independente do LASP.
  const water='a3_hidraulica',bay={x:310,y:625,w:62,h:60},entry={x:372,y:625,w:10,h:48};
  const lasp={x:310,y:695,w:128,h:63};
@@ -28089,7 +28127,7 @@ return {state:s,target};
 <script>
 // Clique/toque nos laboratórios do térreo do A3 usa a mesma conversa do botão A, quando próximo.
 (() => {
- const at=p=>currentMap.id==='predio_a3_1andar'&&currentMap.interactables.find(o=>['a3_civil_leste','a3_metalografia','a3_hidraulica','a3_lasp'].includes(o.id)&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-24&&p.y<=o.y+o.h&&interactionDistance(o,player.x+player.w/2,player.y+player.h/2)<64);
+ const at=p=>currentMap.id==='predio_a3_1andar'&&currentMap.interactables.find(o=>['a3_civil_leste','a3_metalografia','a3_hidraulica','a3_lasp','a3_lapec','a3_eletrotecnica'].includes(o.id)&&p.x>=o.x&&p.x<=o.x+o.w&&p.y>=o.y-24&&p.y<=o.y+o.h&&interactionDistance(o,player.x+player.w/2,player.y+player.h/2)<64);
  canvas.addEventListener('click',event=>{if(dialogState.active||DogEncounter.active||TrucoEncounter.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;const o=at(canvasWorldPoint(event));if(o){nearestInteractable=o;handleAction();}});
  canvas.addEventListener('pointermove',event=>{if(at(canvasWorldPoint(event)))canvas.style.cursor='pointer';});
 })();
