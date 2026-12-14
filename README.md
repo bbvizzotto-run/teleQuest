@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v179** — A mesa do professor Ricardo fica mais ao sul no LAOC, alinhada à do professor Mauro.
+**v180** — Os 12 professores aparecem com os nomes completos nas conversas. As placas das mesas mantêm os nomes curtos.
 
 ## Como jogar
 
