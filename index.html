@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v184 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v185 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25699,6 +25699,7 @@ function draw() {
         if(b.kind==='se_fence')continue;
         if(b.kind==='east_fence'||b.kind==='closed_gate'){CampusScene.drawEastBoundary(ctx,b);continue;}
         if(b.kind==='construction'){CampusScene.drawConstruction(ctx,b,nearestInteractable?.id===b.id);continue;}
+        if(b.kind==='cycle_rack'){CampusScene.drawCycleRack(ctx,b);continue;}
         if(b.kind==='parked_bike'){CampusScene.drawBike(ctx,b);continue;}
         if(b.kind==='gate_column'||b.kind==='gate_booth'){CampusScene.drawGateSupport(ctx,b);continue;}
         if(b.kind==='heritage_footprint'||b.rotatedFootprint)continue;
@@ -27843,6 +27844,38 @@ return {state:s,target};
  const originalOutline=m.buildingOutlines.a3.map(e=>[...e]);
  const localMap={...m,buildings:originalParts,buildingOutlines:{a3:originalOutline}};
  for(const b of parts){rotate(b);b.rotatedFootprint=true;}
+ // Bicicletário paralelo à fachada, fora do patamar da porta.
+ const bikeRack={id:'bicicletario_a3',kind:'cycle_rack',x:609,y:505,w:28,h:80,color:'#859894',technical:true};
+ rotate(bikeRack);m.buildings.push(bikeRack);
+ CampusScene.drawCycleRack=(g,o)=>{
+  g.save();g.translate(...o.points[0]);g.rotate(o.rotation);
+  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
+  const ink='#192f35',silver='#c0cecb';
+  rect(2,3,28,79,'#23352d66');rect(0,0,28,80,'#526463');
+  rect(1,1,26,78,'#99a19a');rect(2,2,24,76,'#7d8985');
+  for(const x of [4,21]){rect(x,3,3,74,'#384d51');rect(x,3,1,74,silver)}
+  for(let y=5;y<80;y+=17){
+   rect(2,y,24,4,ink);rect(3,y,22,2,silver);rect(4,y,20,1,'#e8eee3');
+  }
+  function line(x,y,u,v,color,width=1){
+   const n=Math.max(Math.abs(u-x),Math.abs(v-y));
+   for(let i=0;i<=n;i++)rect(Math.round(x+(u-x)*i/n),Math.round(y+(v-y)*i/n),width,width,color);
+  }
+  function cycle(y,color){
+   g.save();g.translate(0,y);
+   for(const cx of [6,21]){
+    for(let dy=-5;dy<=5;dy++)for(let dx=-5;dx<=5;dx++){
+     const d=dx*dx+dy*dy;
+     if(d<=29)rect(cx+dx,11+dy,1,1,d>=17?ink:d>=11?silver:'#536968');
+    }
+   }
+   for(const [x,a,u,b] of [[6,11,10,4],[6,11,13,11],[10,4,13,11],[10,4,18,4],[13,11,18,4],[18,3,21,11]])line(x,a,u,b,color,2);
+   rect(7,1,6,2,ink);rect(9,3,2,2,ink);rect(17,0,2,4,ink);rect(17,0,6,2,ink);
+   rect(12,10,3,3,ink);rect(13,11,1,1,silver);rect(6,11,1,1,silver);rect(21,11,1,1,silver);
+   g.restore();
+  }
+  cycle(3,'#f2ae4e');cycle(21,'#7ed6df');cycle(55,'#eb7662');g.restore();
+ };
  m.roofOutline=m.roofOutline.map(([x,y,xx,yy])=>[...point(x,y),...point(xx,yy)]);m.buildingOutlines.a3=m.roofOutline;
  for(const label of m.mapLabels.filter(l=>l.buildingId==='a3')){const p=point(label.x,label.y);label.x=p[0];label.y=p[1];label.rotation=angle;}
  for(const label of m.minimapLabels.filter(l=>l.text==='A3')){const p=point(label.x,label.y);label.x=p[0];label.y=p[1];}
@@ -29434,7 +29467,7 @@ const LemaRoom=(()=>{
  walk(34,[[1100,568],[1032,568]]);
  // A3, entradas norte do A1 e conexão com as vagas.
  walk(38,[[626,580],[695,618],[890,722]]);
- walk(28,[[695,618],[624,742],[624,767]]);
+ walk(28,[[562,765],[562,727],[695,679]],'saida_estacionamento_a3');
  walk(44,[[695,618],[695,938]]);
  walk(38,[[695,860],[890,860]]);
  // Contorno do Acadêmico e entrada principal.
@@ -29547,6 +29580,9 @@ const LemaRoom=(()=>{
  if(currentMap===m){
   const {map,x,y}=Quest.state;
   if(map===m.id&&Number.isFinite(x)&&Number.isFinite(y)&&(y<500||y>1088||(x>=350&&x<=643&&y>=740&&y<=908))&&canMoveTo(x,y))Object.assign(player,{x,y});
+  if(map===m.id&&rectsOverlap({x,y,w:24,h:24},m.buildings.find(o=>o.kind==='cycle_rack'))&&!canMoveTo(x,y)){
+   Object.assign(player,{x:695,y:526});
+  }
   if(map===m.id&&x>=910&&x<1000&&y>1101&&y<1186&&!canMoveTo(x,y)){
    Object.assign(player,{x:1025,y:1195});
   }
