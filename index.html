@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v203 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v204 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -24444,6 +24444,11 @@ const CampusScene = {
     random(a) { a.seed=(Math.imul(a.seed,1664525)+1013904223)>>>0;return a.seed/4294967296; },
     overlaps(a,b,pad=0) {return a.x<b.x+b.w+pad && a.x+a.w>b.x-pad && a.y<b.y+b.h+pad && a.y+a.h>b.y-pad;},
     isFree(map,a,x,y) {
+        // Inclui o topete, o bico e os pés em movimento na margem do gramado.
+        if(a.species==='lapwing' && a.lawn){
+            const [left,top,right,bottom]=a.lawn;
+            if(x-2<left||y-8<top||x+a.w+2>right||y+a.h+2>bottom)return false;
+        }
         const box={x,y,w:a.w,h:a.h};
         if(x<4||y<(map.minY||0)+4||x+a.w>map.width-4||y+a.h>(map.minY||0)+map.height-4)return false;
         if(map.buildings.some(b=>this.overlaps(box,b,4)))return false;
@@ -25819,6 +25824,7 @@ function draw() {
     }
     for (const label of currentMap.mapLabels || []) {
         ctx.save(); ctx.translate(label.x,label.y);
+        if(currentMap.isOutdoor && label.buildingId)ctx.textBaseline="middle";
         if(label.rotation)ctx.rotate(label.rotation);else if(label.vertical) ctx.rotate(-Math.PI/2);
         ctx.fillStyle=label.color || '#163d2b';ctx.textAlign='center';ctx.font=label.font || 'bold 14px system-ui';
         if(label.maxWidth) ctx.fillText(label.text,0,0,label.maxWidth);
@@ -26430,8 +26436,8 @@ function drawMinimap() {
   // Pequena veneziana e parafusos reforçam o aspecto de galpão industrial.
   R(14,17,27,14,'#61776f');for(let yy=20;yy<29;yy+=3)R(17,yy,21,1,'#d0d8cb');
   for(const [xx,yy] of [[7,7],[roofW-7,7],[7,h-9],[roofW-7,h-9]])R(xx,yy,2,2,'#e8e8d8');
-  g.fillStyle='#28483b';g.font='bold 11px monospace';g.textAlign='center';
-  g.fillText('GALPÃO',x+roofW/2,y+h/2-7);g.fillText('SERRALHERIA',x+roofW/2,y+h/2+9);
+  g.fillStyle='#28483b';g.font='bold 16px monospace';g.textAlign='center';g.textBaseline='middle';
+  g.fillText('GALPÃO',x+roofW/2,y+h/2-11);g.fillText('SERRALHERIA',x+roofW/2,y+h/2+11);
   g.restore();
  };
 })();
@@ -29964,7 +29970,7 @@ const LemaRoom=(()=>{
   for(const x of [26,94])r(x,126,4,18,ink);
   r(18,110,88,25,ink);r(20,112,84,21,gold);
   for(let i=0;i<10;i++)for(let j=0;j<3;j++)r(21+8*i+j,112+j,4,1,ink);
-  g.font='bold 12px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText('CONSTRUÇÃO',62,124,80);
+  g.font='bold 14px monospace';g.textAlign='center';g.textBaseline='middle';g.fillStyle=ink;g.fillText('CONSTRUÇÃO',62,124,80);
   if(near){r(54,88,16,20,ink);r(60,91,4,9,gold);r(60,102,4,3,gold);}
   g.restore();
  };
@@ -30262,6 +30268,43 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
  }
  s.a1SecondLayoutVersion=181;
  updateDiscovery();
+})();
+</script>
+<script>
+// Pátio externo após o posicionamento final dos prédios e dos passeios.
+(()=>{
+ const m=MAPS.campus_externo;
+ // Retângulos de gramado livre (esquerda, topo, direita, base), um por ave.
+ const lawns=[[146,585,215,701],[724,308,856,487],[727,689,856,783],
+              [1180,297,1234,380],[1150,605,1232,693],[43,680,138,804]];
+ for(const a of CampusScene.actors.filter(a=>a.species==='lapwing')){
+  const lawn=lawns[Number(a.id.split('_').pop())-1];
+  const x=(lawn[0]+lawn[2]-a.w)/2,y=(lawn[1]+lawn[3]-a.h)/2;
+  Object.assign(a,{lawn,x,y,homeX:x,homeY:y,goalX:x,goalY:y});
+ }
+ const wing=m.buildings.filter(b=>b.buildingId==='a3'&&b.roof).sort((a,b)=>b.local.h-a.local.h)[0];
+ const [[ax,ay],,[bx,by]]=wing.points;
+ const along=-Math.PI/2;
+ const set=(l,x,y,size,maxWidth,rotation=0)=>Object.assign(l,{x,y,font:'bold '+size+'px system-ui',maxWidth,rotation});
+ m.mapLabels=m.mapLabels.filter(l=>l.buildingId!=='a3'||l.text==='A3');
+ for(const l of m.mapLabels){
+  switch(l.buildingId){
+   case 'a3':
+    l.text='A3 - Laboratórios';
+    set(l,(ax+bx)/2,(ay+by)/2,23,290,wing.rotation+along);break;
+   case 'a1':
+    if(l.vertical)set(l,965,995,18,266,along);
+    else set(l,687.5,965,20,360);
+    break;
+   case 'dtic':set(l,996,598,18,145,along);break;
+   case 'ru':
+    if(l.text==='RU')set(l,107,123,21,180,along);
+    else set(l,125,123,12,212,along);
+    break;
+   case 'cafeteria':set(l,1019,-59,16,180);break;
+  }
+ }
+ CampusScene.groundCache=null;
 })();
 </script>
 </body>
