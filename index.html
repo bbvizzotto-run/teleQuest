@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v194 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v195 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25752,6 +25752,7 @@ function draw() {
         for(const [x,y,xx,yy] of currentMap.wallOutline){ctx.moveTo(x,y);ctx.lineTo(xx,yy);}ctx.stroke();
     }
     for(const decoration of currentMap.decorations || []){
+        if(decoration.type==='telecom_tower')SpriteRenderer.drawTelecomTower(ctx,decoration);
         if(decoration.type==='wc_symbol')SpriteRenderer.drawBathroomSymbol(ctx,decoration);
         if(decoration.type==='christmas_tree')SpriteRenderer.drawChristmasTree(ctx,decoration);
         if(decoration.type==='planned_stairs')SpriteRenderer.drawAccess(ctx,decoration.door,currentMap);
@@ -26136,8 +26137,8 @@ function drawMinimap() {
 (() => {
  const a1=MAPS.predio_a1_3andar;
  a1.interactables=a1.interactables.filter(o=>o.id!=='a1_3_coordenacao');
- a1.mapLabels.push({x:973,y:174,text:'COORDENAÇÃO',font:'bold 10px monospace',color:'#dbe8dc'},
-  {x:973,y:188,text:'A1-328',font:'bold 10px monospace',color:'#dbe8dc'});
+ a1.mapLabels.push({x:991,y:172,text:'COORDENAÇÃO',font:'bold 10px monospace',color:'#dbe8dc'},
+  {x:991,y:186,text:'A1-328',font:'bold 10px monospace',color:'#dbe8dc'});
  a1.doors.push({id:'entrada_coordenacao',x:1044,y:154,w:12,h:42,activation:{x:1036,y:156,w:12,h:38},
   kind:'door',accessDirection:'west',label:'Entrar na Coordenação · A1-328',targetMap:'coordenacao_interno',spawnX:374,spawnY:250});
  const wall=(x,y,w,h)=>({x,y,w,h,wall:true,color:'#284c40',border:'#91b5a0'});
@@ -30039,6 +30040,31 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
  for(const x of [724,796,894,1010,1068])divide(x,392,12,92);
  for(const x of [724,860,980,1068])divide(x,560,12,108);
  classroom('banheiro_central_3',736,60,true,742,40);
+ // Emblema da Telecom em pixels inteiros, simétrico em torno do mastro.
+ SpriteRenderer.drawTelecomTower=(ctx,{x,y})=>{
+  ctx.save();
+  ctx.translate(x,y);
+  const rect=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(x,y,w,h)};
+  rect(0,0,31,39,'#19332d');rect(1,1,29,37,'#f5f2df');
+  const mast='#425e56',gold='#b67b19';
+  for(const sign of [-1,1]){
+   const dot=(dx,dy,c)=>rect(15+sign*dx-(sign<0?1:0),dy,2,1,c);
+   // Três frentes de onda de cada lado.
+   for(const [radius,offsets] of [[11,[0,0,0,0,1,1,2,3]],[8,[0,0,0,1,1,2]],[5,[0,0,1,1]]]){
+    offsets.forEach((offset,i)=>{for(const side of [-1,1])dot(radius-offset,10+side*i,gold)});
+   }
+   for(let i=0;i<24;i++)dot(Math.floor(i/4),13+i,mast);
+   for(const [start,size] of [[20,2],[24,3],[29,4]]){
+    for(let i=0;i<=size;i++){
+     dot(i,start+3+Math.round(i*3/size),mast);
+     dot(i,start+3-Math.round(i*3/size),mast);
+    }
+   }
+  }
+  rect(13,8,5,5,mast);rect(12,9,7,3,mast);rect(14,9,3,3,'#9ac2ae');
+  ctx.restore();
+ };
+ third.decorations.push({type:'telecom_tower',x:1211,y:155,w:31,h:39});
  third.decorations.push({type:'wc_symbol',x:754,y:418,w:24,h:28});
  classroom('aula_norte_3',808,86,true,818);
  classroom('aula_norte_leste_3',906,104,true,918);
