@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v188 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v189 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29904,6 +29904,7 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
   if(Math.abs(p.x-1051)<=40&&p.y>=590&&p.y<=642)handleAction();
  });
  locationNotes[m.id][1]='Na ala acadêmica ficam as salas de aula e de desenho. Após a passarela, os laboratórios de informática ficam ao norte e o CI Inovador ao sul. A ala administrativa reúne NuDE, NInA e setores administrativos.';
+ function rebuildOutline(m){
  // Contorno das paredes
  const W=m.buildings.filter(b=>b.wall),xs=[...new Set(W.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b),ys=[...new Set(W.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
  const full=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&W.some(r=>r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
@@ -29911,6 +29912,60 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
  for(let i=0;i<xs.length;i++)for(let j=0;j<ys.length-1;j++)if(full(i-1,j)!==full(i,j))out.push([xs[i],ys[j],xs[i],ys[j+1]]);
  for(let j=0;j<ys.length;j++)for(let i=0;i<xs.length-1;i++)if(full(i,j-1)!==full(i,j))out.push([xs[i],ys[j],xs[i+1],ys[j]]);
  m.wallOutline=out;
+ }
+ rebuildOutline(m);
+ // A1 Acadêmico · 3º andar, entre a passarela e os vãos livres.
+ const third=MAPS.predio_a1_3andar;
+ const inWing=o=>o.x>=724&&o.x<1080&&o.y>=392&&o.y<668;
+ third.buildings=third.buildings.filter(b=>!(b.wall&&inWing(b)));
+ third.passages=third.passages.filter(p=>!inWing(p));
+ third.rooms=third.rooms.filter(r=>!inWing(r.bounds));
+ const schoolLabel=third.mapLabels.find(l=>l.x===788&&l.y===435);
+ third.mapLabels=third.mapLabels.filter(l=>!inWing(l));
+ const partition=third.buildings.find(b=>b.wall);
+ const divide=(x,y,w,h)=>third.buildings.push({...partition,x,y,w,h});
+ const caption=(text,x,y,maxWidth)=>third.mapLabels.push({...schoolLabel,text,x,y,maxWidth});
+ const classroom=(id,x,w,north,doorX,doorWidth=48)=>{
+  const y=north?392:572,h=north?80:96,sy=north?472:560;
+  const entrance={x:doorX,y:sy,w:doorWidth,h:12};
+  third.passages.push(entrance);
+  third.rooms.push({id,bounds:{x,y,w,h},checkPoint:{x:x+w/2,y:y+h/2},entrance});
+  divide(x,sy,doorX-x,12);
+  divide(doorX+doorWidth,sy,x+w-doorX-doorWidth,12);
+ };
+ for(const x of [724,796,894,1010,1068])divide(x,392,12,92);
+ for(const x of [724,860,980,1054])divide(x,560,12,108);
+ classroom('banheiro_central_3',736,60,true,742,40);
+ third.decorations.push({type:'wc_symbol',x:754,y:418,w:24,h:28});
+ classroom('aula_norte_3',808,86,true,818);
+ classroom('aula_norte_leste_3',906,104,true,918);
+ classroom('pos_graduacao_3',736,124,false,784);
+ classroom('aula_sul_central_3',872,108,false,902);
+ classroom('aula_sul_leste_3',992,62,false,1003,40);
+ caption('SALA DE AULA',851,435,80);
+ caption('SALA DE AULA',958,435,96);
+ caption('SALA DA',798,614,116);
+ caption('PÓS-GRADUAÇÃO',798,628,116);
+ caption('SALA DE AULA',926,622,100);
+ caption('SALA DE',1023,614,56);
+ caption('AULA',1023,628,56);
+ // Preserva o limite dos vãos junto ao Administrativo.
+ const stairs=third.doors.find(d=>d.id==='a1_escada_central_descer_2');
+ const shift=1022-stairs.stairVisual.x;
+ for(const part of [stairs,stairs.activation,stairs.stairVisual,stairs.returnSpawn])part.x+=shift;
+ m.doors.find(d=>d.id==='a1_escada_central_subir_3').spawnX+=shift;
+ third.mapLabels.push({...m.mapLabels.find(l=>l.text==='1º ↓'),text:'2º ↓',x:1045,y:500});
+ for(const z of [...third.buildings,...third.groundZones]){
+  if(z.kind==='atrium_void'||z.kind==='atrium_rail'||(z.x===960&&z.y===392)){
+   z.x+=shift;z.w-=shift;
+  }
+ }
+ for(const l of [...third.mapLabels,...third.minimapLabels])if(l.text==='VÃO LIVRE'||l.text==='Vãos')l.x+=shift/2;
+ rebuildOutline(third);
+ if(currentMap===third){
+  if(!canMoveTo(player.x,player.y))Object.assign(player,{x:931,y:500});
+  refreshLocation();updateCamera();updateProximity();
+ }
  const s=Quest.state;
  if(s.map===m.id&&Number.isFinite(s.x)&&Number.isFinite(s.y)&&currentMap===m){
   let x=s.x,y=s.y;
