@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v182 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v183 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -27889,9 +27889,11 @@ return {state:s,target};
  const m=MAPS.campus_externo,parking=m.groundZones.find(z=>z.surface==='asphalt'&&z.x===362);
  parking.y=764;parking.h=144;
  m.parkingSlots=m.parkingSlots.filter(s=>s.y>=1000);
- for(const y of [775,869])for(const x of [435,483,531,579])m.parkingSlots.push({x,y,w:26,h:32});
+ for(const y of [777,842])for(let x=388;x<=580;x+=48)m.parkingSlots.push({x,y,w:26,h:51,lot:"a1_a3"});
  const curve=(a,b,c,d,n=28)=>Array.from({length:n},(_,i)=>{const t=(i+1)/n,u=1-t;return[u*u*u*a[0]+3*u*u*t*b[0]+3*u*t*t*c[0]+t*t*t*d[0],u*u*u*a[1]+3*u*u*t*b[1]+3*u*t*t*c[1]+t*t*t*d[1]]});
- m.asphaltPolygons[0].points=[[198,980],...curve([198,980],[198,850],[272,764],[362,764]),[430,764],[430,908],[390,908],[390,1088],[430,1088],[430,1396],[407,1396],...curve([407,1396],[291,1396],[198,1374],[198,1334]),[198,1180]];
+ m.asphaltPolygons[0].points=[[198,980],...curve([198,980],[198,850],[272,764],[362,764]),[430,764],[430,903],[418,903],
+  ...curve([418,903],[407,903],[398,912],[398,923]),[398,1067],
+  ...curve([398,1067],[398,1078],[407,1087],[418,1087]),[430,1087],[430,1396],[407,1396],...curve([407,1396],[291,1396],[198,1374],[198,1334]),[198,1180]];
  const rectPoints=z=>[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
  const box=pts=>{const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(...xs)-Math.min(...xs),h:Math.max(...ys)-Math.min(...ys)}};
  const shrinkRect=z=>{const horizontal=z.axis==='h'||!z.axis&&z.w>=z.h,dimension=horizontal?'h':'w',pos=horizontal?'y':'x';if(z[dimension]<48)return false;z[pos]+=z[dimension]*.1;z[dimension]*=.8;return true;};
@@ -29230,9 +29232,17 @@ const LemaRoom=(()=>{
  }
  const blue='#5387a3',pearl='#c6c9bb',red='#b55546',gold='#c99c58';
  for(const args of [[182,267,pearl],[278,267,blue],[326,267,red],
-   [435,775,red],[579,775,pearl],[483,869,blue],
    [529,1105,pearl],[625,1105,blue],[817,1105,red],[417,1328,gold],
    [865,1328,blue],[961,1328,pearl]])park(...args);
+ // Sorteia duas vagas por fileira uma vez ao carregar o campus.
+ const colorsA1A3=[blue,pearl,red,gold,'#53746a','#788099'];
+ const pick=list=>list.splice(Math.floor(Math.random()*list.length),1)[0];
+ for(const y of [777,842]){
+  const free=m.parkingSlots.filter(p=>p.lot==='a1_a3'&&p.y===y&&
+   !(Quest.state.map===m.id&&Number.isFinite(Quest.state.x)&&Number.isFinite(Quest.state.y)&&
+     rectsOverlap({x:Quest.state.x,y:Quest.state.y,w:24,h:24},p)));
+  for(let i=0;i<2;i++)park(pick(free).x,y,pick(colorsA1A3));
+ }
  // Cinco baias, com as motos voltadas para o corredor de circulação.
  for(const [i,color] of [red,blue,null,gold,pearl].entries()){
   const y=1251+i*20;
@@ -29530,7 +29540,7 @@ const LemaRoom=(()=>{
  };
  if(currentMap===m){
   const {map,x,y}=Quest.state;
-  if(map===m.id&&Number.isFinite(x)&&Number.isFinite(y)&&(y<500||y>1088)&&canMoveTo(x,y))Object.assign(player,{x,y});
+  if(map===m.id&&Number.isFinite(x)&&Number.isFinite(y)&&(y<500||y>1088||(x>=350&&x<=643&&y>=740&&y<=908))&&canMoveTo(x,y))Object.assign(player,{x,y});
   if(map===m.id&&x>=910&&x<1000&&y>1101&&y<1186&&!canMoveTo(x,y)){
    Object.assign(player,{x:1025,y:1195});
   }
