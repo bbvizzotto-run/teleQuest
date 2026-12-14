@@ -1,8 +1,17 @@
-# teleQuest
+![Telecom Quest Green Leaf — Campus Alegrete, a jornada dos calouros](assets/banner.png)
 
-A pixel art quest game at the Campus Alegrete of Universidade Federal do Pampa.
+<p align="center">
+  <a href="https://github.com/bbvizzotto-run/teleQuest/raw/refs/heads/main/index.html"><img src="assets/jogar.svg" width="266" alt="Baixar para jogar"></a><br>
+  Abra o arquivo <code>index.html</code> no navegador para jogar offline.
+</p>
 
-Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Campus Alegrete da UNIPAMPA aos calouros, com foco no curso de Engenharia de Telecomunicações.
+# Telecom Quest · Green Leaf
+
+É seu primeiro dia na Engenharia de Telecomunicações da UNIPAMPA, no Campus Alegrete. Encontre o diretor, faça sua matrícula na Secretaria Acadêmica e explore os laboratórios para conquistar os quatro selos do curso. No caminho, faça uma pausa para um truco na cafeteria ou dê um carinho no caramelo.
+
+| Chegada ao campus | Fusão de fibra no LAOC |
+| :---: | :---: |
+| ![Portaria e diretor na entrada do campus](assets/campus.png) | ![Laboratório de Óptica e Comunicações com a bancada de fusão](assets/laoc.png) |
 
 ## Versão atual
 
@@ -10,13 +19,13 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Como jogar
 
-1. Baixe ou clone este repositório.
+1. Clique em **Baixar para jogar** ou clone este repositório.
 2. Abra `index.html` em um navegador moderno.
 3. Inicie uma partida ou continue o progresso salvo no mesmo navegador.
 
-O jogo é autocontido: HTML, CSS, JavaScript, imagens e sons estão reunidos em `index.html`. Não exige instalação de dependências nem compilação. O jogo pode ser executado offline; links para páginas institucionais exigem conexão.
+O arquivo `index.html` reúne o jogo completo, incluindo imagens e sons. Não exige instalação de dependências nem compilação. Os links para páginas institucionais exigem conexão.
 
-Opcionalmente, para executar por um servidor local, na pasta do projeto use:
+Para testar em um servidor local, execute o comando abaixo na pasta do projeto.
 
 ```bash
 python3 -m http.server 8000
@@ -42,10 +51,14 @@ As instruções específicas de cada desafio aparecem durante o jogo. As zonas d
 - Controles por teclado e toque, música e efeitos sonoros com opção de silenciar.
 - Progresso salvo no armazenamento local do navegador (`localStorage`). O progresso fica vinculado ao navegador e à origem usada para abrir o jogo.
 
-## Arquivos
+## Arte da edição Green Leaf
 
-- `index.html`: código-fonte e jogo completo, baseado em `Telecom_Quest_v175.html`.
-- `README.md`: apresentação e instruções de execução.
+<p align="center">
+  <a href="assets/cover.png"><img src="assets/cover.png" width="340" alt="Capa da edição Green Leaf com os calouros e o caramelo na portaria da UNIPAMPA"></a>
+</p>
 
-As próximas alterações podem ser feitas diretamente em `index.html`. Este repositório contém a versão consolidada atual, sem as cópias históricas numeradas e arquivos temporários de desenvolvimento.
+<p align="center">
+  <a href="assets/cover.png">Capa</a> · <a href="assets/banner.png">Banner</a> · <a href="assets/social-preview.png">Prévia para compartilhamento</a>
+</p>
 
+**Autoria do jogo** — Bruno A. Araújo e Bruno B. Vizzotto.
