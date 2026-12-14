@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v187 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v188 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -28465,22 +28465,22 @@ const LemaRoom=(()=>{
  // Recompõe as salas e divisórias da extremidade oeste.
  m.buildings=m.buildings.filter(b=>!(b.wall&&b.x>=62&&b.x<616&&b.y>=392&&b.y<668));
  const ref=m.buildings.find(b=>b.wall),wall=(x,y,w,h)=>({...ref,x,y,w,h});
- for(const [x,w] of [[164,12],[232,12],[290,12],[348,12],[464,12],[604,12]])m.buildings.push(wall(x,392,w,92));
- for(const [x,w] of [[62,32],[150,32],[226,18],[360,36],[444,32],[476,46],[570,46]])m.buildings.push(wall(x,472,w,12));
- for(const [x,w] of [[204,20],[346,14],[484,12],[604,12]])m.buildings.push(wall(x,560,w,108));
- for(const [x,w] of [[62,44],[162,42],[224,46],[326,20],[360,48],[456,28],[496,30],[574,42]])m.buildings.push(wall(x,560,w,12));
+ for(const x of [164,232,290,348,604])m.buildings.push(wall(x,392,12,92));
+ for(const [x,w] of [[62,32],[150,32],[226,18],[360,162],[570,34]])m.buildings.push(wall(x,472,w,12));
+ for(const [x,w] of [[204,20],[346,14],[604,12]])m.buildings.push(wall(x,560,w,108));
+ for(const [x,w] of [[62,44],[162,42],[224,46],[326,20],[360,166],[574,30]])m.buildings.push(wall(x,560,w,12));
  m.passages=m.passages.filter(p=>!(p.x<616&&p.y>=392&&p.y<668));
- for(const [x,y,w,h] of [[94,472,56,12],[182,472,44,12],[244,472,46,8],[302,472,46,8],[396,472,48,12],[522,472,48,12],[106,560,56,12],[270,560,56,12],[408,560,48,12],[526,560,48,12]])m.passages.push({x,y,w,h});
+ for(const [x,y,w,h] of [[94,472,56,12],[182,472,44,12],[244,472,46,8],[302,472,46,8],[522,472,48,12],[106,560,56,12],[270,560,56,12],[526,560,48,12]])m.passages.push({x,y,w,h});
  const drawing=m.rooms.find(r=>r.id==='desenho');drawing.bounds.w=142;
- const lab=m.rooms.find(r=>r.id==='aula_sul');lab.id='labs_oeste_2';lab.bounds={x:224,y:572,w:122,h:96};lab.checkPoint={x:326,y:620};
  const room=(id,x,y,w,h)=>({id,bounds:{x,y,w,h},checkPoint:{x:x+w-24,y:y+h/2}});
- m.rooms.push(room('banheiros_academico_2',176,392,56,80),room('aula_noroeste_2',360,392,104,80),room('aula_sul_centro_2',360,572,124,96),room('aula_sul_oeste_2',496,572,108,96));
- m.interactables.push({id:'a1_2_labs_oeste',x:268,y:620,w:34,h:28,type:'rack',label:'LABS'});
- ICON_BY_ID.a1_2_labs_oeste=ICON_BY_ID.a1_labs_centro;
- DIALOG_DATA.a1_2_labs_oeste={zone:'Prédio A1 — 2º Andar',speaker:'LABORATÓRIOS',tag:'A1 ACADÊMICO',pages:['Este espaço integra a ala de laboratórios do segundo andar do A1 Acadêmico.']};
+ Object.assign(m.rooms.find(r=>r.id==='aula_oeste'),room('aula_oeste',360,392,244,80));
+ Object.assign(m.rooms.find(r=>r.id==='aula_sul'),room('aula_sul_centro_2',224,572,122,96));
+ m.rooms.push(room('banheiros_academico_2',176,392,56,80),room('aula_sul_oeste_2',360,572,244,96));
+ m.interactables.find(i=>i.id==='a1_sala_ciclo_basico').x=460;
+ // As duas salas ao sul usam a indicação padrão, sem ícone de laboratório.
+ const southLabel=m.mapLabels.find(l=>l.x===546&&l.y===617);southLabel.x=470;
  m.mapLabels.push({x:204,y:435,text:'Banheiros',font:'bold 10px system-ui',maxWidth:50,color:'#14231e'},
-  {x:412,y:435,text:'SALA DE AULA',font:'bold 10px system-ui',maxWidth:94,color:'#d4e1d4'},
-  {x:422,y:625,text:'SALA DE AULA',font:'bold 10px system-ui',maxWidth:112,color:'#d4e1d4'},
+  {...southLabel,x:279,y:625},
   {x:267,y:500,text:'3º ↑',font:'bold 10px system-ui',color:'#f5ce79'},
   {x:325,y:500,text:'1º ↓',font:'bold 10px system-ui',color:'#eea08b'});
  // Apenas os retornos dos acessos existentes acompanham a nova posição do pavimento.
