@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v190 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v191 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29961,7 +29961,7 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
  hall.x+=shift;hall.w-=shift;
  const north=third.buildings.find(z=>z.id==='a1_atrio_norte_3andar');
  const span=north.x+north.w-atriumX;
- const topRail=third.buildings.find(z=>z.kind==='atrium_rail'&&z.y===392&&z.w>z.h);
+ third.buildings=third.buildings.filter(z=>!(z.kind==='atrium_rail'&&z.y===392&&z.w>z.h));
  for(const z of third.buildings){
   if(z.kind==='atrium_void'||(z.kind==='atrium_rail'&&z.w>z.h)){
    z.x=atriumX;z.w=span;
@@ -29969,12 +29969,11 @@ DIALOG_DATA.lema_chamber.dialogTitle=DIALOG_DATA.lema_edson.dialogTitle;
   }
   if(z.kind==='atrium_rail'&&z.h>z.w&&z.y===560)z.h=104;
  }
- third.buildings.push({...topRail,y:656});
+ divide(atriumX,392,span,8);
+ divide(atriumX,656,span,8);
  divide(atriumX,664,span+10,4);
- for(const l of [...third.mapLabels,...third.minimapLabels]){
-  if(l.text==='VÃO LIVRE'||l.text==='Vãos')l.x=atriumX+span/2;
-  if(l.text==='VÃO LIVRE'&&l.y>560)l.y=620;
- }
+ third.mapLabels=third.mapLabels.filter(l=>l.text!=='VÃO LIVRE');
+ for(const l of third.minimapLabels)if(l.text==='Vãos')l.x=atriumX+span/2;
  rebuildOutline(third);
  if(currentMap===third){
   if(!canMoveTo(player.x,player.y))Object.assign(player,{x:931,y:500});
