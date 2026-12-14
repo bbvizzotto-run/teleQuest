@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v191 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v192 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -25660,12 +25660,13 @@ function draw() {
     ctx.imageSmoothingEnabled=false;
     if(currentMap.isOutdoor){CampusScene.drawGround(ctx,currentMap);}else{
     ctx.fillStyle = currentMap.bgColor;
-    ctx.fillRect(0, 0, currentMap.width, currentMap.height);
+    const top=currentMap.minY||0;
+    ctx.fillRect(0, top, currentMap.width, currentMap.height);
 
     ctx.strokeStyle = "rgba(255,255,255,0.035)";
     ctx.lineWidth = 1;
     for (let x = 0; x < currentMap.width; x += 32) {
-        for (let y = 0; y < currentMap.height; y += 32) {
+        for (let y = Math.floor(top/32)*32; y < top+currentMap.height; y += 32) {
             ctx.strokeRect(x, y, 32, 32);
         }
     }
@@ -29079,6 +29080,23 @@ const LemaRoom=(()=>{
  for(const id of ['a1_3_docentes_noroeste','a1_3_docentes_oeste']){const o=m.interactables.find(o=>o.id===id);o.label='SALA DE PROFESSORES';o.labelLines=['SALA','PROFESSORES'];}
  m.interactables.push({...generic,id:'a1_3_docentes_leste_centro',y:174});
  DIALOG_DATA.a1_3_docentes_leste_centro={...DIALOG_DATA.a1_3_docentes_nordeste};
+ // Nova fileira norte. A parede anterior vira divisória com passagem pelo corredor.
+ const extension=80;
+ m.minY=-extension;
+ m.height+=extension;
+ for(const zone of m.groundZones.filter(z=>(z.x===1190&&z.y===50)||(z.x===1356&&z.y===62))){
+  zone.y-=extension;zone.h+=extension;
+ }
+ m.buildings=m.buildings.filter(b=>!(b.wall&&b.x===1190&&b.y===50&&b.w===402));
+ m.buildings.push(wall(1190,-30,402,12),wall(1190,-18,12,68),wall(1580,-18,12,68),
+  wall(1190,50,166,12),wall(1426,50,166,12));
+ for(const [side,x,doorX] of [['oeste',1202,1344],['leste',1438,1426]]){
+  const entrance={x:doorX,y:4,w:12,h:38};
+  m.buildings.push(wall(doorX,-18,12,22),wall(doorX,42,12,8));
+  m.passages.push(entrance);
+  m.rooms.push({id:'docentes_norte_'+side+'_3',bounds:{x,y:-18,w:142,h:68},checkPoint:{x:x+71,y:16},entrance});
+  m.interactables.push({...generic,id:'a1_3_docentes_norte_'+side,x:x+57,y:18});
+ }
  m.mapLabels.push({x:1509,y:253,text:'Sala A1-325',font:'bold 13px system-ui',maxWidth:136,color:'#dbe8dc'});
  m.minimapLabels=m.minimapLabels.filter(l=>!(l.text==='Docentes'&&l.x===1470));
  m.minimapLabels.push({x:1509,y:166,text:'Docentes'},{x:1509,y:250,text:'A1-325'});
