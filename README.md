@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v178** — As conversas com os professores Edson e Mauro exibem os logos do LEMA e do LAOC, respectivamente.
+**v179** — A mesa do professor Ricardo fica mais ao sul no LAOC, alinhada à do professor Mauro.
 
 ## Como jogar
 
