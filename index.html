@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v202 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v203 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -29364,9 +29364,12 @@ const LemaRoom=(()=>{
   ...arc(1218,1174,60,Math.PI/2,0).map(([x,y])=>[x,1174+(y-1174)*50/60])
  ]};
  // Abertura ao sul entre o passeio do prédio e o canteiro.
+ // O topo do canteiro fica em y=929, a 12 px do eixo do passeio.
+ const tip=m.southeastIsland={x:1245,y:941};
  const parking={id:'estacionamento_leste_a1',color:asphalt,points:[
-  [1095,767],[1244,767],[1244,843],[1288,843],[1288,890],
-  ...arc(1266,890,12,0,-Math.PI+Math.atan2(114,280),16),
+  [1095,767],[1244,767],[1244,843],[1288,843],[1288,tip.y],
+  ...arc(1266,tip.y,12,0,-Math.PI/2,8),
+  ...arc(tip.x,tip.y,12,-Math.PI/2,-Math.PI+Math.atan2(tip.x-1152,1170-tip.y),8),
   [1141,1165],[1140,1170],
   ...arc(1130,1190,10,0,Math.PI/2),
   ...arc(1128,1212,12,-Math.PI/2,-1.5*Math.PI),
@@ -29714,7 +29717,7 @@ const LemaRoom=(()=>{
  pave({x:1130,y:1190,w:10,h:10,points:[...arc(1130,1190,10,0,Math.PI/2),[1140,1200]]});
  for(const x of [1042,1128])pave({x:x-12,y:1200,w:24,h:24,points:arc(x,1212,12,0,2*Math.PI).slice(0,-1)});
  walk(24,[[900,1212],[1042,1212]],'passeio_sul_adm');
- walk(24,[[1128,1212],[1152,1212],...curvaAdm,[islandAxis,890],[1152,1170],[1152,1212]],'canteiro_sudeste');
+ walk(24,[[1128,1212],[1152,1212],...curvaAdm,[islandAxis,m.southeastIsland.y],[m.southeastIsland.x,m.southeastIsland.y],[1152,1170],[1152,1212]],'canteiro_sudeste');
  const paths=m.groundZones.filter(z=>z.surface==='pavers');
  // Contorno da união dos passeios, inclusive na curva diagonal.
  const vertices=z=>z.points||[[z.x,z.y],[z.x+z.w,z.y],[z.x+z.w,z.y+z.h],[z.x,z.y+z.h]];
