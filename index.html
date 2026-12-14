@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telecom Quest v196 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v197 — Unipampa Campus Alegrete</title>
     <style>
 /*
 Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P".
@@ -13106,8 +13106,8 @@ const MAPS = {
       },
       {
         "id": "a3_civil_leste",
-        "x": 360,
-        "y": 145,
+        "x": 343,
+        "y": 152,
         "w": 32,
         "h": 40,
         "type": "totem",
@@ -26459,7 +26459,7 @@ function drawMinimap() {
 (() => {
  const first=MAPS.predio_a3_1andar,second=MAPS.predio_a3_2andar;
  const old=first.interactables.find(o=>o.id==='a3_eire');
- Object.assign(old,{id:'a3_maquinas_eletricas',type:'equip_rf',label:'MÁQUINAS ELÉTRICAS',labelLines:['MÁQUINAS','ELÉTRICAS']});
+ Object.assign(old,{id:'a3_maquinas_eletricas',x:71,y:471,type:'equip_rf',label:'MÁQUINAS ELÉTRICAS',labelLines:['MÁQUINAS','ELÉTRICAS']});
  ICON_BY_ID.a3_maquinas_eletricas='engrenagem';
  DIALOG_DATA.a3_maquinas_eletricas={zone:'Prédio A3 — 1º Andar',speaker:'LABORATÓRIO DE MÁQUINAS ELÉTRICAS',tag:'A3 — 1º ANDAR',
   pages:['Este é o Laboratório de Máquinas Elétricas, no primeiro andar do prédio A3. É um espaço dedicado ao estudo e às atividades práticas com máquinas elétricas.']};
@@ -28036,10 +28036,15 @@ return {state:s,target};
 // Banheiros no espaço ao norte da escada do primeiro andar do A3.
 (() => {
  const m=MAPS.predio_a3_1andar,ref=m.buildings.find(b=>b.wall);
- m.buildings.push({...ref,x:190,y:483,w:12,h:62},{...ref,x:286,y:483,w:12,h:50},{...ref,x:252,y:533,w:46,h:12});
- const entrance={x:202,y:483,w:84,h:8},bounds={x:202,y:491,w:84,h:42};
+ m.buildings.push({...ref,x:190,y:483,w:12,h:62},{...ref,x:286,y:483,w:12,h:62},{...ref,x:252,y:545,w:46,h:12});
+ const entrance={x:202,y:483,w:84,h:8},bounds={x:202,y:491,w:84,h:54};
  m.passages.push({...entrance,id:'porta_banheiros_a3_1'});m.rooms=[...(m.rooms||[]),{id:'banheiros',bounds,entrance}];
- m.groundZones.push({...bounds,color:'#788596'},{x:202,y:533,w:50,h:12,color:'#788596'});
+ m.groundZones.push({...bounds,color:'#788596'});
+ // Patamar de 50 px entre a parede do banheiro e a subestação.
+ const stair=m.doors.find(d=>d.kind==='stairs');
+ Object.assign(stair.stairVisual,{y:557,h:50});
+ stair.y=stair.activation.y=566;
+ MAPS.predio_a3_2andar.doors.find(d=>d.targetMap===m.id).spawnY=565;
  m.decorations=[...(m.decorations||[]),{type:'wc_symbol',x:229,y:503}];
  // Laboratório de ensino abaixo do LEMAC, com entrada pelo corredor leste.
  const lab='a3_metalografia',room={x:279,y:285,w:54,h:104},opening={x:333,y:337,w:11,h:42};
@@ -28053,7 +28058,7 @@ return {state:s,target};
  // Forno de tratamento térmico com câmara aquecida e painel lateral.
  ICON_ART.forno='...cc.......|...kk.......|.kkkkkkkkkk.|.kcccccccck.|.krrrrrrkgk.|.kryyyyrkkk.|.krywwyrkyk.|.kryyyyrkkk.|.krrrrrrkck.|.kkkkkkkkkk.|..kk....kk..|............';
  ICON_BY_ID[lab]='forno';
- m.interactables.push({id:lab,x:292,y:330,w:28,h:28,type:'totem',label:'Lab',roomBounds:room});
+ m.interactables.push({id:lab,x:292,y:332,w:28,h:28,type:'totem',label:'Lab',roomBounds:room});
  DIALOG_DATA[lab]={zone:'A3 · Térreo',speaker:'Laboratório de Ensino',tag:'A3 · TÉRREO',pages:[
   'Laboratório de Metalografia, Tratamentos Térmicos e Ensaios Mecânicos.\nResponsável: Clarissa Coussirat Angrizani.\nContato: clarissaangrizani@unipampa.edu.br\nAtendimento ao público: das 8h às 20h.'
  ]};
@@ -28073,7 +28078,7 @@ return {state:s,target};
  m.rooms.push({id:'eletronica',bounds:electronics,entrance:sideDoor},{id:'lapec',bounds:lapec,entrance:labDoor});
  // Mantém o identificador para preservar as descobertas dos jogos salvos.
  Object.assign(m.interactables.find(o=>o.id==='a3_eletrotecnica'),{x:71,y:616,label:'ELETRÔNICA',roomBounds:electronics});
- m.interactables.push({id:'a3_lapec',x:73,y:713,w:28,h:28,type:'totem',label:'LAPEC',roomBounds:lapec});
+ m.interactables.push({id:'a3_lapec',x:102,y:719,w:28,h:28,type:'totem',label:'LAPEC',roomBounds:lapec});
  // Sol sobre painel fotovoltaico com suporte.
  ICON_ART.painel_lapec='..y..y..y...|...yyyyy....|.yyyrrryyy..|...yyyyy....|.kkkkkkkkkk.|.kbbbwbbbbk.|.kbbbwbbbbk.|kwwwwwwwwwk.|kbbbwbbbbk..|kkkkkkkkkk..|....kk......|..kkkkkk....';
  ICON_BY_ID.a3_lapec='painel_lapec';
