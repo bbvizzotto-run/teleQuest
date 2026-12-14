@@ -6,7 +6,7 @@ Telecom Quest é um jogo de exploração em estilo 16 bits para apresentar o Cam
 
 ## Versão atual
 
-**v192** — Duas novas salas de professores prolongam a ala administrativa do terceiro andar do A1 ao norte, uma de cada lado do corredor.
+**v193** — A ala norte do segundo andar do A1 Administrativo reúne duas salas do NuDE, NInA e Depósito a oeste e quatro salas de professores a leste.
 
 ## Como jogar
 
