@@ -7,7 +7,7 @@
 
 # Telecom Quest · Green Leaf
 
-É seu primeiro dia na Engenharia de Telecomunicações da UNIPAMPA, no Campus Alegrete. Encontre o diretor, faça sua matrícula na Secretaria Acadêmica e explore os laboratórios para conquistar os quatro selos do curso. No caminho, faça uma pausa para um truco na cafeteria ou dê um carinho no caramelo.
+É seu primeiro dia na Engenharia de Telecomunicações da UNIPAMPA, no Campus Alegrete. Encontre o diretor, faça sua matrícula na Secretaria Acadêmica e explore os laboratórios para conquistar os quatro selos do curso. No caminho, explore os espaços do campus e dê um carinho no caramelo.
 
 | Chegada ao campus | Fusão de fibra no LAOC |
 | :---: | :---: |
@@ -15,7 +15,7 @@
 
 ## Versão atual
 
-**v208** — Matrícula, ajuste e diploma sobre o mapa, com cenas em pixel art, ampliação e download do diploma em PNG.
+**v224** — Versão atual do jogo para navegador, com exploração do campus, salas, personagens e desafios.
 
 ## Como jogar
 
