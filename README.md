@@ -1,13 +1,13 @@
 ![Telecom Quest Green Leaf — Campus Alegrete, a jornada dos calouros](assets/banner.png)
 
 <p align="center">
-  <a href="https://github.com/bbvizzotto-run/teleQuest/raw/refs/heads/main/index.html"><img src="assets/jogar.svg" width="266" alt="Baixar para jogar"></a><br>
-  Abra o arquivo <code>index.html</code> no navegador para jogar offline.
+  <a href="https://unipampatelecom.itch.io/telecom-quest"><img src="assets/jogar.svg" width="266" alt="Jogar no itch.io"></a><br>
+  Jogue direto no navegador.
 </p>
 
 # Telecom Quest · Green Leaf
 
-É seu primeiro dia na Engenharia de Telecomunicações da UNIPAMPA, no Campus Alegrete. Encontre o diretor, faça sua matrícula na Secretaria Acadêmica e explore os laboratórios para conquistar os quatro selos do curso. No caminho, explore os espaços do campus e dê um carinho no caramelo.
+É seu primeiro dia na Engenharia de Telecomunicações da UNIPAMPA, no Campus Alegrete. Encontre o diretor, faça sua matrícula na Secretaria Acadêmica e explore os laboratórios para conquistar os cinco selos do curso. No caminho, explore os espaços do campus e dê um carinho no caramelo.
 
 | Chegada ao campus | Fusão de fibra no LAOC |
 | :---: | :---: |
@@ -15,23 +15,11 @@
 
 ## Versão atual
 
-**v224** — Versão atual do jogo para navegador, com exploração do campus, salas, personagens e desafios.
+O arquivo `index.html` deste repositório contém a **v248**.
 
 ## Como jogar
 
-1. Clique em **Baixar para jogar** ou clone este repositório.
-2. Abra `index.html` em um navegador moderno.
-3. Inicie uma partida ou continue o progresso salvo no mesmo navegador.
-
-O arquivo `index.html` reúne o jogo completo, incluindo imagens e sons. Não exige instalação de dependências nem compilação. Os links para páginas institucionais exigem conexão.
-
-Para testar em um servidor local, execute o comando abaixo na pasta do projeto.
-
-```bash
-python3 -m http.server 8000
-```
-
-Depois, abra <http://localhost:8000>.
+Abra o [Telecom Quest no itch.io](https://unipampatelecom.itch.io/telecom-quest) para jogar direto no navegador. Para retomar uma partida, use o mesmo navegador.
 
 ## Controles
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Telecom Quest v224 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v248 — Unipampa Campus Alegrete</title>
     <style id="splash-css">
 #splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#06100d;transition:opacity .45s ease;font-family:'Press Start 2P',monospace}
 #splash.out{opacity:0;pointer-events:none}
@@ -137,22 +137,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 #dialog-instagram{color:var(--mint);font-family:'Press Start 2P',monospace;font-size:9px;line-height:1.8}
 @media(max-width:640px){.dialog-resources{flex-basis:100%;gap:10px}#dialog-instagram{font-size:8px}#dialog-logo{width:40px;height:40px}}
 
-/* Encontro amigável de RPG: cenário original e console de comandos. */
-#dog-encounter{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;background:#d6e6bd;border:5px solid #203e35;font-family:'Press Start 2P',monospace;isolation:isolate}
+/* Encontro do caramelo. O canvas preserva a proporção 2:1 do desenho. */
+#dog-encounter{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:auto;background:#203e35;border:4px solid #203e35;font-family:'Press Start 2P',monospace;isolation:isolate}
 #dog-encounter.hidden{display:none}
-.encounter-stage{position:relative;flex:1;min-height:0;overflow:hidden}
-#encounterCanvas{display:block;width:100%;height:100%;object-fit:fill;image-rendering:pixelated}
-#encounter-title{position:absolute;z-index:1;top:10px;right:12px;margin:0;color:#385647;font:8px/1.6 'Press Start 2P',monospace;letter-spacing:0}
-.encounter-status{position:absolute;left:4%;top:12%;width:42%;max-width:250px;padding:13px 15px;background:#f8f2d8;color:#253e33;border:3px solid #355044;box-shadow:5px 5px 0 #7f9d71;font-size:10px;line-height:1.8}
-.encounter-status strong{display:block;font-weight:400;font-size:12px}.encounter-status span{display:block;font-size:6px;margin:4px 0 10px;color:#607257}
-.encounter-status label{font-size:7px}.encounter-status progress{display:block;appearance:none;width:100%;height:9px;margin-top:6px;border:2px solid #355044;background:#ddd5b4;accent-color:#4d9570}
+.encounter-header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;background:#f8f2d8;color:#253e33;border-bottom:3px solid #203e35}
+#encounter-title{margin:0;font:10px/1.6 'Press Start 2P',monospace}
+.encounter-status{display:grid;grid-template-columns:auto minmax(72px,140px) auto;align-items:center;gap:8px;font-size:8px}
+.encounter-status progress{appearance:none;width:100%;height:10px;border:2px solid #355044;background:#ddd5b4;accent-color:#4d9570}
 .encounter-status progress::-webkit-progress-bar{background:#ddd5b4}.encounter-status progress::-webkit-progress-value{background:#4d9570}.encounter-status progress::-moz-progress-bar{background:#4d9570}
-.encounter-player{position:absolute;right:4%;bottom:4%;padding:10px 13px;background:#f8f2d8;color:#253e33;border:3px solid #355044;box-shadow:4px 4px 0 #6e8e5d;font-size:10px;line-height:1.7}
-.encounter-player span{display:block;font-size:6px;margin-top:5px}
-.encounter-console{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;padding:12px;background:#35564b;border-top:5px solid #203e35;min-height:132px}
-#encounter-message{margin:0;padding:15px;background:#fcf5dc;color:#283d32;border:3px solid #203e35;box-shadow:inset 0 0 0 3px #d8cb9f;font:10px/2 'Press Start 2P',monospace;display:flex;align-items:center}
+.encounter-stage{position:relative;flex:1 0 96px;min-width:0;min-height:0;overflow:hidden;background:#d6e6bd}
+#encounterCanvas{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.encounter-console{display:grid;grid-template-columns:1.15fr 1fr;gap:10px;padding:10px;background:#35564b;border-top:3px solid #203e35;flex:none}
+#encounter-message{margin:0;padding:12px;background:#fcf5dc;color:#283d32;border:3px solid #203e35;box-shadow:inset 0 0 0 3px #d8cb9f;font:12px/1.6 monospace;display:flex;align-items:center;overflow-wrap:anywhere}
 .encounter-actions{display:grid;gap:3px;padding:6px;background:#fcf5dc;border:3px solid #203e35}
-.encounter-actions button{display:flex;align-items:center;gap:8px;border:0;border-radius:0;background:transparent;color:#283d32;text-align:left;font:9px/1.7 'Press Start 2P',monospace;padding:8px;cursor:pointer;min-height:35px}
+.encounter-actions button{display:flex;align-items:center;gap:6px;border:0;border-radius:0;background:transparent;color:#283d32;text-align:left;font:bold 13px/1.35 monospace;padding:6px;cursor:pointer;min-width:0;min-height:42px;white-space:normal;touch-action:manipulation}
 .encounter-actions button span{visibility:hidden}.encounter-actions button.selected span,.encounter-actions button:hover span,.encounter-actions button:focus-visible span{visibility:visible}
 .encounter-actions button.selected,.encounter-actions button:hover,.encounter-actions button:focus-visible{background:#e5e4be;outline:2px solid #8e9c69;outline-offset:-2px}.encounter-actions button:disabled{opacity:.45;cursor:default}
 .encounter-curtain{display:none;pointer-events:none;position:absolute;z-index:3;width:100%;height:50%;background:#1b302a;left:0}
@@ -161,12 +159,22 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 @keyframes encounter-wipe{0%,12%{transform:translateX(0)}100%{transform:translateX(-101%)}}
 @keyframes encounter-wipe-reverse{0%,12%{transform:translateX(0)}100%{transform:translateX(101%)}}
 @media(max-width:640px){
- #dog-encounter{border-width:3px}#encounter-title{font-size:6px;top:8px;right:8px}
- .encounter-status{padding:9px;top:14%;font-size:8px;width:43%;box-shadow:3px 3px 0 #7f9d71}.encounter-status strong{font-size:9px}.encounter-status span{font-size:5px;margin-bottom:7px}.encounter-status label{font-size:6px}
- .encounter-player{display:none}.encounter-player span{font-size:5px}
- .encounter-console{grid-template-columns:1fr;gap:7px;padding:8px;min-height:0}
- #encounter-message{font-size:8px;line-height:1.9;padding:12px;min-height:76px}
- .encounter-actions{grid-template-columns:1fr 1fr 1fr;gap:3px;padding:4px}.encounter-actions button{font-size:6px;padding:6px 3px;gap:3px;line-height:1.8;min-height:42px}.encounter-actions button span{font-size:6px}
+ #dog-encounter{border-width:3px}
+ .encounter-header{flex-wrap:wrap;gap:7px;padding:8px}
+ #encounter-title{font-size:9px}
+ .encounter-status{grid-template-columns:auto minmax(60px,120px) auto;font-size:7px}
+ .encounter-console{grid-template-columns:1fr;gap:5px;padding:6px}
+ #encounter-message{padding:7px 9px;min-height:52px}
+ .encounter-actions{grid-template-columns:repeat(3,minmax(0,1fr));padding:3px}
+ .encounter-actions button{font-size:12px;min-height:44px;padding:4px 2px;gap:3px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #dog-encounter{display:grid;grid-template-columns:minmax(0,1fr) minmax(132px,33%);grid-template-rows:auto minmax(0,1fr)}
+ .encounter-header{grid-column:1/-1}
+ .encounter-console{grid-template-columns:1fr;align-content:start;align-content:safe center;overflow:auto;gap:5px;padding:5px;border-top:0;border-left:3px solid #203e35}
+ .encounter-actions{grid-template-columns:1fr;padding:3px}
+ .encounter-actions button{min-height:36px}
+ #encounter-message{min-height:0;padding:6px}
 }
 @media(prefers-reduced-motion:reduce){.encounter-entering .encounter-curtain{display:none;animation:none}}
 
@@ -292,8 +300,9 @@ body.bench-playing #mobile-controls{display:none}
 #quest-dialog.bench .ant-buttons,#quest-dialog.bench .tele-pair{display:flex;gap:8px;margin-top:7px}
 #quest-dialog.bench .gama-inputs,#quest-dialog.bench .tele-waves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
 #quest-dialog.bench .bench-actions{display:grid;grid-template-columns:1fr;gap:12px;margin-top:2px}
+#quest-dialog.bench .mev-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #quest-dialog.bench .bench-panel button{margin:0!important;flex:1;min-width:0;min-height:44px;padding:9px 5px;border:2px solid #5f8572;border-radius:2px;background:#263f35;color:#f1f4e4;font:bold 13px/1.2 monospace;touch-action:none}
-#quest-dialog.bench .bench-panel #ant-lock,#quest-dialog.bench .bench-panel #gama-check,#quest-dialog.bench .bench-panel #tele-check,#quest-dialog.bench .bench-panel #fz{background:#b8d7ac;color:#16392b;border-color:#c5e2b6;min-height:48px}
+#quest-dialog.bench .bench-panel #ant-lock,#quest-dialog.bench .bench-panel #gama-check,#quest-dialog.bench .bench-panel #tele-check,#quest-dialog.bench .bench-panel #fz,#quest-dialog.bench .bench-panel #mev-capture{background:#b8d7ac;color:#16392b;border-color:#c5e2b6;min-height:48px}
 #quest-dialog.bench .bench-panel #q-close{background:#1b2d2c;color:#d9e7df;border-color:#6a8278}
 #quest-dialog.bench .bench-panel button[aria-pressed=true]{background:#37714f;border-color:#8ee5a1}
 #quest-dialog.bench .bench-panel button.bench-selected{outline:3px solid #ffd66b!important;outline-offset:2px!important;box-shadow:inset 0 0 0 2px #c49a38}
@@ -323,7 +332,7 @@ body.bench-playing #mobile-controls{display:none}
  #quest-dialog.bench .ant-buttons,#quest-dialog.bench .tele-pair{gap:6px;margin-top:5px}
  #quest-dialog.bench .bench-panel button{min-height:34px;padding:6px 2px;font-size:12px}
  #quest-dialog.bench .bench-actions{grid-template-columns:1fr 1fr;gap:12px;margin-top:0}
- #quest-dialog.bench .bench-panel #ant-lock,#quest-dialog.bench .bench-panel #gama-check,#quest-dialog.bench .bench-panel #tele-check,#quest-dialog.bench .bench-panel #fz{min-height:38px}
+ #quest-dialog.bench .bench-panel #ant-lock,#quest-dialog.bench .bench-panel #gama-check,#quest-dialog.bench .bench-panel #tele-check,#quest-dialog.bench .bench-panel #fz,#quest-dialog.bench .bench-panel #mev-capture{min-height:38px}
  #quest-dialog.bench .bench-foot{padding:6px 8px}
  #quest-dialog.bench .bench-info,#quest-dialog.bench #q-msg{font-size:12px;line-height:1.25}
  #quest-dialog.bench .bench-hint{font-size:11px;margin-top:3px}
@@ -338,30 +347,41 @@ body.bench-playing #mobile-controls{display:none}
  #quest-dialog.bench .ant-controls>div,#quest-dialog.bench .tele-controls>div{padding:5px}
  #quest-dialog.bench .bench-panel button{min-height:30px;font-size:11px;padding:5px 2px}
  #quest-dialog.bench .bench-actions{gap:8px}
- #quest-dialog.bench .bench-panel #ant-lock,#quest-dialog.bench .bench-panel #gama-check,#quest-dialog.bench .bench-panel #tele-check,#quest-dialog.bench .bench-panel #fz{min-height:34px}
+ #quest-dialog.bench .bench-panel #ant-lock,#quest-dialog.bench .bench-panel #gama-check,#quest-dialog.bench .bench-panel #tele-check,#quest-dialog.bench .bench-panel #fz,#quest-dialog.bench .bench-panel #mev-capture{min-height:34px}
  #quest-dialog.bench .bench-heading,#quest-dialog.bench .bench-foot{padding:5px 8px}
  #quest-dialog.bench #q-title{font-size:13px}
  #quest-dialog.bench .bench-info,#quest-dialog.bench #q-msg{font-size:11px}
 }
 
-/* Mensagens e comandos maiores no encontro com o caramelo. */
-#dog-encounter #encounter-message{font-size:13px;line-height:1.6;padding:12px;overflow-wrap:anywhere}
-#dog-encounter .encounter-actions button{font-size:11px;line-height:1.5;white-space:normal;min-height:42px}
-@media(max-width:640px){
- #dog-encounter #encounter-title{font-size:8px}
- #dog-encounter .encounter-status{padding:6px;top:10%;width:45%}
- #dog-encounter .encounter-status strong{font-size:11px;line-height:1.5}
- #dog-encounter .encounter-status span{display:none}
- #dog-encounter .encounter-status label{font-size:8px}
- #dog-encounter .encounter-console{padding:6px;gap:5px;flex-shrink:0}
- #dog-encounter #encounter-message{font-size:11px;line-height:1.5;min-height:0;padding:9px}
- #dog-encounter .encounter-actions button{font-size:8px;line-height:1.5;min-height:48px;padding:5px 3px;gap:3px}
- #dog-encounter .encounter-actions button span{font-size:8px}
-}
-
 #quest-dialog.bench .tele-waves button{font-size:11px!important;padding:7px 1px!important}
 @media(max-height:500px) and (min-width:641px) and (pointer:coarse){#quest-dialog.bench .tele-waves button{font-size:9px!important;padding:5px 1px!important}}
 
+</style>
+<style>
+/* Encontro do caramelo: fonte pixel (Press Start 2P) em tamanho legível, também no celular. */
+#dog-encounter,#dog-encounter *{font-family:'Press Start 2P',monospace;-webkit-font-smoothing:none;font-smooth:never;text-rendering:optimizeSpeed}
+#encounter-title{font-size:12px;line-height:1.6}
+.encounter-status{font-size:9px}
+#encounter-message{font-size:11px;line-height:1.9;padding:12px 14px;min-height:76px;font-weight:400;overflow-wrap:anywhere}
+.encounter-actions button{font-size:11px;font-weight:400;line-height:1.5;min-height:42px;padding:8px 10px;gap:8px}
+.encounter-actions button span{font-size:11px}
+@media(max-width:640px){
+ #encounter-title{font-size:11px}
+ .encounter-status{font-size:8px}
+ .encounter-console{grid-template-columns:1fr;gap:6px;padding:8px}
+ #encounter-title{font-size:12px}
+ .encounter-status{font-size:9px}
+ #encounter-message{font-size:12px;line-height:1.8;padding:10px;min-height:84px}
+ .encounter-actions{grid-template-columns:1fr;gap:4px;padding:4px}
+ .encounter-actions button{font-size:13px;min-height:48px;padding:6px 10px;gap:8px}
+ .encounter-actions button span{font-size:13px}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #dog-encounter{grid-template-columns:minmax(0,1fr) minmax(210px,46%)}
+ #encounter-message{font-size:9px;line-height:1.8;padding:7px 8px}
+ .encounter-actions button{font-size:10px;min-height:38px;padding:4px 8px}
+ .encounter-header{padding:5px 8px}
+}
 </style>
 </head>
 <body>
@@ -386,11 +406,16 @@ body.bench-playing #mobile-controls{display:none}
             <canvas id="gameCanvas" width="800" height="480" tabindex="0" aria-label="Mapa interativo. Use setas ou WASD para andar e espaço para interagir."></canvas>
 
             <section id="dog-encounter" class="hidden" role="dialog" aria-modal="true" aria-labelledby="encounter-title" aria-describedby="encounter-message">
+                <header class="encounter-header">
+                    <h2 id="encounter-title">CARAMELO</h2>
+                    <div class="encounter-status">
+                        <label for="encounter-affection">AFEIÇÃO</label>
+                        <progress id="encounter-affection" max="100" value="20">20%</progress>
+                        <span id="encounter-affection-value" aria-hidden="true">20%</span>
+                    </div>
+                </header>
                 <div class="encounter-stage">
-                    <h2 id="encounter-title">ENCONTRO NO CAMPUS</h2>
                     <canvas id="encounterCanvas" width="480" height="240" aria-label="Caramelo e calouro se encontram no gramado do campus."></canvas>
-                    <div class="encounter-status"><strong>CARAMELO</strong><span>AMIGO DO CAMPUS</span><label for="encounter-affection">AFEIÇÃO</label><progress id="encounter-affection" max="100" value="20">20%</progress></div>
-                    <div class="encounter-player">CALOURO <span>PRONTO PARA FAZER AMIZADE</span></div>
                 </div>
                 <div class="encounter-console">
                     <p id="encounter-message" role="status" aria-live="polite">Você encontrou um caramelo!</p>
@@ -537,12 +562,12 @@ const DIALOG_DATA = {
         pages: ["Este é o laboratório de pesquisa da ala horizontal do A1 - Acadêmico, próximo ao trecho de circulação que leva ao hall."]
     },
     a1_lab_informatica: {
-        zone: "Prédio A1 — 1º Andar", speaker: "LABORATÓRIO DE INFORMÁTICA", tag: "INFORMÁTICA",
-        pages: ["O laboratório de informática fica na extremidade da ala de laboratórios, acima do Auditório Márcia Cera."]
+        zone: "Prédio A1 — 1º Andar", speaker: "Lab. Info. 5", tag: "INFORMÁTICA",
+        pages: ["O Lab. Info. 5 fica na extremidade da ala de laboratórios, acima do Auditório Márcia Cera."]
     },
     a1_convivencia: {
         zone: "Prédio A1 — 1º Andar", speaker: "SALA DE CONVIVÊNCIA", tag: "CONVIVÊNCIA",
-        pages: ["Esta é a Sala de Convivência do A1, ao lado do laboratório de informática. Um espaço para encontrar colegas e fazer uma pausa entre as atividades."]
+        pages: ["Esta é a Sala de Convivência do A1, próxima ao Lab. Info. 5. Um espaço para encontrar colegas e fazer uma pausa entre as atividades."]
     },
     a1_porteiro: {
         zone: "Prédio A1 — 1º Andar", speaker: "PORTARIA — A1", tag: "ORIENTAÇÃO",
@@ -4864,11 +4889,7 @@ const MAPS = {
         "h": 28,
         "id": "a1_lab_informatica",
         "type": "equip_rf",
-        "label": "LAB. INFORMÁTICA",
-        "labelLines": [
-          "LAB.",
-          "INFORMÁTICA"
-        ]
+        "label": "Lab. Info. 5"
       },
       {
         "x": 226,
@@ -23839,7 +23860,7 @@ drawAccessArrow(ctx, color) {
             ctx.fillStyle='#24352e';ctx.fillRect(x+23,y+72,10,5);ctx.fillRect(x+37,y+72,11,5);
             ctx.fillStyle=staff.shirt;ctx.fillRect(x+21,y+22,26,22);ctx.fillRect(x+18,y+26,7,18);ctx.fillRect(x+44,y+26,7,18);
             ctx.fillStyle=staff.skin;ctx.fillRect(x+25,y+7,18,15);ctx.fillRect(x+30,y+20,8,4);
-            ctx.fillStyle=staff.hair;ctx.fillRect(x+24,y+4,20,6);ctx.fillRect(x+24,y+9,3,8);
+            if(staff.thin){ctx.fillStyle=staff.skin;ctx.fillRect(x+26,y+5,16,3);ctx.fillStyle=staff.hair;ctx.fillRect(x+27,y+4,14,2);ctx.fillRect(x+24,y+7,3,7);ctx.fillRect(x+41,y+8,3,5);ctx.fillRect(x+31,y+7,2,1);ctx.fillRect(x+36,y+7,2,1);}else{ctx.fillStyle=staff.hair;ctx.fillRect(x+24,y+4,20,6);ctx.fillRect(x+24,y+9,3,8);}
             ctx.fillStyle='#25372e';ctx.fillRect(x+29,y+13,2,blink?1:2);ctx.fillRect(x+37,y+13,2,blink?1:2);ctx.fillRect(x+32,y+18,5,1);
             // Mesa de madeira, computador, teclado e mouse em blocos de pixels.
             ctx.fillStyle='#624a34';ctx.fillRect(x+6,y+64,6,14);ctx.fillRect(x+w-12,y+64,6,14);
@@ -23892,17 +23913,21 @@ drawAccessArrow(ctx, color) {
     },
 
     drawInteractable(ctx, obj, tick, isNear) {
-        const { x, y, w, h, type } = obj;
+        const { y, w, h, type } = obj;
+        const x = obj.x + (obj.visualOffsetX || 0);
         const pulse = Math.sin(tick * 0.08) * 2;
         const labLogo = typeof LAB_LOGOS !== 'undefined' ? LAB_LOGOS[obj.id] : null;
         const logoSize=obj.logoSize||40;
         const visualTop = labLogo ? y+h-logoSize : type === 'statue_pedro_pampa' ? y+h-this.statueSize.h : type==='npc_cozinheiro' ? y-18 : type==='npc_porteiro' ? y-7 : y;
 
         ctx.fillStyle = "rgba(0,0,0,0.3)";
-        ctx.fillRect(x + 2, y + h - 4, w - 4, 6);
+        const iconOffsetY = obj.iconOffsetY || 0;
+        const labelTop = visualTop + (obj.labelOffsetY || 0);
+        const labelLineHeight = obj.labelLineHeight || 12;
+        ctx.fillRect(x + 2, y + h - 4 + iconOffsetY, w - 4, 6);
 
         if (iconFor(obj.id)) {
-            drawIcon(ctx,iconFor(obj.id),x+w/2,visualTop+4);
+            drawIcon(ctx,iconFor(obj.id),x+w/2,visualTop+4+iconOffsetY);
         } else if (labLogo) {
             if (labLogo.complete && labLogo.naturalWidth) {
                 ctx.save();ctx.imageSmoothingEnabled=false;
@@ -23973,7 +23998,7 @@ drawAccessArrow(ctx, color) {
             ctx.fillRect(x + 4, y + 9, 20, 11);
             ctx.fillStyle = "#fde68a";
             ctx.fillRect(x + 6, y + 1, 16, 9);
-            ctx.fillStyle = type === "npc_prof" ? "#cbd5e1" : "#0f172a";
+            ctx.fillStyle = type === "npc_prof" ? "#1c1b1b" : "#0f172a";
             ctx.fillRect(x + 5, y, 18, 4);
         } else if(type==='bathroom'){
             ctx.fillStyle='#617e70';ctx.fillRect(x,y,w,h);
@@ -24077,7 +24102,7 @@ drawAccessArrow(ctx, color) {
         if (isNear) {
             ctx.fillStyle = "#5eead4";
             ctx.font = 'bold 13px system-ui';
-            ctx.fillText("!", x + w / 2, (obj.labelLines ? visualTop-(obj.labelLines.length*12+4)-8 : visualTop-16) + pulse);
+            ctx.fillText("!", x + w / 2, (obj.labelLines ? labelTop-(obj.labelLines.length*labelLineHeight+4)-8 : labelTop-16) + pulse);
         }
 
         if (obj.hideLabel) return;
@@ -24087,13 +24112,13 @@ drawAccessArrow(ctx, color) {
         ctx.font = obj.labelFont || 'bold 11px system-ui';
         const textW = Math.max(...lines.map(label=>ctx.measureText(label).width));
         const boxW = textW + 8;
-        const boxH = lines.length===1 ? 16 : lines.length*12+4;
+        const boxH = lines.length===1 ? 16 : lines.length*labelLineHeight+4;
         const boxX = x + w / 2 - boxW / 2;
-        const boxY = obj.labelLines ? visualTop-boxH-3 : visualTop-13;
+        const boxY = obj.labelLines ? labelTop-boxH-3 : labelTop-13;
         ctx.fillStyle = isNear ? "rgba(0, 122, 61, 0.95)" : "rgba(15, 23, 42, 0.85)";
         ctx.fillRect(boxX, boxY, boxW, boxH);
         ctx.fillStyle = "#f8fafc";
-        lines.forEach((line,i)=>ctx.fillText(line,x+w/2,boxY+12+i*12));
+        lines.forEach((line,i)=>ctx.fillText(line,x+w/2,boxY+labelLineHeight+i*labelLineHeight));
     }
 };
 
@@ -24386,8 +24411,10 @@ const CampusScene = {
         if(!map.isOutdoor)return;
         for(const a of this.actors){
             a.moving=false;
+            if(a===DogCompanion.dog)continue;
             if(a.species==='guard'){this.updateGuard(map,a,dt);continue;}
-            if((a.species==='student'||a.species==='dog') && typeof player!=='undefined' && typeof currentMap!=='undefined' && currentMap.isOutdoor && Math.hypot(a.x-player.x,a.y-player.y)<72)continue;
+            if(a.species==='student'){this.updateStudent(map,a,dt);continue;}
+            if(a.species==='dog' && typeof player!=='undefined' && typeof currentMap!=='undefined' && currentMap.isOutdoor && Math.hypot(a.x-player.x,a.y-player.y)<72)continue;
             if(a.wait>0){a.wait-=dt;continue;}
             const dx=a.goalX-a.x,dy=a.goalY-a.y,dist=Math.hypot(dx,dy);
             if(dist<3){
@@ -24646,8 +24673,40 @@ const CampusScene = {
     },
     drawAnimal(ctx,a,tick,isNear=false) {
         const x=Math.round(a.x),y=Math.round(a.y),step=a.moving?Math.floor(a.walk/8)%2:0;
-        if(isNear&&a.species==='dog'){
+        const following=a.species==='dog'&&typeof DogCompanion!=='undefined'&&DogCompanion.dog===a;
+        if(a.species==='dog'){
+            // Direção vertical: norte (de costas) ou sul (de frente) quando o cão anda para cima ou para baixo.
+            const mx=a.x-(a._lx===undefined?a.x:a._lx),my=a.y-(a._ly===undefined?a.y:a._ly);a._lx=a.x;a._ly=a.y;
+            if(Math.abs(mx)+Math.abs(my)>.05)a.dirV=Math.abs(my)>Math.abs(mx)*1.3?(my<0?'n':'s'):null;
+            else if(!following)a.dirV=null;
+        }
+        if(following){
+            // Coração pequeno no lugar da exclamação enquanto o cão acompanha o calouro.
+            const hb=Math.round(Math.sin(tick*.1)*1.5),hx=x+(a.w>>1)-3,hy=y-17+hb;
+            ctx.fillStyle='#d9443f';ctx.fillRect(hx+1,hy,2,1);ctx.fillRect(hx+4,hy,2,1);ctx.fillRect(hx,hy+1,7,2);ctx.fillRect(hx+1,hy+3,5,1);ctx.fillRect(hx+2,hy+4,3,1);ctx.fillRect(hx+3,hy+5,1,1);
+            ctx.fillStyle='#f8a7a0';ctx.fillRect(hx+1,hy+1,1,1);
+        }else if(isNear&&a.species==='dog'){
             ctx.fillStyle='#f5ce79';ctx.fillRect(x+10,y-19,3,7);ctx.fillRect(x+10,y-10,3,2);
+        }
+        if(a.species==='dog'&&a.dirV){
+            // Cão de frente (sul) ou de costas (norte), em blocos de pixels.
+            const c=a.coat,dark='#3b362c',wag=Math.floor(tick/12)%2,north=a.dirV==='n',cx=(a.w>>1)-9;
+            ctx.save();ctx.translate(x+cx,y);
+            ctx.fillStyle='rgba(34,45,27,.22)';ctx.fillRect(1,8,16,4);
+            if(north){
+                ctx.fillStyle=dark;ctx.fillRect(1,7+step,4,5-step);ctx.fillRect(13,7-step,4,5+step);
+                ctx.fillStyle=c;ctx.fillRect(1,-3,16,11);ctx.fillRect(3,-8,12,8);
+                ctx.fillStyle=dark;ctx.fillRect(0,-8,4,6);ctx.fillRect(14,-8,4,6);
+                ctx.fillStyle=c;ctx.fillRect(7,2,4,6+wag);ctx.fillStyle=dark;ctx.fillRect(7,7+wag,4,1);
+            }else{
+                ctx.fillStyle=c;ctx.fillRect(1,-5,16,11);ctx.fillRect(7,-8-wag,4,4);
+                ctx.fillStyle=dark;ctx.fillRect(3,9+step,4,3-step);ctx.fillRect(11,9-step,4,3+step);
+                ctx.fillStyle=c;ctx.fillRect(3,0,12,10);
+                ctx.fillStyle=dark;ctx.fillRect(0,0,4,6);ctx.fillRect(14,0,4,6);
+                ctx.fillStyle='#e6d4ad';ctx.fillRect(6,5,6,4);
+                ctx.fillStyle='#1e2821';ctx.fillRect(8,5,2,2);ctx.fillRect(5,2,2,2);ctx.fillRect(11,2,2,2);
+            }
+            ctx.restore();return;
         }
         ctx.save();ctx.translate(a.face<0?x+a.w:x,y);ctx.scale(a.face,1);
         ctx.fillStyle='rgba(34,45,27,.22)';ctx.fillRect(2,8,a.w-2,4);
@@ -24680,6 +24739,87 @@ const DOG_ENCOUNTER_CROP = [103,71,516,546];
 
 </script>
     <script>
+// O caramelo usa a trilha de passos do jogador para contornar obstáculos.
+const DogCompanion = {
+    dog: null,
+    trail: [],
+    retry: 0,
+    distance(a,b){return Math.hypot(b.x-a.x,b.y-a.y);},
+    position(){return {x:this.dog.x,y:this.dog.y-10};},
+    segmentIsFree(from,to){
+        const steps=Math.max(1,Math.ceil(this.distance(from,to)/3));
+        for(let i=1;i<=steps;i++){
+            if(!canMoveTo(from.x+(to.x-from.x)*i/steps,from.y+(to.y-from.y)*i/steps))return false;
+        }
+        return true;
+    },
+    join(from,to){
+        if(this.segmentIsFree(from,to))return [to];
+        // A busca local só é usada quando o cão não consegue chegar direto à trilha.
+        const step=6,limit=16;
+        const queue=[{...from,col:0,row:0,previous:null}],seen=new Set(['0,0']);
+        for(let i=0;i<queue.length;i++){
+            const point=queue[i];
+            if(this.distance(point,to)<=12&&this.segmentIsFree(point,to)){
+                const path=[to];
+                for(let p=point;p.previous;p=p.previous)path.push({x:p.x,y:p.y});
+                return path.reverse();
+            }
+            for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
+                const col=point.col+dx,row=point.row+dy,key=`${col},${row}`;
+                if(seen.has(key)||Math.abs(col)>limit||Math.abs(row)>limit)continue;
+                const next={x:from.x+col*step,y:from.y+row*step,col,row,previous:point};
+                if(!this.segmentIsFree(point,next))continue;
+                seen.add(key);queue.push(next);
+            }
+        }
+        return [];
+    },
+    start(dog){
+        if(this.dog===dog)return;
+        this.stop();
+        this.dog=dog;
+        this.trail=this.join(this.position(),{x:player.x,y:player.y});
+    },
+    stop(){
+        if(this.dog){
+            const dog=this.dog;
+            Object.assign(dog,{goalX:dog.x,goalY:dog.y,wait:120,moving:false});
+        }
+        this.dog=null;this.trail=[];this.retry=0;
+    },
+    update(dt,previousX,previousY){
+        const dog=this.dog;
+        if(!dog)return;
+        let current=this.position();
+        if(!this.trail.length){
+            this.retry-=dt;
+            if(this.retry>0)return;
+            this.trail=this.join(current,{x:player.x,y:player.y});
+            if(!this.trail.length){this.retry=24;return;}
+        }else{
+            // A ordem dos passos replica os testes de colisão do jogador em cada eixo.
+            if(previousX!==player.x)this.trail.push({x:player.x,y:previousY});
+            if(previousY!==player.y)this.trail.push({x:player.x,y:player.y});
+        }
+        let remaining=0,previous=current;
+        for(const point of this.trail){remaining+=this.distance(previous,point);previous=point;}
+        let budget=Math.min(4.2*dt,remaining-34);
+        while(budget>0&&this.trail.length){
+            const point=this.trail[0],distance=this.distance(current,point);
+            if(distance<.01){this.trail.shift();continue;}
+            const step=Math.min(budget,distance);
+            const next={x:current.x+(point.x-current.x)*step/distance,y:current.y+(point.y-current.y)*step/distance};
+            if(!canMoveTo(next.x,next.y)){this.trail=[];this.retry=24;return;}
+            if(Math.abs(next.x-current.x)>.01)dog.face=next.x>current.x?1:-1;
+            dog.x=next.x;dog.y=next.y+10;
+            dog.walk+=step/4.2;dog.moving=true;
+            current=next;budget-=step;
+            if(step===distance)this.trail.shift();
+        }
+    }
+};
+
 // Encontro amigável: arte pixel original, comandos por turno e nenhuma música.
 const DogEncounter = {
     active:false, phase:'closed', elapsed:0, selected:0, dog:null, effect:null,
@@ -24687,17 +24827,23 @@ const DogEncounter = {
     canvas:document.getElementById('encounterCanvas'),
     message:document.getElementById('encounter-message'),
     meter:document.getElementById('encounter-affection'),
+    meterValue:document.getElementById('encounter-affection-value'),
     get buttons(){return ['pet','food','leave'].map(id=>document.getElementById('encounter-'+id));},
     get reducedMotion(){return window.matchMedia('(prefers-reduced-motion: reduce)').matches;},
+    showAffection(){
+        const affection=this.dog.affection??20;
+        this.meter.value=affection;
+        this.meter.textContent=this.meterValue.textContent=affection+'%';
+    },
     open(dog){
         if(this.active||!dog||dog.species!=='dog'||!currentMap.isOutdoor||dialogState.active||!textModal.classList.contains('hidden'))return false;
         this.active=true;this.dog=dog;this.selected=0;this.effect=null;this.elapsed=0;
         RetroAudio.setExploring(false);
         this.phase=this.reducedMotion?'ready':'intro';
         releaseKeys();player.moving=false;dog.moving=false;dog.goalX=dog.x;dog.goalY=dog.y;
-        this.message.textContent='Você encontrou um caramelo!';
-        this.meter.value=dog.affection??20;
-        this.meter.textContent=this.meter.value+'%';
+        this.message.textContent=DogCompanion.dog===dog?'O caramelo está acompanhando você.':dog.affection===100?'O caramelo quer passear com você pelo campus.':'Você encontrou um caramelo!';
+        this.showAffection();
+        document.body.classList.add('dog-encounter-playing');
         this.panel.classList.remove('hidden');
         this.panel.classList.toggle('encounter-entering',this.phase==='intro');
         proximityPrompt.classList.add('hidden');
@@ -24711,6 +24857,8 @@ const DogEncounter = {
     close(){
         if(!this.active)return;
         this.dog.wait=120;this.dog.moving=false;this.dog.goalX=this.dog.x;this.dog.goalY=this.dog.y;
+        if(this.dog.affection===100)DogCompanion.start(this.dog);
+        document.body.classList.remove('dog-encounter-playing');
         this.active=false;this.phase='closed';this.effect=null;
         syncExplorationAudio();
         this.panel.classList.add('hidden');this.panel.classList.remove('encounter-entering');
@@ -24729,8 +24877,10 @@ const DogEncounter = {
         if(this.phase!=='ready')return;
         this.selected=index;this.elapsed=0;this.phase='reaction';this.effect=index===0?'pet':'food';
         this.dog.affection=Math.min(100,(this.dog.affection??20)+(index===0?20:30));
-        this.meter.value=this.dog.affection;this.meter.textContent=this.dog.affection+'%';
-        this.message.textContent=index===0
+        this.showAffection();
+        this.message.textContent=this.dog.affection===100
+            ? 'Afeição máxima! Ao sair, o caramelo vai acompanhar você até a entrada de um prédio.'
+            : index===0
             ? 'Você fez carinho! O caramelo abanou o rabo. Foi super eficaz!'
             : 'Você deu comida! O caramelo comeu feliz. Você ganhou um amigo!';
         this.syncButtons();RetroAudio.playInteract();this.draw();
@@ -24956,7 +25106,8 @@ let dialogState = {
 };
 
 // Jogador (hitbox enxuta de 24x24 para passar com folga pelas portas das salas)
-const campusStart = {x:704, y:1520};
+// Início no passeio em frente à portaria, junto à faixa de pedestres.
+const campusStart = {x:704, y:1458};
 const player = {
     ...campusStart,
     w: 24,
@@ -25293,6 +25444,7 @@ function updateProximity() {
     const py = player.y + player.h / 2;
 
     for (const obj of [...currentMap.interactables,...(currentMap.isOutdoor?CampusScene.actors.filter(a=>['student','dog','guard'].includes(a.species)):[])]) {
+        if(obj===DogCompanion.dog)continue;
         const dist = interactionDistance(obj, px, py);
         if (dist < minDist) {
             minDist = dist;
@@ -25307,6 +25459,9 @@ function updateProximity() {
         if (distance < minDist) { minDist=distance; nearestInteractable=info; }
     }
 
+    if(!nearestInteractable&&currentMap.isOutdoor&&DogCompanion.dog&&interactionDistance(DogCompanion.dog,px,py)<64){
+        nearestInteractable=DogCompanion.dog;
+    }
     if(!DogEncounter.active&&!dialogState.active&&nearestInteractable?.species==='dog'){
         proximityPrompt.textContent='[ESPAÇO / A] Fazer amizade com o caramelo';
         proximityPrompt.classList.remove('hidden');
@@ -25357,6 +25512,7 @@ function update() {
     player.moving=traveled>0;
     if(player.moving)player.animFrame+=frameScale;
     RetroAudio.updateFootsteps(traveled);
+    if(currentMap.isOutdoor)DogCompanion.update(frameScale,previousX,previousY);
 
     updateProximity();
 
@@ -25364,7 +25520,9 @@ function update() {
     for (const door of currentMap.doors) {
         if (rectsOverlap(player, door.activation || door)) {
             RetroAudio.playDoor();
-            currentMap = MAPS[door.targetMap];
+            const nextMap=MAPS[door.targetMap];
+            if(currentMap.isOutdoor&&!nextMap.isOutdoor)DogCompanion.stop();
+            currentMap = nextMap;
             player.x = door.spawnX;
             player.y = door.spawnY;
             roomIndicator.textContent = currentMap.name;
@@ -25686,12 +25844,12 @@ function drawMinimap() {
             targetMap:'predio_a3_2andar',spawnX:396,spawnY:658}],
         interactables:[
             {id:'laoc_mauro',x:76,y:66,w:112,h:78,type:'laoc_teacher',label:'PROF. MAURO',
-                staff:{shirt:'#496d56',skin:'#e5ba8f',hair:'#544539',phase:0}},
+                staff:{shirt:'#496d56',skin:'#e5ba8f',hair:'#aeaca6',phase:0}},
             {id:'laoc_gerardo',x:210,y:66,w:112,h:78,type:'laoc_teacher',label:'GERARDO',hideLabel:true,flag:'GQ',
                 staff:{shirt:'#bd8b4e',skin:'#986744',hair:'#29231f',phase:20}},
             // Conserva o identificador de visita/missão e os links da versão 64.
             {id:'a3_laoc',x:76,y:235,w:112,h:78,type:'laoc_teacher',label:'PROF. RICARDO',facing:'north',
-                staff:{shirt:'#3c6092',skin:'#e9bd93',hair:'#b3b9bc',phase:40}},
+                staff:{shirt:'#3c6092',skin:'#e9bd93',hair:'#8f6f38',phase:40}},
             {id:'laoc_bruno_aluno',x:604,y:230,w:110,h:78,type:'laoc_teacher',label:'ALUNO BRUNO',hideLabel:true,facing:'north',interactionSpan:64,
                 staff:{shirt:'#306c60',skin:'#dfad84',hair:'#392e28',phase:60}},
             {id:'laoc_fusion_station',x:450,y:240,w:112,h:62,type:'laoc_fusion',label:'FUSÃO DE FIBRA'},
@@ -25709,9 +25867,9 @@ function drawMinimap() {
         pages:['Bem-vindo ao LAOC! Sou o professor Mauro. Posso ajudar você a conhecer as ações de extensão e encontrar uma forma de participar.',
             'A extensão aproxima a universidade e a comunidade. Se você quer colaborar, compartilhar conhecimentos e aprender na prática, venha conversar comigo sobre os projetos e as possibilidades de ajudar!']};
     DIALOG_DATA.laoc_bruno_aluno = {zone:'LAOC · Interior do laboratório',speaker:'ALUNO BRUNO',tag:'TELECOM',
-        pages:['Olá Calouro, sou Bruno, discente da Telecom e sou responsável por esse jogo, está se achando? Se encontrar algum problema ou quiser deixar uma sugestão, me envie uma mensagem em unipampatelecom@gmail.com']};
+        pages:['Olá Calouro, sou Bruno, discente da Telecom, futuro presidente do Diretório Acadêmico e sou responsável por esse jogo, está se achando? Se encontrar algum problema ou quiser deixar uma sugestão, me envie uma mensagem em unipampatelecom@gmail.com']};
     DIALOG_DATA.laoc_fusion_station = {zone:'LAOC · Bancada de fibra óptica',speaker:'MÁQUINA DE FUSÃO',tag:'DESAFIO DE FIBRA',
-        pages:['Esta é a máquina de fusão de fibra óptica. Vamos emendar duas fibras? Segure para aquecer e solte na faixa verde.']};
+        pages:['Vamos emendar duas fibras. Primeiro, segure o botão para mover a ponta da direita. Solte quando ela alinhar com a ponta da esquerda. Depois, segure o mesmo botão para aquecer e solte na faixa verde.']};
     DIALOG_DATA.laoc_gerardo = {zone:'LAOC · Interior do laboratório',speaker:'GERARDO · GUINÉ EQUATORIAL',tag:'TELECOM · MESTRADO',
         pages:['Sou formado em Engenharia de Telecomunicações e agora sou aluno de mestrado.',
             'Vem fazer parte da minha tribo, calouro! Por aqui a gente estuda junto, compartilha ideias e ajuda quem está chegando. Puxa uma cadeira e vem conversar!']};
@@ -25867,9 +26025,9 @@ function drawMinimap() {
    kind:'door',accessDirection:'east',label:'Voltar ao A1 · 3º andar',targetMap:'predio_a1_3andar',spawnX:1064,spawnY:160}],
   interactables:[
    {id:'a1_3_coordenacao',x:244,y:84,w:112,h:78,type:'laoc_teacher',label:'Prof. Juner',
-    staff:{shirt:'#647e58',skin:'#e3b58e',hair:'#3e3733',phase:0}},
-   {id:'coordenacao_bruno',x:80,y:153,w:78,h:112,type:'laoc_teacher',label:'COORD. BRUNO',deskOrientation:'west',
-    staff:{shirt:'#3d6584',skin:'#e1b38d',hair:'#494335',phase:30}}
+    staff:{shirt:'#647e58',skin:'#c08a60',hair:'#3e3733',thin:true,phase:0}},
+   {id:'coordenacao_bruno',x:80,y:153,w:78,h:112,type:'laoc_teacher',label:'PROF. BRUNO',deskOrientation:'west',
+    staff:{shirt:'#3d6584',skin:'#e1b38d',hair:'#494335',thin:true,phase:30}}
   ],trees:[],passages:[],corridors:[],rooms:[],
   mapLabels:[],
   minimapLabels:[{x:224,y:165,text:'COORDENAÇÃO'}]
@@ -25905,7 +26063,7 @@ function drawMinimap() {
   // Corpo vertical e rosto de perfil olhando para o computador à direita.
   R(12,64,17,23,staff.shirt);R(23,65,7,11,staff.shirt);R(26,72,5,9,staff.shirt);
   R(18,61,7,6,staff.skin);R(14,49,15,15,staff.skin);R(28,55,4,4,staff.skin);
-  R(12,46,18,6,staff.hair);R(12,50,4,10,staff.hair);R(16,57,3,4,'#d5a17b');
+  if(staff.thin){R(14,47,15,3,staff.skin);R(13,46,9,2,staff.hair);R(12,50,3,9,staff.hair);R(19,48,2,1,staff.hair);R(24,48,2,1,staff.hair);}else{R(12,46,18,6,staff.hair);R(12,50,4,10,staff.hair);}R(16,57,3,4,'#d5a17b');
   R(25,53,2,2,'#25372e');R(27,61,3,1,'#6a4f3c');
   R(30,76+typing,12,4,staff.skin);R(37,75+typing,6,3,staff.skin);
   // Somente a placa acompanha a orientação da mesa.
@@ -25995,6 +26153,7 @@ function drawMinimap() {
  if(systems){systems.x=1016;systems.y=695;}
  Object.assign(DIALOG_DATA.cartaz_boas_vindas_2,{zone:'Área Externa — A2 - DTIC',speaker:'SISTEMAS INSTITUCIONAIS'});
  DIALOG_DATA.portaria_guarda.pages[2]='Siga a calçada até o A1 - Administrativo. Sua próxima parada é a Secretaria Acadêmica, no térreo, para fazer a matrícula. Depois, converse com a Coordenação na sala A1-328, no terceiro andar.';
+ DIALOG_DATA.portaria_guarda.pages.splice(3,0,'Nesta jornada você vai conquistar 5 selos, um em cada desafio dos laboratórios: LEMA, Telecom, LAOC, GAMA e GOMNDI. Com os 5 selos em mãos, volte à Secretaria para retirar seu diploma!');
 })();
 
 </script>
@@ -26011,7 +26170,7 @@ function drawMinimap() {
  DIALOG_DATA.guarda_campus={zone:'Área Externa — Campus Alegrete',speaker:'GUARDA DO CAMPUS',tag:'APOIO E SEGURANÇA',
   pages:['Olá! O ambiente do campus é seguro. Estou circulando por aqui para ajudar.',
    'Se precisar de alguma ajuda ou orientação, é só chamar. Pode contar comigo!']};
- CampusScene.isGuardFree=function(map,a,x,y){
+ CampusScene.isPedestrianFree=function(map,a,x,y){
   if(x<4||y<(map.minY||0)+4||x+a.w>map.width-4||y+a.h>(map.minY||0)+map.height-4)return false;
   const feet={x:x+5,y:y+a.h-11,w:a.w-10,h:10};
   return !map.buildings.some(b=>this.overlaps(feet,b,3))&&
@@ -26026,7 +26185,7 @@ function drawMinimap() {
   const dx=gx-a.x,dy=gy-a.y,distance=Math.hypot(dx,dy);
   if(distance<1){a.x=gx;a.y=gy;a.routeIndex=(a.routeIndex+1)%a.route.length;a.wait=24;return;}
   const step=Math.min(a.speed*dt,distance),nx=a.x+dx/distance*step,ny=a.y+dy/distance*step;
-  if(this.isGuardFree(map,a,nx,ny)){a.x=nx;a.y=ny;if(Math.abs(dx)>.1)a.face=dx<0?-1:1;a.walk+=dt;a.moving=true;}
+  if(this.isPedestrianFree(map,a,nx,ny)){a.x=nx;a.y=ny;if(Math.abs(dx)>.1)a.face=dx<0?-1:1;a.walk+=dt;a.moving=true;}
   else a.wait=20;
  };
  CampusScene.drawGuard=function(g,a,tick){
@@ -26304,16 +26463,16 @@ const BenchControls={
   const stage=document.createElement('div');stage.className='bench-stage';stage.append(scene);
   const panel=document.createElement('div');panel.className='bench-panel';body.append(stage,panel);
   const foot=document.createElement('footer');foot.className='bench-foot';
-  const tip=document.createElement('p');tip.className='bench-hint';tip.textContent=kind==='fiber'?'Setas: escolher · Segure A e solte no verde':'Setas: selecionar · A: acionar/segurar';
+  const tip=document.createElement('p');tip.className='bench-hint';tip.textContent=kind==='fiber'?'Setas: escolher · Segure A e solte no momento certo':'Setas: selecionar · A: acionar/segurar';
   box.replaceChildren(heading,body,foot,stash);
   const close=box.querySelector('#q-close');close.textContent='VOLTAR AO MAPA';
-  const selectors={antenna:['.ant-controls'],gama:['.gama-inputs'],spectrum:['.tele-waves','.tele-controls'],fiber:[]}[kind];
+  const selectors={antenna:['.ant-controls'],gama:['.gama-inputs'],spectrum:['.tele-waves','.tele-controls'],fiber:[],mev:['.mev-controls']}[kind];
   for(const selector of selectors)panel.append(box.querySelector(selector));
   if(kind==='gama')heading.append(box.querySelector('#gama-round'));
   if(kind==='spectrum')for(const id of ['sine','square','triangle']){const b=box.querySelector('#tele-'+id);b.textContent=b.textContent.replace(/^\d · /,'');}
-  const primary=box.querySelector({antenna:'#ant-lock',gama:'#gama-check',spectrum:'#tele-check',fiber:'#fz'}[kind]);
+  const primary=box.querySelector({antenna:'#ant-lock',gama:'#gama-check',spectrum:'#tele-check',fiber:'#fz',mev:'#mev-capture'}[kind]);
   const actions=document.createElement('div');actions.className='bench-actions';actions.append(primary,close);panel.append(actions);
-  const status=box.querySelector({antenna:'#ant-status',gama:'#gama-status',spectrum:'#tele-status',fiber:'#q-msg'}[kind]);
+  const status=box.querySelector({antenna:'#ant-status',gama:'#gama-status',spectrum:'#tele-status',fiber:'#q-msg',mev:'#q-msg'}[kind]);
   const message=box.querySelector('#q-msg');message.classList.add('bench-message');
   const info=document.createElement('p');info.className='bench-info';info.setAttribute('aria-live','polite');
   foot.append(info,message,tip);
@@ -26337,7 +26496,9 @@ const BenchControls={
     [['gama-a',0,0],['gama-b',1,0],['gama-c',2,0],['gama-check',1,1],['q-close',1,2]],
    spectrum:mobile?[['tele-sine',0,0],['tele-square',1.5,0],['tele-triangle',3,0],['tele-fminus',0,1,1],['tele-fplus',1,1,1],['tele-aminus',2,1,1],['tele-aplus',3,1,1],['tele-check',.5,2],['q-close',2.5,2]]:
     [['tele-sine',0,0],['tele-square',.5,0],['tele-triangle',1,0],['tele-fminus',0,1,1],['tele-fplus',1,1,1],['tele-aminus',0,2,1],['tele-aplus',1,2,1],['tele-check',.5,3],['q-close',.5,4]],
-   fiber:[['fz',0,0,0,true],['q-close',1,0]]
+   fiber:[['fz',0,0,0,true],['q-close',1,0]],
+   mev:[['mev-focus-minus',0,0,1],['mev-focus-plus',1,0,1],['mev-zoom',0,1],['mev-contrast',1,1],
+    ['mev-capture',mobile?0:.5,2],['q-close',mobile?1:.5,mobile?2:3]]
   }[this.view.kind];
   return map.map(([id,x,y,repeat,hold])=>({id,x,y,repeat,hold,button:this.view.box.querySelector('#'+id)}))
    .filter(o=>o.button&&(all||(!o.button.disabled&&!o.button.hidden)));
@@ -26452,13 +26613,19 @@ const BenchControls={
 const Quest=(()=>{
 const KEY='telecom-quest-save-v1';
 const MISSIONS=[
- ['portaria_guarda','campus_externo','Fale com o Diretor, na entrada do campus'],
- ['a1_secretaria','predio_a1_1andar','Faça sua matrícula na Secretaria Acadêmica (A1, térreo)'],
- ['coordenacao_bruno','coordenacao_interno','Ajuste sua matrícula com Bruno (Coordenação A1-328)'],
- ['a3_laoc','laoc_interno','Conheça o LAOC (A3, 2º andar)'],
- ['ru_balcao','restaurante_ru','Almoce no RU']];
-const SEALS={a3_lema:['LEMA','antena'],a3_lab_telecom:['Telecom','sinais'],a3_laoc:['LAOC','fusão'],a3_gama:['GAMA','circuitos']};
-const CHALLENGE={lema_server_rack:antenna,a3_lab_telecom:spectrum,laoc_fusion_station:fiber,a3_gama:gamaLogic};
+ ['portaria_guarda','Fale com o Diretor, na entrada do campus'],
+ ['a1_secretaria','Faça sua matrícula na Secretaria Acadêmica (A1, térreo)'],
+ ['coordenacao_bruno','Ajuste sua matrícula com Bruno (Coordenação A1-328)'],
+ ['a3_laoc','Conheça o LAOC (A3, 2º andar)'],
+ ['ru_balcao','Almoce no RU']];
+const SEALS={
+ a3_lema:{label:'LEMA',challenge:'antena',map:'lema_interno'},
+ a3_lab_telecom:{label:'Telecom',challenge:'sinais',map:'predio_a3_2andar'},
+ a3_laoc:{label:'LAOC',challenge:'fusão',map:'laoc_interno'},
+ a3_gama:{label:'GAMA',challenge:'circuitos',map:'gama_interno'},
+ a1_mev:{label:'GOMNDI',challenge:'microscopia',map:'predio_a1_1andar'}
+};
+const CHALLENGE={lema_server_rack:antenna,a3_lab_telecom:spectrum,laoc_fusion_station:fiber,a3_gama:gamaLogic,a1_mev:microscopy};
 let s={step:0,seals:[],found:[],map:null,x:0,y:0,name:'',journeyVersion:3,registered:false,directorMet:false,enrolledAt:null,diplomaIssued:false,diplomaDate:null,enrollmentAdjusted:null,adjustedAt:null,priscillaFound:false,priscillaAuthorized:false,priscillaCollected:false};
 try{
  const d=JSON.parse(localStorage.getItem(KEY));
@@ -26493,11 +26660,14 @@ document.getElementById('game-container').append(dlg);
 const panel=document.createElement('div');panel.id='quest-panel';
 document.querySelector('.map-key').after(panel);
 function render(){
- const m=MISSIONS[s.step],left=Object.keys(SEALS).filter(k=>!s.seals.includes(k)).map(k=>SEALS[k][0]);
- bar.textContent=m?`★ Missão ${s.step+1}/${MISSIONS.length+1}: ${m[2]}`:left.length?`★ Faltam os selos: ${left.join(', ')} (A3, 2º andar)`:s.diplomaIssued?'★ Jornada concluída! Diploma retirado na Secretaria.':'★ Última missão: volte à Secretaria para retirar seu diploma!';
- panel.innerHTML=`<h3>Jornada do calouro</h3><ol>${MISSIONS.map((q,i)=>`<li class="${i<s.step?'done':i===s.step?'now':''}">${i<s.step?'✓ ':''}${q[2]}</li>`).join('')}
+ const m=MISSIONS[s.step];
+ const missing=Object.keys(SEALS).filter(k=>!s.seals.includes(k));
+ const next=SEALS[missing[0]];
+ const site=next?.map==='predio_a1_1andar'?'Microscopia (A1, térreo)':'A3, 2º andar';
+ bar.textContent=m?`★ Missão ${s.step+1}/${MISSIONS.length+1}: ${m[1]}`:next?`★ Próximo selo: ${next.label} · ${site}`:s.diplomaIssued?'★ Jornada concluída! Diploma retirado na Secretaria.':'★ Última missão: volte à Secretaria para retirar seu diploma!';
+ panel.innerHTML=`<h3>Jornada do calouro</h3><ol>${MISSIONS.map((q,i)=>`<li class="${i<s.step?'done':i===s.step?'now':''}">${i<s.step?'✓ ':''}${q[1]}</li>`).join('')}
  <li class="${s.diplomaIssued?'done':complete()?'now':''}">${s.diplomaIssued?'✓ ':''}Retire seu diploma na Secretaria</li></ol>
- <h3>Selos</h3><div class="seals">${Object.entries(SEALS).map(([k,v])=>`<span class="${s.seals.includes(k)?'on':''}">${s.seals.includes(k)?'★':'☆'} ${v[0]}<br>desafio: ${v[1]}</span>`).join('')}</div>
+ <h3>Selos</h3><div class="seals">${Object.entries(SEALS).map(([k,v])=>`<span class="${s.seals.includes(k)?'on':''}">${s.seals.includes(k)?'★':'☆'} ${v.label}<br>desafio: ${v.challenge}</span>`).join('')}</div>
  <button class="retro-btn btn-accent" id="q-cert" ${s.diplomaIssued?'':'disabled'}>${s.diplomaIssued?'Ver diploma':'Diploma: retire na Secretaria'}</button><button class="retro-btn" id="q-reset">Recomeçar</button>`;
  panel.querySelector('#q-cert').onclick=()=>certificate();
  panel.querySelector('#q-reset').onclick=askReset;
@@ -26506,7 +26676,7 @@ function open(title,html,embedded=false){
  box.classList.toggle('diploma-screen',embedded);
  if(embedded)box.setAttribute('autofocus','');else box.removeAttribute('autofocus');
  BenchControls.clear();releaseKeys();fusionKey=null;box.classList.remove('full','bench');box.innerHTML=`<h2 id="q-title">${title}</h2>${html}<p id="q-msg" aria-live="polite"></p><button class="retro-btn" id="q-close">Fechar</button>`;
- box.querySelector('#q-close').onclick=()=>box.close();const mini=/id="(?:ant-scene|gama-scene|tele-scene|fz)"/.test(html);if(mini)box.classList.add('bench');if(!box.open){if(mini||embedded)box.show();else box.showModal();}
+ box.querySelector('#q-close').onclick=()=>box.close();const mini=/id="(?:ant-scene|gama-scene|tele-scene|mev-scene|fz)"/.test(html);if(mini)box.classList.add('bench');if(!box.open){if(mini||embedded)box.show();else box.showModal();}
 }
 box.addEventListener('close',()=>{fusionKey=null;releaseKeys();canvas.focus({preventScroll:true});});
 const $=q=>box.querySelector(q), say=t=>$('#q-msg').textContent=t;
@@ -26516,6 +26686,7 @@ function askReset(){
   {id:'reset-yes',label:'SIM, RECOMEÇAR',action:()=>{
   if(dialogState.active){talking=null;_close();}
   Object.assign(s,{step:0,seals:[],found:[],name:'',journeyVersion:3,registered:false,directorMet:false,enrolledAt:null,diplomaIssued:false,diplomaDate:null,enrollmentAdjusted:false,adjustedAt:null,priscillaFound:false,priscillaAuthorized:false,priscillaCollected:false});closePriscilla();discoveries.clear();
+  DogCompanion.stop();
   currentMap=MAPS.campus_externo;Object.assign(player,campusStart,{dir:'up'});nearestInteractable=null;
   document.getElementById('mate-box')?.classList.add('hidden');outdoorZone='';refreshLocation();updateCamera();updateDiscovery();save();render();scrollTo(0,0);
  }},
@@ -26524,8 +26695,124 @@ function askReset(){
 }
 function award(id){
  if(!s.registered){say('Faça sua matrícula na Secretaria para iniciar a jornada.');return;}
+ if(!s.enrollmentAdjusted){say('Faça primeiro o ajuste de matrícula com o professor Bruno.');return;}
  if(!s.seals.includes(id)){s.seals.push(id);save();render();}
- say(`Selo ${SEALS[id][0]} conquistado! ★`+(complete()?' Todos os desafios concluídos! Volte à Secretaria para retirar seu diploma.':''));
+ say(`Selo ${SEALS[id].label} conquistado! ★`+(complete()?' Todos os desafios concluídos! Volte à Secretaria para retirar seu diploma.':''));
+}
+
+function microscopy(){
+ const magnifications = [100, 250, 500, 1000];
+ const contrasts = ['BAIXO', 'MÉDIO', 'ALTO'];
+ const bestFocus = 6 + Math.floor(Math.random() * 3);
+ let magnification = 0;
+ let contrast = 0;
+ let focus = 2;
+ let captured = false;
+
+ open('GOMNDI · MICROSCOPIA', `
+  <canvas id="mev-scene" width="360" height="248" aria-label="Simulação em pixel art da imagem da amostra no MEV."></canvas>
+  <div class="mev-controls">
+   <button type="button" class="retro-btn" id="mev-focus-minus" aria-label="Reduzir foco">− Foco</button>
+   <button type="button" class="retro-btn" id="mev-focus-plus" aria-label="Aumentar foco">+ Foco</button>
+   <button type="button" class="retro-btn" id="mev-zoom">Ampliação</button>
+   <button type="button" class="retro-btn" id="mev-contrast">Contraste</button>
+  </div>
+  <button type="button" class="retro-btn btn-accent" id="mev-capture">CAPTURAR IMAGEM</button>`);
+
+ const scene = $('#mev-scene');
+ const g = scene.getContext('2d');
+ const capture = $('#mev-capture');
+ const controls = ['#mev-focus-minus', '#mev-focus-plus', '#mev-zoom', '#mev-contrast'];
+ const width = 160;
+ const height = 78;
+ const sample = document.createElement('canvas');
+ sample.width = width;
+ sample.height = height;
+ const sampleContext = sample.getContext('2d');
+ const pixels = sampleContext.createImageData(width, height);
+
+ // Imagem sintética de um compósito poroso, em níveis de cinza.
+ const pores = [
+  [-31,-16,6,3],[-15,2,4,2],[-6,-10,7,4],[9,-4,3,2],[15,9,8,4],[29,-13,5,4],
+  [40,3,5,3],[-31,15,8,4],[8,21,4,3],[-12,20,5,2],[2,4,2,2],[-43,2,4,4]
+ ];
+ function shade(x, y) {
+  const grain = Math.sin(x * 1.8 + y * .7) * Math.sin(y * 2.3 - x * .4);
+  const texture = Math.sin(x * .31 + y * .21) * Math.cos(y * .7) * 17;
+  let tone = 145 + texture + 20 * grain + 8 * Math.sin(x * .89 - y * .52);
+  for (const [cx, cy, rx, ry] of pores) {
+   const distance = Math.hypot((x - cx) / rx, (y - cy) / ry);
+   if (distance < .94) tone = Math.min(tone, 38 + distance * 38 + grain * 10);
+   else if (distance < 1.22) tone += 58 * (1.22 - distance) / .28;
+  }
+  return tone;
+ }
+
+ const quality = () => Math.max(10, 100 - 17 * Math.abs(focus - bestFocus));
+ const fill = (x, y, w, h, color) => {g.fillStyle = color; g.fillRect(x, y, w, h);};
+ function text(value, x, y, size, color = '#e6f0e8', align = 'left') {
+  g.fillStyle = color;
+  g.font = `bold ${size}px monospace`;
+  g.textAlign = align;
+  g.fillText(value, x, y);
+ }
+ function draw() {
+  const magnificationValue = magnifications[magnification];
+  const scale = [1.75, .94, .55, .30][magnification];
+  const blur = Math.abs(focus - bestFocus) * .85;
+  const gain = [.50, 1, 1.8][contrast];
+  for (let row = 0; row < height; row++) for (let col = 0; col < width; col++) {
+   const x = (col - width / 2) * scale;
+   const y = (row - height / 2) * scale;
+   const tone = blur ? (shade(x, y) + shade(x - blur, y) + shade(x + blur, y) + shade(x, y - blur) + shade(x, y + blur)) / 5 : shade(x, y);
+   const value = Math.max(0, Math.min(255, 128 + (tone - 128) * gain + (contrast === 2 ? 20 : 0)));
+   const index = (row * width + col) * 4;
+   pixels.data[index] = pixels.data[index + 1] = pixels.data[index + 2] = value;
+   pixels.data[index + 3] = 255;
+  }
+  sampleContext.putImageData(pixels, 0, 0);
+  g.imageSmoothingEnabled = false;
+  fill(0, 0, 360, 248, '#142b30');
+  fill(6, 6, 348, 236, '#345450');
+  fill(12, 12, 336, 224, '#112322');
+  text('MEV / COMPÓSITO POROSO', 20, 29, 13);
+  text(captured ? 'CAPTURADA' : 'AO VIVO', 340, 29, 10, '#a2e5b2', 'right');
+  g.drawImage(sample, 20, 38, 320, 156);
+  fill(20, 174, 68, 20, '#172321');
+  text(`${magnificationValue}×`, 28, 188, 12, '#faf5df');
+  text('FOCO', 20, 212, 11);
+  fill(57, 203, 111, 10, '#304c44');
+  fill(58, 204, Math.round(109 * quality() / 100), 8, quality() === 100 ? '#80e3a1' : '#eed092');
+  text(`${quality()}%`, 174, 212, 10);
+  text(`CONTRASTE ${contrasts[contrast]}`, 340, 212, 11, '#e6f0e8', 'right');
+  text('SIMULAÇÃO · META: 500× E POROS NÍTIDOS', 180, 229, 10, '#a9c8bb', 'center');
+ }
+ function adjust(change) {
+  change();
+  say('');
+  draw();
+  RetroAudio.playInteract();
+ }
+ $(controls[0]).onclick = () => adjust(() => {focus = Math.max(0, focus - 1);});
+ $(controls[1]).onclick = () => adjust(() => {focus = Math.min(10, focus + 1);});
+ $(controls[2]).onclick = () => adjust(() => {magnification = (magnification + 1) % magnifications.length;});
+ $(controls[3]).onclick = () => adjust(() => {contrast = (contrast + 1) % contrasts.length;});
+ capture.onclick = () => {
+  if (captured) return;
+  if (magnifications[magnification] !== 500) {say('Selecione 500× para enquadrar a região de interesse.'); return;}
+  if (contrast !== 1) {say(contrast === 0 ? 'Aumente o contraste para distinguir os poros.' : 'Reduza o contraste para recuperar detalhes nas regiões claras.'); return;}
+  if (focus !== bestFocus) {say('Ajuste o foco até 100% de nitidez.'); return;}
+  captured = true;
+  capture.disabled = true;
+  capture.textContent = 'IMAGEM CAPTURADA ★';
+  for (const selector of controls) $(selector).disabled = true;
+  draw();
+  RetroAudio.playDoor();
+  award('a1_mev');
+  BenchControls.sync(true);
+ };
+ draw();
+ BenchControls.attach('mev', {scene: '#mev-scene', info: () => `Meta: 500× · contraste médio · foco nítido. Atual: ${magnifications[magnification]}×, contraste ${contrasts[contrast].toLowerCase()}, foco ${quality()}%.`});
 }
 
 function antenna(){
@@ -26854,12 +27141,14 @@ function spectrum(){
 let fusionKey=null;
 function fiber(){
  box.oninput=null;
- open('LAOC · MÁQUINA DE FUSÃO',`<p class="fz-help">Segure o botão (ou ESPAÇO) para aquecer as fibras. Solte quando o ponteiro estiver na faixa verde.</p>
- <canvas width="320" height="180" aria-label="Duas fibras entre os eletrodos da máquina de fusão, com medidor de calor"></canvas>
- <button class="fz-btn" id="fz">SEGURAR · FUNDIR</button>`);
+ open('LAOC · MÁQUINA DE FUSÃO',`<p class="fz-help">Alinhe as pontas e depois funda as fibras com o mesmo botão.</p>
+ <canvas width="320" height="180" aria-label="Duas fibras entre os eletrodos da máquina, com guia de alinhamento e medidor de calor"></canvas>
+ <button type="button" class="fz-btn" id="fz">SEGURAR · ALINHAR</button>`);
  box.classList.add('full');
  const c=$('canvas'),g=c.getContext('2d'),btn=$('#fz');
- let heat=0,state='ready',last=0,frame=0,raf=0;
+ let heat=0,state='align',last=0,frame=0,raf=0,pointerId=null;
+ let offset=12,direction=-1;
+ const isAligned=()=>Math.abs(Math.round(offset))<=2;
  const R=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)};
  const T=(t,x,y,col,size=8)=>{g.font=`${size}px "Press Start 2P",monospace`;g.textAlign='center';g.fillStyle='#10131c';g.fillText(t,x+1,y+1);g.fillStyle=col;g.fillText(t,x,y)};
  function draw(){
@@ -26868,9 +27157,10 @@ function fiber(){
   const broken=state==='broken',fused=state==='fused',gap=fused||broken?0:Math.max(2,12-heat/6);
   for(const [x,w,dir] of [[30,130-gap/2,-1],[160+gap/2,130-gap/2,1]]){
    const edge=broken?10*-dir:0,x0=dir<0?x:x-edge, ww=w-Math.abs(edge);
-   R(x0,70,ww,8,'#7fd4ff');R(x0,70,ww,2,'#e5f8ff');R(x0,76,ww,2,'#3b8fc2');
-   R(dir<0?30:220,68,70,12,'#f2b93b');R(dir<0?30:220,68,70,2,'#ffe08a');
-   R(dir<0?58:236,60,26,28,'#5d6580');R(dir<0?58:236,60,26,4,'#9aa3c0');
+   const dy=dir>0?Math.round(offset):0;
+   R(x0,70+dy,ww,8,'#7fd4ff');R(x0,70+dy,ww,2,'#e5f8ff');R(x0,76+dy,ww,2,'#3b8fc2');
+   R(dir<0?30:220,68+dy,70,12,'#f2b93b');R(dir<0?30:220,68+dy,70,2,'#ffe08a');
+   R(dir<0?58:236,60+dy,26,28,'#5d6580');R(dir<0?58:236,60+dy,26,4,'#9aa3c0');
   }
   for(const [y,d] of [[36,1],[112,-1]]){for(let k=0;k<5;k++)R(150+k*2,y+d*k*4-(d<0?4:0),20-k*4,4,'#d9dde8');}
   if(state==='heating'){
@@ -26881,33 +27171,117 @@ function fiber(){
    for(let k=0;k<6;k++){const x=(frame*3+k*48)%260+30;R(x,73,8,2,'#ff3d5a')}}
   if(broken)for(const [x,y,col] of [[150,60,'#7fd4ff'],[168,84,'#7fd4ff'],[158,94,'#e5f8ff'],[172,56,'#ff9d3b'],[146,88,'#ff5a47']])R(x,y,5,4,col);
   T('FUSIONADORA LAOC',160,14,'#ffdb65');
+  if(state==='align'||state==='aligning'){
+   const aligned=isAligned(),color=aligned?'#7dffa8':'#ffdb65';
+   for(let x=155;x<166;x+=4)R(x,73,2,2,color);
+   for(const [x,sign] of [[179,-1],[191,1]]){
+    R(x-1,46,3,10,color);
+    for(let i=0;i<4;i++)R(x-i,51+sign*(4-i),2*i+1,1,color);
+   }
+   // Indicador da altura da ponta direita; o centro coincide com a ponta fixa.
+   R(79,136,162,16,'#10131c');R(81,138,158,12,'#405663');R(147,138,26,12,'#34c06a');
+   R(159+offset*5,133,3,22,'#ffffff');
+   T('ALINHAR AS PONTAS',160,164,'#d9dde8');
+   T(aligned&&state==='aligning'?'SOLTE AGORA':'SEGURE PARA MOVER',160,177,color);
+   return;
+  }
   R(38,136,244,16,'#10131c');R(40,138,144,12,'#3b6fd0');R(184,138,53,12,'#34c06a');R(237,138,43,12,'#d4533f');
   R(40,138,Math.min(240,heat*2.4),4,'#ffffff');const px=40+Math.min(100,heat)*2.4;R(px-2,133,4,22,'#ffffff');
   T('FRIO',100,164,'#8fb4ff');T('FUSÃO',210,164,'#7dffa8');T('QUEBRA',266,164,'#ff8d7d');
   const msg={ready:['PRONTA','#ffffff'],heating:['AQUECENDO...','#ffdb65'],cold:['NÃO FUNDIU!','#8fb4ff'],fused:['FUSÃO OK! 0,02 dB','#7dffa8'],broken:['CREC! QUEBROU!','#ff8d7d']}[state];
   T(msg[0],160,177,msg[1]);
  }
- function end(){
-  if(state!=='heating')return;
-  state=heat<60?'cold':heat<=82?'fused':'broken';btn.classList.remove('down');
-  if(state==='fused'){RetroAudio.playDoor();btn.textContent='FIBRA EMENDADA ★';btn.disabled=true;award('a3_laoc');}
-  else{RetroAudio.playTone(state==='broken'?110:220,.25,'square',.06);btn.textContent='TENTAR DE NOVO';say(state==='cold'?'Soltou cedo: faltou calor para fundir o vidro.':'Calor demais: a fibra quebrou. Solte um pouco antes.');}
+ function refreshButton(){
+  btn.classList.toggle('down',state==='aligning'||state==='heating');
+  btn.textContent={
+   align:'SEGURAR · ALINHAR',aligning:'SOLTE AO ALINHAR',ready:'SEGURAR · FUNDIR',
+   heating:'SOLTE NO VERDE',cold:'SEGURAR · TENTAR DE NOVO',broken:'SEGURAR · TENTAR DE NOVO',fused:'FIBRA EMENDADA ★'
+  }[state];
+ }
+ function finishHeat(){
+  state=heat<60?'cold':heat<=82?'fused':'broken';
+  refreshButton();
+  if(state==='fused'){
+   RetroAudio.playDoor();btn.disabled=true;award('a3_laoc');
+  }else{
+   RetroAudio.playTone(state==='broken'?110:220,.25,'square',.06);
+   say(state==='cold'?'Soltou cedo: faltou calor para fundir o vidro.':'Calor demais: a fibra quebrou. Solte um pouco antes.');
+  }
+ }
+ function release(){
+  if(state==='aligning'){
+   if(isAligned()){
+    offset=0;state='ready';
+    RetroAudio.playInteract();
+    say('Pontas alinhadas! Segure o mesmo botão para fundir e solte na faixa verde.');
+   }else{
+    state='align';
+    say('As pontas ainda estão em alturas diferentes. Segure novamente e solte quando coincidirem.');
+   }
+   refreshButton();
+  }else if(state==='heating'){
+   finishHeat();
+  }
+  draw();
  }
  function start(){
-  if(state==='heating'||state==='fused')return;
-  heat=0;state='heating';say('');btn.textContent='SOLTE NO VERDE';btn.classList.add('down');
+  if(state==='aligning'||state==='heating'||state==='fused')return false;
+  if(state==='align')state='aligning';
+  else{heat=0;state='heating';}
+  say('');refreshButton();draw();
+  return true;
  }
- function loop(t){
-  if(!box.open||!c.isConnected){fusionKey=null;return;}
-  const dt=last?Math.min(.05,(t-last)/1000):0;last=t;frame++;
-  if(state==='heating'){heat+=dt*34;if(heat>=100){heat=100;end();}else if(frame%8===0)RetroAudio.playTone(200+heat*6,.05,'square',.025);}
+ function cancel(){
+  pointerId=null;
+  if(state==='aligning')state='align';
+  else if(state==='heating'){heat=0;state='ready';}
+  else return;
+  refreshButton();draw();
+ }
+ function loop(now){
+  if(!box.open||!c.isConnected)return;
+  const dt=last?Math.min(.05,(now-last)/1000):0;last=now;frame++;
+  if(state==='aligning'){
+   offset+=direction*18*dt;
+   if(offset>14){offset=28-offset;direction=-1;}
+   else if(offset< -14){offset=-28-offset;direction=1;}
+  }else if(state==='heating'){
+   heat+=dt*34;
+   if(heat>=100){heat=100;finishHeat();}
+   else if(frame%8===0)RetroAudio.playTone(200+heat*6,.05,'square',.025);
+  }
   draw();raf=requestAnimationFrame(loop);
  }
- btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);start();};
- btn.onpointerup=btn.onpointercancel=btn.onlostpointercapture=end;
+ btn.onpointerdown=e=>{
+  if(e.button!==0||pointerId!==null||!start())return;
+  e.preventDefault();pointerId=e.pointerId;btn.setPointerCapture(e.pointerId);
+ };
+ btn.onpointerup=e=>{
+  if(e.pointerId!==pointerId)return;
+  pointerId=null;release();
+ };
+ btn.onpointercancel=btn.onlostpointercapture=e=>{
+  if(e.pointerId===pointerId)cancel();
+ };
  btn.oncontextmenu=e=>e.preventDefault();
- fusionKey=e=>{if(e.code!=='Space'&&e.code!=='Enter')return;e.preventDefault();if(e.type==='keyup')end();else if(!e.repeat)start();};
- raf=requestAnimationFrame(loop);BenchControls.attach('fiber',{scene:'canvas',key:fusionKey,info:()=>state==='fused'?'Fibra emendada! Volte ao mapa com A.':'Segure A para aquecer. Solte quando o ponteiro entrar na faixa verde.',cancel:()=>{if(state==='heating'){heat=0;state='ready';btn.classList.remove('down');btn.textContent='SEGURAR · FUNDIR';draw();}}});
+ fusionKey=e=>{
+  if(e.code!=='Space'&&e.code!=='Enter')return;
+  e.preventDefault();
+  if(pointerId!==null)return;
+  if(e.type==='keyup')release();
+  else if(!e.repeat)start();
+ };
+ box.addEventListener('close',()=>cancelAnimationFrame(raf),{once:true});
+ BenchControls.attach('fiber',{
+  scene:'canvas',key:fusionKey,cancel,
+  info:()=>{
+   if(state==='fused')return 'Fibra emendada! Volte ao mapa com A.';
+   if(state==='aligning')return isAligned()?'Pontas alinhadas. Solte agora!':'Solte quando as duas pontas estiverem na mesma altura.';
+   if(state==='align')return 'Segure o botão para mover a fibra da direita e solte quando as pontas coincidirem.';
+   return 'Segure o botão para aquecer. Solte quando o ponteiro entrar na faixa verde.';
+  }
+ });
+ draw();raf=requestAnimationFrame(loop);
 }
 
 // Cenas de diálogo do segredo do LAOC, integradas ao mapa e ao direcional.
@@ -26982,7 +27356,7 @@ function drawPriscillaScene(stage){
  if(stage.startsWith('aluna')){const ag=priscillaBox.querySelector('canvas').getContext('2d');ag.imageSmoothingEnabled=false;drawAlunaScene(ag,stage);return;}
  if(stage==='diploma'){
   const c=priscillaBox.querySelector('canvas');c.width=480;c.height=336;
-  c.setAttribute('aria-label','Diploma em pixel art do Telecom Quest, com nome do calouro e os selos dos quatro laboratórios.');
+  c.setAttribute('aria-label', 'Diploma em pixel art do Telecom Quest com os selos conquistados: '+diplomaSeals().join(', ')+'.');
   const dg=c.getContext('2d');dg.imageSmoothingEnabled=false;drawDiploma(dg,s.name,s.diplomaDate);return;
  }
  const g=priscillaBox.querySelector('canvas').getContext('2d');g.imageSmoothingEnabled=false;
@@ -27167,6 +27541,7 @@ function drawAcademicScene(g,stage){
 }
 function enrollment(){
  if(s.registered)return;
+ if(!s.directorMet){showPriscilla('enrollment-gate','PRIMEIRO, O DIRETOR','Antes da matrícula, converse com o Diretor Gustavo na entrada do campus. Depois, volte à Secretaria Acadêmica, no térreo do A1 - Administrativo.',[{id:'academic-close',label:'ENTENDI ▶',action:closePriscilla}]);return;}
  showPriscilla('enrollment','SECRETARIA - MATRÍCULA','Bem-vindo ao Telecom Quest! Digite seu nome e confirme sua matrícula para iniciar a jornada pelo campus.',[
   {id:'enrollment-confirm',label:'FAZER MATRÍCULA',action:()=>{
    if(s.registered)return;
@@ -27174,7 +27549,7 @@ function enrollment(){
    if(!name){input.setAttribute('aria-invalid','true');priscillaBox.querySelector('#priscilla-message').textContent='Digite seu nome antes de confirmar a matrícula.';selectPriscilla(0);return;}
    s.name=name;s.registered=true;s.enrolledAt=new Date().toISOString();s.step=s.directorMet?2:0;
    save();render();RetroAudio.playDoor();
-   showPriscilla('enrollment-done','MATRÍCULA CONFIRMADA',`${s.name}, sua matrícula está confirmada! ${s.directorMet?'Siga as missões, conquiste os quatro selos e volte à Secretaria para retirar seu diploma.':'Converse agora com o Diretor na entrada do campus para continuar a jornada.'}`,[
+   showPriscilla('enrollment-done','MATRÍCULA CONFIRMADA',`${s.name}, sua matrícula está confirmada! ${s.directorMet?'Siga as missões, conquiste os cinco selos e volte à Secretaria para retirar seu diploma.':'Converse agora com o Diretor na entrada do campus para continuar a jornada.'}`,[
     {id:'enrollment-start',label:'INICIAR JORNADA ▶',action:closePriscilla}]);
   }},
   {id:'enrollment-cancel',label:'AGORA NÃO',action:closePriscilla}
@@ -27232,6 +27607,7 @@ function diplomaText(g,text,cx,y,scale,color){
   x+=6*scale;
  }
 }
+const diplomaSeals = () => Object.entries(SEALS).filter(([id]) => s.seals.includes(id)).map(([, seal]) => seal.label);
 function drawDiploma(g,name,date){
  const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  const T=(t,y,z=1,c='#224b39')=>diplomaText(g,t,240,y,z,c);
@@ -27255,12 +27631,14 @@ function drawDiploma(g,name,date){
  R(65,163,350,1,'#c8ac68');
  T('CONCLUIU A JORNADA DO CALOURO',178);
  T('EXPLOROU O CAMPUS E VENCEU OS DESAFIOS',192);
- ['LEMA','TELECOM','LAOC','GAMA'].forEach((lab,i)=>{
-  const x=90+i*100;
+ const seals=diplomaSeals();
+ const spacing=seals.length===5?82:100;
+ seals.forEach((lab,i)=>{
+  const x=240+(i-(seals.length-1)/2)*spacing;
   R(x-20,213,40,38,'#c8ac68');R(x-17,216,34,32,'#28583e');
-  // Estrela em blocos: os quatro selos dos desafios do campus.
+  // Estrela em blocos para cada selo conquistado.
   for(const [xx,yy,w,h] of [[-2,0,4,5],[-9,5,18,4],[-6,9,12,5],[-8,14,5,5],[3,14,5,5],[-3,12,6,4]])R(x+xx,222+yy,w,h,'#f0d57e');
-  diplomaText(g,lab,x,259,1,'#224b39');
+  diplomaText(g,lab.toUpperCase(),x,259,1,'#224b39');
  });
  T('RETIRADO NA SECRETARIA - '+date,287);T('DIPLOMA DO JOGO TELECOM QUEST',304,1,'#55725c');
 }
@@ -27296,7 +27674,7 @@ function secretariaStatus(){
 }
 
 // Ligações com o jogo
-const _open=openDialog,_close=closeDialog,_draw=draw,_update=update;
+const _open=openDialog,_close=closeDialog,_update=update;
 let talking=null;
 const mauroBasePages=[...DIALOG_DATA.laoc_mauro.pages];
 openDialog=data=>{
@@ -27321,11 +27699,12 @@ openDialog=data=>{
   data.pages=['Bem-vindo de volta, '+(s.name||'calouro')+'! Seu ajuste de matrícula já está confirmado. Pode contar com a Coordenação para orientações sobre o curso e sua trajetória acadêmica.'];
  }
  if(data===DIALOG_DATA.a1_secretaria){
-  data.tag=!s.registered?'MATRÍCULA':complete()?'DIPLOMA':'SECRETARIA';
+  data.tag=!s.registered?'MATRÍCULA':complete()||s.diplomaIssued?'DIPLOMA':'SECRETARIA';
   data.pages=!s.registered?
-   ['Bem-vindo à Secretaria Acadêmica! Vamos fazer sua matrícula no Telecom Quest.','Vamos registrar seu nome. Depois, explore o campus, cumpra as missões e conquiste os quatro selos dos laboratórios. Ao terminar, volte aqui para retirar seu diploma.']:
-   complete()?[s.diplomaIssued?'Bem-vindo de volta, '+(s.name||'calouro')+'! Seu diploma já foi entregue. Podemos abrir outra via para você.':'Parabéns, '+(s.name||'calouro')+'! Você concluiu as missões e os desafios do campus. Seu diploma do Telecom Quest está pronto para retirada.']:
-   ['Sua matrícula no Telecom Quest está ativa, '+(s.name||'calouro')+'! Siga as missões e conquiste os quatro selos dos laboratórios.','Quando concluir todas as tarefas, volte à Secretaria. Seu diploma será entregue aqui!'];
+   ['Bem-vindo à Secretaria Acadêmica! Vamos fazer sua matrícula no Telecom Quest.','Vamos registrar seu nome. Depois, explore o campus, cumpra as missões e conquiste os cinco selos dos laboratórios. Ao terminar, volte aqui para retirar seu diploma.']:
+   s.diplomaIssued?['Bem-vindo de volta, '+(s.name||'calouro')+'! Podemos abrir outra via do seu diploma.'+(s.seals.includes('a1_mev')?'':' Complete o desafio do MEV na sala de Microscopia para acrescentar o selo GOMNDI.')]:
+   complete()?['Parabéns, '+(s.name||'calouro')+'! Você concluiu as missões e os desafios do campus. Seu diploma do Telecom Quest está pronto para retirada.']:
+   ['Sua matrícula no Telecom Quest está ativa, '+(s.name||'calouro')+'! Siga as missões e conquiste os cinco selos dos laboratórios.','Quando concluir todas as tarefas, volte à Secretaria. Seu diploma será entregue aqui!'];
  }
  document.getElementById('mate-box')?.classList.add('hidden');talking=Object.keys(DIALOG_DATA).find(k=>DIALOG_DATA[k]===data);_open(data);document.getElementById('dialog-text').scrollTop=0;
 };
@@ -27348,7 +27727,7 @@ closeDialog=()=>{
  }
  if(id==='a1_secretaria'){
   if(!s.registered){enrollment();return;}
-  if(complete()){certificate(true);return;}
+  if(complete()||s.diplomaIssued){certificate(true);return;}
   save();render();secretariaStatus();return;
  }
  if(id==='coordenacao_bruno'){
@@ -27358,10 +27737,11 @@ closeDialog=()=>{
  if(s.registered&&MISSIONS[s.step]?.[0]===id){s.step++;save();render();}
  if(s.registered&&s.step===2&&s.enrollmentAdjusted){s.step=3;save();render();}
  if(CHALLENGE[id]){
-  if(!s.registered){showPriscilla('enrollment-gate','PRIMEIRO, SUA MATRÍCULA','Antes dos desafios, faça sua matrícula na Secretaria Acadêmica, no térreo do A1 - Administrativo. Siga as setas amarelas até lá.',[{id:'academic-close',label:'ENTENDI ▶',action:closePriscilla}]);return;}
+  if(!s.registered){showPriscilla('enrollment-gate','PRIMEIRO, SUA MATRÍCULA','Antes dos desafios, faça sua matrícula na Secretaria Acadêmica, no térreo do A1 - Administrativo.',[{id:'academic-close',label:'ENTENDI ▶',action:closePriscilla}]);return;}
+  if(!s.enrollmentAdjusted){showPriscilla('enrollment-gate','PRIMEIRO, O AJUSTE DE MATRÍCULA','Antes dos desafios, faça o ajuste de matrícula com o professor Bruno, na Coordenação (A1-328, 3º andar do A1 - Administrativo).',[{id:'academic-close',label:'ENTENDI ▶',action:closePriscilla}]);return;}
   CHALLENGE[id]();
  }
- else if(s.registered&&SEALS[id]&&id!=='a3_laoc'&&id!=='a3_lema'&&!s.seals.includes(id)){open(SEALS[id][0],'<p>Visita registrada.</p>');award(id);}
+ else if(s.registered&&s.enrollmentAdjusted&&SEALS[id]&&id!=='a3_laoc'&&id!=='a3_lema'&&!s.seals.includes(id)){open(SEALS[id].label,'<p>Visita registrada.</p>');award(id);}
 };
 document.getElementById('btn-dialog-close').addEventListener('click',()=>talking=null);
 update=()=>{if(box.open||priscillaActive()||document.querySelector('#mate-box:not(.hidden)')){player.moving=false;RetroAudio.resetFootsteps();return;}_update();};
@@ -27381,30 +27761,6 @@ for(const ev of ['keydown','keyup'])addEventListener(ev,e=>{if(box.open){
  else if(document.querySelector('#mate-box:not(.hidden)')){if(ev==='keydown')mateKeydown(e);else if(e.code==='Space'||e.code==='Enter')e.preventDefault();e.stopImmediatePropagation();}},true);
 
 function currentMapNpc(id){return Object.values(MAPS).flatMap(m=>m.interactables).find(o=>o.id===id);}
-function target(){
- const collecting=complete()&&!s.diplomaIssued;
- const m=collecting?['a1_secretaria','predio_a1_1andar']:MISSIONS[s.step],k=m?null:Object.keys(SEALS).find(x=>!s.seals.includes(x));
- if(!m&&!k)return null;
- const id=m?m[0]:k==='a3_laoc'?'laoc_fusion_station':k==='a3_lema'?'lema_server_rack':k,map=m?m[1]:k==='a3_laoc'?'laoc_interno':k==='a3_lema'?'lema_interno':k==='a3_gama'?'gama_interno':'predio_a3_2andar';
- if(currentMap.id===map){const o=currentMap.interactables.find(o=>o.id===id),r=o?.visual||o;return r&&{x:r.x+r.w/2,y:r.y-(o.markerOffset||0)};}
- const dist={[map]:0},q=[map];
- while(q.length){const t=q.shift();for(const mp of Object.values(MAPS))if(!(mp.id in dist)&&mp.doors.some(d=>d.targetMap===t)){dist[mp.id]=dist[t]+1;q.push(mp.id);}}
- const far=d=>{const r=d.activation||d;return Math.hypot(r.x+r.w/2-player.x,r.y+r.h/2-player.y)};
- const d=currentMap.doors.filter(d=>dist[d.targetMap]===dist[currentMap.id]-1).sort((a,b)=>far(a)-far(b))[0];
- if(!d)return null;const r=d.activation||d;return{x:r.x+r.w/2,y:r.y+r.h/2};
-}
-draw=()=>{
- _draw();const t=target();if(!t||DogEncounter.active)return;
- const sx=t.x-camera.x,sy=t.y-camera.y,W=canvas.width,H=canvas.height,on=sx>20&&sx<W-20&&sy>50&&sy<H-10;
- const x=Math.max(30,Math.min(W-30,sx)),y=Math.max(30,Math.min(H-30,sy));
- ctx.save();ctx.translate(x,y);if(on)ctx.translate(0,-34+Math.sin(tick*.1)*5);
- else ctx.rotate(Math.atan2(sy-y,sx-x)-Math.PI/2);
- const descending=currentMap.id==='predio_a1_3andar'&&currentMap.doors.some(d=>d.kind==='stairs'&&d.targetMap==='predio_a1_salas'&&Math.hypot((d.activation||d).x+(d.activation||d).w/2-t.x,(d.activation||d).y+(d.activation||d).h/2-t.y)<1);
- ctx.fillStyle=descending?'#ee806b':'#ffdb65';ctx.strokeStyle='#14281c';ctx.lineWidth=3;ctx.beginPath();[[-6,-16],[6,-16],[6,0],[14,0],[0,18],[-14,0],[-6,0]].forEach((p,i)=>ctx[i?'lineTo':'moveTo'](...p));ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
- const mini=document.getElementById('minimap'),m=mini.getContext('2d'),k=Math.min((mini.width-24)/currentMap.width,(mini.height-24)/currentMap.height);
- m.save();m.strokeStyle='#ff5a47';m.lineWidth=3;m.beginPath();m.arc((mini.width-currentMap.width*k)/2+t.x*k,(mini.height-currentMap.height*k)/2+(t.y-(currentMap.minY||0))*k,7+Math.sin(tick*.12)*3,0,7);m.stroke();m.restore();
-};
-
 // Música: toca já ao abrir (se o navegador permitir) ou no primeiro toque, sem parar nos diálogos.
 syncExplorationAudio=()=>RetroAudio.setExploring(true);
 const _explore=RetroAudio.setExploring.bind(RetroAudio);
@@ -27416,7 +27772,7 @@ RetroAudio.unlock();
 const VETERANO=currentMapNpc('cafeteria_truco');
 if(VETERANO)VETERANO.label='VETERANO';
 const DICAS=[
- ['Como não me perder?','Segue a seta amarela e olha o minimapa. As salas de aula e a Coordenação ficam no A1; os laboratórios de Telecom, no 2º andar do A3.'],
+ ['Como não me perder?','Use o minimapa ou pergunte aos colegas pelo caminho. As salas de aula e a Coordenação ficam no A1; os laboratórios de Telecom, no 2º andar do A3.'],
  ['E os estudos?','Não deixa acumular Cálculo e Física: faz as listas toda semana e monta um grupo de estudo. Dúvida guardada vira bola de neve.'],
  ['Posso entrar num laboratório?','Vai lá conversar! Pergunta ao professor sobre projetos de pesquisa, ensino e extensão. Calouro curioso é bem-vindo.']];
 const mateBox=document.createElement('div');mateBox.id='mate-box';mateBox.className='hidden';
@@ -27496,10 +27852,10 @@ MAPS.predio_a3_2andar.groundZones.push({...MAPS.predio_a3_2andar.groundZones.fin
 
 // Restaura o progresso
 s.found.filter(id=>DIALOG_DATA[id]).forEach(id=>discoveries.add(id));
-if(MAPS[s.map]&&Number.isFinite(s.x)&&Number.isFinite(s.y)){currentMap=MAPS[s.map];player.x=s.x;player.y=s.y;if(currentMap.id==='laoc_interno'&&!canMoveTo(player.x,player.y)){player.x=660;player.y=86;}if(['predio_a1_salas','predio_a1_3andar'].includes(currentMap.id)&&!canMoveTo(player.x,player.y)){player.x=1120;player.y=500;}if(currentMap.id==='campus_externo'&&!canMoveTo(player.x,player.y)){Object.assign(player,campusStart);}outdoorZone='';refreshLocation();updateCamera();}
+if(!(s.map==='predio_a1_1andar'&&(s.a1PpengLayout||s.a1LapiaLayoutVersion>=134))&&MAPS[s.map]&&Number.isFinite(s.x)&&Number.isFinite(s.y)){currentMap=MAPS[s.map];player.x=s.x;player.y=s.y;if(currentMap.id==='laoc_interno'&&!canMoveTo(player.x,player.y)){player.x=660;player.y=86;}if(['predio_a1_salas','predio_a1_3andar'].includes(currentMap.id)&&!canMoveTo(player.x,player.y)){player.x=1120;player.y=500;}if(currentMap.id==='campus_externo'&&!canMoveTo(player.x,player.y)){Object.assign(player,campusStart);}outdoorZone='';refreshLocation();updateCamera();}
 updateDiscovery();render();
 setInterval(save,2000);addEventListener('pagehide',save);
-return {state:s,target};
+return {state:s};
 })();
 </script>
 <script>BenchControls.install();</script>
@@ -27914,8 +28270,8 @@ return {state:s,target};
  rows.forEach((row,y)=>[...row].forEach((v,x)=>{const color=palette[parseInt(v,16)];if(color){g.fillStyle=color;g.fillRect(x,y,1,1);}}));
  SpriteRenderer.drawChristmasTree=function(g,o){g.save();g.imageSmoothingEnabled=false;g.fillStyle='#566571';g.fillRect(o.x+5,o.y+44,23,4);g.drawImage(sprite,o.x,o.y);g.restore();};
  const m=MAPS.predio_a3_1andar;
- m.decorations.push({type:'christmas_tree',x:310,y:499,w:32,h:48});
- m.trees=[...(m.trees||[]),{id:'arvore_natal_blocos_a3',x:316,y:538,w:20,h:9}];
+ // Árvore de natal removida do térreo do A3: um banco ocupa o lugar dela.
+ m.buildings.push({id:'banco_a3_terreo',kind:'rest_bench',technical:true,x:303,y:500,w:14,h:40,vertical:true,scale:1.18,flipX:true,color:'#ad7848'});
 })();
 </script>
 <script>
@@ -27956,10 +28312,10 @@ const LemaRoom=(()=>{
    ...[152,292].map(x=>({x,y:52,w:88,h:56,kind:'computer_desk',color:'#ba9566'}))],
   doors:[{id:'saida_lema',x:420,y:32,w:52,h:12,activation:{x:422,y:36,w:48,h:12},kind:'door',accessDirection:'north',label:'Sair para o A3 · 2º andar',targetMap:'predio_a3_2andar',spawnX:154,spawnY:620}],
   interactables:[
-   {id:'a3_lema',x:46,y:394,w:112,h:78,interactionSpan:64,type:'laoc_teacher',facing:'north',label:'PROF. MARCOS',staff:{shirt:'#537699',skin:'#e6ba92',hair:'#64615a',phase:0}},
-   {id:'lema_edson',x:274,y:348,w:78,h:112,type:'lema_profile',label:'PROF. EDSON',staff:{shirt:'#546d5e',skin:'#d9aa82',hair:'#55544e',phase:24}},
+   {id:'a3_lema',x:46,y:394,w:112,h:78,interactionSpan:64,type:'laoc_teacher',facing:'north',label:'PROF. MARCOS',staff:{shirt:'#537699',skin:'#e6ba92',hair:'#aaa8a2',phase:0}},
+   {id:'lema_edson',x:274,y:348,w:78,h:112,type:'lema_profile',label:'PROF. EDSON',staff:{shirt:'#546d5e',skin:'#d9aa82',hair:'#1c1b1b',phase:24}},
    {id:'lema_herick',x:326,y:222,w:64,h:88,type:'lema_profile',label:'Herick',staff:{shirt:'#863d43',skin:'#905936',hair:'#362d29',phase:10}},
-   {id:'lema_server_rack',...cabinet,type:'lema_rack',label:'Rack',markerOffset:12},
+   {id:'lema_server_rack',...cabinet,type:'lema_rack',label:'Rack'},
    {id:'lema_chamber',...booth,interactionHeight:132,type:'lema_chamber',label:'CÂMARA'}
   ],trees:[],passages:[{x:56,y:316,w:96,h:18,color:'#ffda53'}],corridors:[],rooms:[],mapLabels:[],minimapLabels:[{x:260,y:180,text:'LEMA'}]};
  Object.assign(DIALOG_DATA.a3_lema,{zone:'LEMA · Interior do laboratório',speaker:'PROFESSOR MARCOS',tag:'CONHEÇA O LEMA',pages:[
@@ -28022,7 +28378,7 @@ const LemaRoom=(()=>{
   S(10,21,18,22,staff.shirt);S(6,28,11,11,staff.shirt);S(14,19,8,5,staff.skin);
   S(9,5,16,15,staff.skin);S(6,11,4,4,staff.skin);S(7,2,19,6,staff.hair);S(22,7,5,11,staff.hair);
   S(11,10,2,2,'#25372e');S(10,17,4,1,'#754d37');S(2,34+step,11,5,staff.skin);S(-2,33+step,6,5,staff.skin);
-  if(wide){S(23,12,3,5,'#b6ada1');S(8,9,9,1,'#33413d');S(8,10,1,4,'#33413d');S(8,14,7,1,'#33413d');}
+  if(wide){S(23,12,3,5,'#c48f6a');}
   else{S(11,0,12,3,staff.hair);S(13,21,7,3,'#e6cfab');S(19,26,5,3,'#e6cfab');}
  }
  const oldDraw=SpriteRenderer.drawInteractable;
@@ -28541,7 +28897,7 @@ const LemaRoom=(()=>{
  #quest-dialog.bench .bench-stage{flex:0 1 auto;width:100%;aspect-ratio:var(--bench-ar,4/3)}
  #quest-dialog.bench .bench-panel{flex:1 1 auto;min-height:0;gap:10px;justify-content:safe center}
  #quest-dialog.bench .bench-panel button{min-height:46px;font-size:13px}
- #quest-dialog.bench .bench-panel #ant-lock,#quest-dialog.bench .bench-panel #gama-check,#quest-dialog.bench .bench-panel #tele-check,#quest-dialog.bench .bench-panel #fz{min-height:50px}
+ #quest-dialog.bench .bench-panel #ant-lock,#quest-dialog.bench .bench-panel #gama-check,#quest-dialog.bench .bench-panel #tele-check,#quest-dialog.bench .bench-panel #fz,#quest-dialog.bench .bench-panel #mev-capture{min-height:50px}
  #quest-dialog.bench .ant-controls>div,#quest-dialog.bench .tele-controls>div{padding:7px}
  #quest-dialog.bench .ant-axis,#quest-dialog.bench .tele-axis{font-size:12px}
 }
@@ -28858,22 +29214,110 @@ const LemaRoom=(()=>{
  ICON_BY_ID.a1_cozinha='cozinha_panela';ICON_BY_ID.a1_microscopia='microscopia';
  m.interactables.push({id:'a1_cozinha',x:1398,y:1004,w:34,h:28,type:'quadro',label:'COZINHA'},
   {id:'a1_microscopia',x:1485,y:1104,w:34,h:28,type:'quadro',label:'LAB. DE MICROSCOPIA',labelLines:['LAB. DE','MICROSCOPIA']});
- const jacson={id:'a1_jacson',type:'laoc_teacher',label:'PROF. JACSON',x:1322,y:1080,w:112,h:78,
-  interactionSpan:76,microscope:true,roomBounds:m.rooms.find(r=>r.id==='microscopia'),
-  staff:{shirt:'#e6eee5',skin:'#d8a47c',hair:'#423831',phase:8}};
- m.interactables.push(jacson);
+ const microscopyRoom = m.rooms.find(r => r.id === 'microscopia');
+ const jacson = {id: 'a1_jacson', type: 'jacson_desk', label: 'PROF. JACSON', x: 1322, y: 1080, w: 86, h: 76,
+  facing: 'east', interactionSpan: 48, roomBounds: microscopyRoom,
+  staff: {shirt: '#e6eee5', skin: '#d8a47c', hair: '#d8a47c', bald: true}};
+ const mev = {id: 'a1_mev', type: 'mev_bench', label: 'BANCADA DO MEV', x: 1584, y: 1084, w: 100, h: 65,
+  interactionSpan: 24, roomBounds: microscopyRoom};
+ microscopyRoom.checkPoint = {x: 1556, y: 1104};
+ m.interactables.push(jacson, mev);
+ DIALOG_DATA[mev.id] = {zone: 'A1 Administrativo · Laboratório de Microscopia', speaker: 'Bancada do MEV', tag: 'GOMNDI · DESAFIO 5', pages: [
+  'A amostra de compósito já está no microscópio eletrônico de varredura (MEV). Nesta simulação, use 500×, contraste médio e ajuste o foco para distinguir os poros. Capture a imagem nítida para conquistar o selo GOMNDI.'
+ ]};
+ const drawMicroscopyPrevious = SpriteRenderer.drawInteractable;
+ SpriteRenderer.drawInteractable = function(g, o, tick, near) {
+  if (o.type !== 'jacson_desk' && o.type !== 'mev_bench') return drawMicroscopyPrevious.call(this, g, o, tick, near);
+  g.save();
+  g.translate(o.x, o.y);
+  const pixel = (x, y, w, h, color) => {g.fillStyle = color; g.fillRect(x, y, w, h);};
+  const ink = '#1a3033';
+  const metal = '#a8bab4';
+  const bright = '#d9e3d9';
+  if (o.type === 'jacson_desk') {
+   // Professor de perfil, à esquerda da mesa, olhando para o monitor a leste.
+   const {skin, shirt, hair} = o.staff;
+   pixel(6, 64, 76, 10, '#25383250');
+   pixel(9, 24, 20, 35, '#324a42');
+   pixel(8, 25, 8, 29, '#628078');
+   pixel(13, 54, 24, 8, '#426257');
+   pixel(21, 50, 22, 10, '#344841');
+   pixel(29, 59, 10, 10, '#344841');
+   pixel(33, 67, 11, 5, '#233734');
+   pixel(17, 30, 20, 23, shirt);
+   pixel(28, 34, 14, 7, '#becfc7');
+   pixel(28, 28, 7, 5, skin);
+   pixel(19, 15, 19, 14, skin);
+   pixel(35, 21, 6, 5, skin);
+   pixel(23, 16, 8, 1, '#ecc4a0');
+   pixel(34, 20, 2, 3, ink);
+   pixel(35, 26, 4, 1, '#8a5848');
+   // Tampo e pernas no eixo norte-sul, com o monitor voltado ao professor.
+   pixel(47, 54, 5, 18, '#624a34');
+   pixel(76, 57, 6, 16, '#624a34');
+   pixel(41, 22, 42, 42, '#77543c');
+   pixel(43, 22, 37, 35, '#bc996d');
+   pixel(43, 22, 37, 3, '#e0c495');
+   pixel(42, 57, 41, 5, '#906745');
+   pixel(62, 27, 12, 26, ink);
+   pixel(61, 29, 4, 22, '#7fc0b9');
+   pixel(65, 29, 7, 21, '#4e6665');
+   pixel(73, 32, 4, 17, '#2b4344');
+   pixel(48, 31, 8, 19, '#455954');
+   for (let y = 33; y < 47; y += 4) pixel(49, y, 5, 2, '#c5cbc1');
+   pixel(39, 34, 9, 6, skin);
+  } else {
+   pixel(2, 49, 96, 14, '#25383250');
+   pixel(5, 49, 6, 14, '#3d4843');
+   pixel(89, 49, 6, 14, '#3d4843');
+   pixel(0, 35, 100, 18, '#54706a');
+   pixel(2, 34, 96, 14, '#a3b5a5');
+   pixel(3, 34, 94, 2, '#d9dfc8');
+   // Coluna vertical, câmara de amostra e monitor da bancada de MEV.
+   pixel(4, 1, 39, 41, ink);
+   pixel(6, 3, 35, 37, metal);
+   pixel(19, 1, 13, 22, '#dde5db');
+   pixel(18, 9, 15, 3, '#68847f');
+   pixel(18, 18, 15, 4, '#76928b');
+   pixel(11, 23, 27, 15, '#374f51');
+   pixel(15, 25, 17, 10, '#688782');
+   pixel(15, 33, 18, 2, bright);
+   pixel(34, 26, 2, 3, '#99dda6');
+   pixel(54, 5, 40, 28, ink);
+   pixel(57, 8, 34, 21, '#6e8180');
+   pixel(59, 10, 30, 17, '#a8b2a9');
+   for (const [x,y] of [[62,13],[68,20],[75,14],[81,19],[85,12]]) {
+    pixel(x, y, 3, 2, '#5b6864');
+    pixel(x+1, y-1, 2, 1, '#dfe6d8');
+   }
+   pixel(72, 33, 6, 4, ink);
+   pixel(63, 39, 24, 4, '#4a6461');
+   for (let x = 65; x < 85; x += 4) pixel(x, 40, 2, 1, bright);
+  }
+  g.font = 'bold 10px monospace';
+  g.textAlign = 'center';
+  const labelWidth = Math.ceil(g.measureText(o.label).width) + 10;
+  pixel(Math.floor((o.w - labelWidth) / 2), -17, labelWidth, 14, near ? '#176348' : '#1e293b');
+  g.fillStyle = '#fff5df';
+  g.fillText(o.label, o.w / 2, -7);
+  if (near) {
+   g.fillStyle = '#f5ce79';
+   g.fillText('!', o.w / 2, -21);
+  }
+  g.restore();
+ };
  DIALOG_DATA.a1_jacson={zone:'A1 Administrativo · Laboratório de Microscopia',speaker:'Prof. Jacson Menezes',tag:'TELECOM · GOMNDI',
   linkText:'SITE DO GOMNDI',linkUrl:'https://sites.unipampa.edu.br/gomndi/',pages:[
    'Bom dia, calouro! Eu sou Jacson, professor da Telecom. Sou físico de formação.',
    'Sou pesquisador do GOMNDI, o Grupo de Óptica, Micro e Nanofabricação de Dispositivos.',
-   'Acho que o desenvolvedor do jogo não conhece todas as salas da Unipampa. Se você encontrar a sala, avise ao coordenador.'
+   'Na bancada à direita está o MEV. Ajuste a imagem da amostra e faça uma captura nítida para conquistar o selo GOMNDI.'
   ]};
  canvas.addEventListener('click',event=>{
   if(currentMap!==m||dialogState.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;
   const {x,y}=canvasWorldPoint(event);
-  if(x>=jacson.x&&x<=jacson.x+jacson.w&&y>=jacson.y-20&&y<=jacson.y+jacson.h&&interactionDistance(jacson,player.x+12,player.y+12)<64){
-   nearestInteractable=jacson;handleAction();
-  }
+  const selected=[jacson,mev].find(o=>x>=o.x&&x<=o.x+o.w&&y>=o.y-17&&y<=o.y+o.h
+   && interactionDistance(o,player.x+12,player.y+12)<64);
+  if(selected){nearestInteractable=selected;handleAction();}
  });
  DIALOG_DATA.a1_cozinha={zone:'A1 Administrativo — Térreo',speaker:'COZINHA',tag:'ALA SUL',pages:['Cozinha de apoio do A1 Administrativo.']};
  DIALOG_DATA.a1_microscopia={zone:'A1 Administrativo — Térreo',speaker:'LABORATÓRIO DE MICROSCOPIA',tag:'LMEV · A1-123',pages:[
@@ -28998,9 +29442,9 @@ const LemaRoom=(()=>{
  const desks=[
   {id:'professor_eliezer_soares_flores',name:'Eliézer Soares Flores',x:76,y:68,shirt:'#496d94',hair:'#493b2f',skin:'#deb18b',phase:0,
    speech:'Eu sou prof. Eliézer Flores e trabalho no curso de Telecom, sou Eng. de Computação e trabalho com Visão Computacional, você pode me encontrar por aqui ou no LAPIA'},
-  {id:'professor_jorge_pedraza_arpasi',name:'Jorge Pedraza Arpasi',x:252,y:68,shirt:'#6b8953',hair:'#373831',skin:'#d8aa85',phase:20,
+  {id:'professor_jorge_pedraza_arpasi',name:'Jorge Pedraza Arpasi',x:252,y:68,shirt:'#6b8953',hair:'#373831',skin:'#a97650',phase:20,
    speech:'Meu nome é Jorge Pedraza Arpasi, bem vindo Calouro, sou Matemático e você poderá ter aulas de cálculo comigo'},
-  {id:'professor_fabiano_castoldi',name:'Fabiano Castoldi',facing:'north',x:252,y:188,shirt:'#95704e',hair:'#30332e',skin:'#c99a75',phase:40,
+  {id:'professor_fabiano_castoldi',name:'Fabiano Castoldi',facing:'north',x:252,y:188,shirt:'#95704e',hair:'#a9aba7',skin:'#c99a75',phase:40,
    speech:'Bom dia Calouro, sou prof. Fabiano Castoldi, trabalho com processamento de sinais, venha tirar suas dúvidas na sala de permanência quando tiver dificuldades'}
  ];
  for(const {id,name,x,y,speech,...appearance} of desks){
@@ -29135,7 +29579,7 @@ const LemaRoom=(()=>{
     canvas.addEventListener('click',event=>{
      if(currentMap!==m||nearestInteractable!==icon||dialogState.active||!textModal.classList.contains('hidden')||document.getElementById('quest-dialog').open)return;
      const p=canvasWorldPoint(event);
-     if(Math.abs(p.x-cx)<=40&&p.y>=cy-32&&p.y<=cy+26)handleAction();
+     if(Math.abs(p.x-icon.x-icon.w/2)<=40&&p.y>=icon.y-32&&p.y<=icon.y+icon.h+4)handleAction();
     });
    }else m.interactables.push({id:'a1_3_'+id,x:cx-13,y:cy-13,w:26,h:26,type:'quadro',label:'PROFESSORES'});
   }
@@ -29854,8 +30298,8 @@ const LemaRoom=(()=>{
   interactables:[
    desk('gama_cristian','PROF. CRISTIAN',58,310,'#33668a','#e6b58c','#543b30',0),
    desk('gama_paulo','PROF. PAULO',58,94,'#426855','#dba27a','#65605b',22),
-   desk('gama_aluno','ALUNO',218,86,'#96482e','#ba825f','#302622',12),
-   {id:'a3_gama',type:'gama_bench',label:'BANCADA DE TESTE',x:350,y:86,w:122,h:78,interactionSpan:76,markerOffset:22}
+   desk('gama_aluno','FELIPE',218,86,'#96482e','#ba825f','#302622',12),
+   {id:'a3_gama',type:'gama_bench',label:'BANCADA DE TESTE',x:350,y:86,w:122,h:78,interactionSpan:76}
   ],trees:[],corridors:[],rooms:[],mapLabels:[],minimapLabels:[{x:332,y:296,text:'GAMA'}]
  };
  const group=DIALOG_DATA.a3_gama,zone='GAMA · Interior do laboratório';
@@ -30218,26 +30662,29 @@ html.minimal #game-container{flex:none;margin:0;border:0;border-radius:0;box-sha
 html.minimal.portrait .play-column{justify-content:flex-start}
 html.minimal.portrait #gameCanvas{position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;height:auto}
 html.minimal body:not(.bench-playing):not(.gallery-playing) #mobile-controls{flex:none;width:100%;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#0b1a15}
-html.minimal.landscape body:not(.bench-playing):not(.gallery-playing) #mobile-controls{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;background:none;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none;z-index:60;opacity:.82}
-html.minimal.landscape body:not(.bench-playing):not(.gallery-playing) #mobile-controls>*{pointer-events:auto}
-html.minimal.landscape body:not(.bench-playing):not(.gallery-playing) .dpad{transform:scale(.86);transform-origin:left bottom}
-html.minimal.landscape body:not(.bench-playing):not(.gallery-playing) .action-pad{transform:scale(.86);transform-origin:right bottom}
+html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) #mobile-controls{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;background:none;padding:0 12px calc(10px + env(safe-area-inset-bottom));pointer-events:none;z-index:60;opacity:.82}
+html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) #mobile-controls>*{pointer-events:auto}
+html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) .dpad{transform:scale(.86);transform-origin:left bottom}
+html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) .action-pad{transform:scale(.86);transform-origin:right bottom}
+/* Mantém o gamepad ao lado do encontro no celular em modo paisagem. */
+html.minimal.landscape body.dog-encounter-playing #game-container{position:fixed;inset:max(6px,env(safe-area-inset-top)) max(140px,calc(env(safe-area-inset-right) + 134px)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));width:auto!important;height:auto!important;aspect-ratio:auto!important}
+html.minimal.landscape body.dog-encounter-playing #mobile-controls{position:fixed;top:0;bottom:0;right:max(4px,env(safe-area-inset-right));width:130px;max-width:none;margin:0;padding:4px;flex-direction:column;justify-content:center;gap:8px}
+html.minimal.landscape body.dog-encounter-playing .dpad{width:114px}
+html.minimal.landscape body.dog-encounter-playing .dpad-btn,html.minimal.landscape body.dog-encounter-playing .dpad-center{width:36px;height:36px}
+html.minimal.landscape body.dog-encounter-playing .action-btn{width:66px;height:66px;font-size:22px}
+body.dog-encounter-playing #px-mute{display:none}
 /* Botão de som em pixel art */
 #px-mute{position:absolute;top:6px;right:6px;z-index:40;width:30px;height:30px;padding:3px;border:2px solid #0b1a15;background:#173229cc;box-shadow:inset 0 0 0 2px #7fb48f,2px 2px #050c09;cursor:pointer;image-rendering:pixelated;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 #px-mute svg{display:block;width:100%;height:100%;shape-rendering:crispEdges}
 #px-mute:focus-visible{outline:2px solid #f5ce79;outline-offset:1px}
 body.bench-playing #px-mute,body.gallery-playing #px-mute{display:none}
-/* Objetivo da missão, dentro da tela do jogo */
-#px-toast{position:absolute;left:6px;top:6px;z-index:4;max-width:calc(100% - 52px);padding:7px 9px;border:2px solid #f5ce79;background:#101e2bee;color:#f4f1db;font:8px/1.6 'Press Start 2P',monospace;box-shadow:2px 2px #050c09;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s;pointer-events:none}
-#px-toast.show{opacity:1;transform:none}
-body.bench-playing #px-toast,body.gallery-playing #px-toast{display:none}
 </style>
 
 <script>
-// Layout enxuto + botão de som + objetivo da missão. Não altera a lógica do jogo.
+// Layout enxuto e botão de som.
 (() => {
  const root=document.documentElement,gc=document.getElementById('game-container'),
-  mc=document.getElementById('mobile-controls'),btnAudio=document.getElementById('btn-audio'),bar=document.getElementById('quest-bar');
+  mc=document.getElementById('mobile-controls'),btnAudio=document.getElementById('btn-audio');
  if(!gc)return;
  const coarse=matchMedia('(pointer:coarse)'),narrow=matchMedia('(max-width:640px)');
  let raf=0;
@@ -30278,16 +30725,6 @@ body.bench-playing #px-toast,body.gallery-playing #px-toast{display:none}
  mute.addEventListener('keydown',e=>e.stopPropagation());
  if(btnAudio)new MutationObserver(sync).observe(btnAudio,{attributes:true,attributeFilter:['aria-pressed']});
  sync();
-
- // Objetivo atual: aparece por alguns segundos e sempre que a missão muda.
- const toast=document.createElement('div');toast.id='px-toast';toast.setAttribute('role','status');gc.append(toast);
- let hide=0,last='';
- const showToast=()=>{
-  const t=(bar?.textContent||'').replace(/^★\s*/,'').trim();if(!t||t===last)return;last=t;
-  toast.textContent='★ '+t;toast.classList.add('show');clearTimeout(hide);hide=setTimeout(()=>toast.classList.remove('show'),7000);
- };
- if(bar)new MutationObserver(showToast).observe(bar,{childList:true,characterData:true,subtree:true});
- setTimeout(showToast,300);
 
  // Atalho do teclado para o Guia do Calouro (o botão do cabeçalho está oculto).
  addEventListener('keydown',e=>{
@@ -30530,6 +30967,431 @@ const RU=(()=>{
 })();
 </script>
 <script>
+// Térreo do A1 Acadêmico: GOMNDI, Extensão e PPENG.
+(() => {
+ const map = MAPS.predio_a1_1andar;
+ const hallCut = 966;
+ const hallShift = 60;
+ const southWest = 712;
+ const oldSouthEast = 1063;
+ const southEast = oldSouthEast + hallShift;
+ const wallStyle = map.buildings.find(b => b.wall);
+ const wall = (x, y, w, h) => ({...wallStyle, x, y, w, h});
+
+ // Abre espaço para as salas e acompanha o hall com seus acessos.
+ const shift = item => {
+  if (item && item.x >= hallCut) item.x += hallShift;
+ };
+ const expand = rect => {
+  if (rect.x >= hallCut) shift(rect);
+  else if (rect.x + rect.w > hallCut) rect.w += hallShift;
+ };
+ const oldNorthFace = b => b.y === 472 && b.x >= 812 && b.x < hallCut;
+ const oldSouthWall = b => b.y >= 560 && b.y < 668 && b.x > southWest && b.x < oldSouthEast;
+ map.buildings = map.buildings.filter(b => !b.wall || !(oldNorthFace(b) || oldSouthWall(b)));
+ map.passages = map.passages.filter(p => !oldNorthFace(p) && !(p.y === 560 && p.x > southWest && p.x < oldSouthEast));
+ const southRooms = ['lea', 'maec', 'lapia'];
+ map.rooms = map.rooms.filter(r => r.id !== 'labs_centro' && !southRooms.includes(r.id));
+ const southIcons = ['a1_labs_pesquisa', 'a1_maec', 'a1_lapia'];
+ const southMarkers = southIcons.map(id => map.interactables.find(o => o.id === id));
+ map.interactables = map.interactables.filter(o => o.id !== 'a1_labs_centro');
+ map.width += hallShift;
+ map.buildings.forEach(expand);
+ map.groundZones.forEach(expand);
+ for (const item of [...map.passages, ...map.interactables, ...map.decorations, ...(map.corridors || []), ...map.mapLabels, ...map.minimapLabels]) shift(item);
+ for (const room of map.rooms) {
+  shift(room);
+  shift(room.checkPoint);
+  for (const area of room.areas || []) shift(area);
+ }
+ for (const door of map.doors) {
+  shift(door);
+  shift(door.activation);
+  shift(door.stairVisual);
+  shift(door.returnSpawn);
+ }
+ for (const otherMap of Object.values(MAPS)) {
+  for (const door of otherMap.doors) {
+   if (door.targetMap === map.id && door.spawnX >= hallCut) door.spawnX += hallShift;
+  }
+ }
+
+ function addRoom(id, x, y, w, h, openingX, openingW, opensSouth) {
+  const doorY = opensSouth ? y + h : y - 12;
+  const entrance = {id: `porta_a1_${id}`, x: openingX, y: doorY, w: openingW, h: 12};
+  const room = {id, x, y, w, h, entrance, checkPoint: {x: openingX + (openingW - player.w) / 2, y: opensSouth ? doorY - 28 : y + 12}};
+  map.rooms.push(room);
+  map.passages.push(entrance);
+  map.buildings.push(wall(x, doorY, openingX - x, 12), wall(openingX + openingW, doorY, x + w - openingX - openingW, 12));
+  return room;
+ }
+ const gomndi = addRoom('gomndi', 812, 392, 123, 80, 868, 56, true);
+ const extension = addRoom('extensao', 947, 392, 79, 80, 957, 56, true);
+ map.buildings.push(wall(935, 392, 12, 92));
+
+ const lea = addRoom('lea', 724, 572, 81, 96, 740, 42, false);
+ const maec = addRoom('maec', 817, 572, 88, 96, 834, 42, false);
+ const ppeng = addRoom('ppeng', 917, 572, 84, 96, 938, 42, false);
+ const lapia = addRoom('lapia', 1013, 572, 98, 96, 1042, 42, false);
+ for (const x of [805, 905, 1001]) map.buildings.push(wall(x, 560, 12, 108));
+ map.buildings.push(wall(southEast - 12, 560, 12, 108));
+ for (const [i, room] of [lea, maec, lapia].entries()) {
+  const marker = southMarkers[i];
+  marker.x = Math.round(room.x + (room.w - marker.w) / 2);
+  marker.y = room.y + 44;
+ }
+
+ const caption = (room, text, y) => map.mapLabels.push({
+  x: room.x + room.w / 2, y, text, font: 'bold 11px system-ui', color: '#e9f1ed', maxWidth: room.w - 8
+ });
+ caption(extension, 'Sala de', 429);
+ caption(extension, 'Extensão', 442);
+ caption(ppeng, 'PPENG', 624);
+
+ // Identificação em pixel art: feixe de luz acima de um dispositivo com trilhas.
+ const id = 'a1_gomndi';
+ ICON_ART.gomndi_dispositivo = [
+  '.....yy.....', '..y..yy..y..', '...y.yy.y...', '.....yy.....',
+  '............', '...kkkkkk...', '.kkgbbbbgkk.', '...kgwwgk...',
+  '.kkgbbbbgkk.', '...kkkkkk...', '....k..k....', '....k..k....'
+ ].join('|');
+ ICON_BY_ID[id] = 'gomndi_dispositivo';
+ map.interactables.push({id, x: Math.round(gomndi.x + (gomndi.w - 34) / 2), y: 424, w: 34, h: 28,
+  type: 'quadro', label: 'GOMNDI', roomBounds: gomndi});
+ DIALOG_DATA[id] = {zone: 'A1 Acadêmico — Térreo', speaker: 'GOMNDI', tag: 'ÓPTICA E NANOFABRICAÇÃO', pages: [
+  'O GOMNDI atua vinculado à área de materiais sustentáveis e fabricação de dispositivos na pós-graduação do campus em Alegrete. Procure o prof. Jacson na sala de Microscopia'
+ ]};
+ delete ICON_BY_ID.a1_labs_centro;
+ delete DIALOG_DATA.a1_labs_centro;
+ discoveries.delete('a1_labs_centro');
+ Quest.state.found = Quest.state.found.filter(id => id !== 'a1_labs_centro');
+
+ // Calcula o contorno contínuo da união das paredes, incluindo as novas portas.
+ const walls = map.buildings.filter(b => b.wall);
+ const xs = [...new Set(walls.flatMap(r => [r.x, r.x + r.w]))].sort((a, b) => a - b);
+ const ys = [...new Set(walls.flatMap(r => [r.y, r.y + r.h]))].sort((a, b) => a - b);
+ const filled = (i, j) => i >= 0 && j >= 0 && i < xs.length - 1 && j < ys.length - 1 && walls.some(r =>
+  r.x <= xs[i] && r.x + r.w >= xs[i + 1] && r.y <= ys[j] && r.y + r.h >= ys[j + 1]);
+ map.wallOutline = [];
+ for (let i = 0; i < xs.length; i++) for (let j = 0; j < ys.length - 1; j++) {
+  if (filled(i - 1, j) !== filled(i, j)) map.wallOutline.push([xs[i], ys[j], xs[i], ys[j + 1]]);
+ }
+ for (let j = 0; j < ys.length; j++) for (let i = 0; i < xs.length - 1; i++) {
+  if (filled(i, j - 1) !== filled(i, j)) map.wallOutline.push([xs[i], ys[j], xs[i + 1], ys[j]]);
+ }
+
+ const save = Quest.state;
+ // Restaura as coordenadas salvas após as alterações intermediárias do térreo.
+ const resumeA1 = save.map === map.id && (save.a1PpengLayout || save.a1LapiaLayoutVersion >= 134) && Number.isFinite(save.x) && Number.isFinite(save.y);
+ if (resumeA1) {
+  currentMap = map;
+  Object.assign(player, {x: save.x, y: save.y});
+ }
+ if (currentMap === map && !save.a1PpengLayout) {
+  const inOldSouthRooms = player.y >= 560 && player.y < 668 && player.x >= southWest && player.x < oldSouthEast;
+  if (inOldSouthRooms) {
+   if (player.x >= 942) player.x += hallShift;
+  } else {
+   shift(player);
+  }
+ }
+ if (currentMap === map) {
+  if (!canMoveTo(player.x, player.y)) {
+   const microscopy = map.rooms.find(r => r.id === 'microscopia');
+   const insideMicroscopy = rectsOverlap(player,microscopy);
+   const safe = insideMicroscopy ? microscopy.checkPoint : {x: Math.max(724, Math.min(player.x, southEast)), y: 520};
+   Object.assign(player,safe);
+  }
+  save.x = player.x;
+  save.y = player.y;
+  releaseKeys();
+  refreshLocation();
+  updateCamera();
+  updateProximity();
+ }
+ save.a1PpengLayout = true;
+ updateDiscovery();
+})();
+</script>
+<script>
+// Percursos dos estudantes por calçadas e áreas abertas do campus; coordenadas do centro dos pés.
+(() => {
+ const routes={
+ "aluno_eletrica": [[717,722],[749,704],[784,719],[829,755],[852,815],[890,860],[890,674],[632,535],[618,559],[618,635],[695,700]],
+ "aluno_civil": [[832,612],[781,564],[827,530],[890,498],[1100,498],[1100,568],[1261,568],[1261,750],[890,750],[890,674]],
+ "aluno_mecanica": [[739,780],[766,754],[820,779],[847,832],[890,860],[890,750],[1078,750],[1078,845],[1066,855],[1046,866],[1037,883],[1037,952],[1056,953],[1056,1007],[1037,1008],[1037,1212],[900,1212],[900,1067],[420,1067],[413,1056],[413,920],[425,910],[665,906],[695,892],[695,860]],
+ "aluno_agricola": [[324,592],[337,642],[408,699],[565,685],[618,674],[618,635],[618,559],[632,535],[890,674],[890,860],[695,860],[695,699],[618,635],[618,674],[565,685],[408,699],[337,642]],
+ "aluno_computacao": [[543,913],[652,907],[695,892],[738,883],[809,887],[890,860],[890,750],[1261,750],[1261,568],[1100,568],[1100,498],[890,498],[890,674],[632,535],[618,559],[618,635],[695,700],[695,860],[695,892],[652,907]],
+ "aluno_software": [[482,1102],[382,1109],[326,1063],[350,967],[413,920],[425,910],[665,906],[695,892],[695,860],[890,860],[890,750],[890,860],[695,860],[695,892],[665,906],[425,910],[413,920],[413,1056],[420,1067],[473,1067]],
+ "aluno_telecom": [[708,492],[770,460],[823,426],[890,418],[890,236],[1060,236],[1060,46],[1060,236],[890,236],[540,186],[440,186],[242,90],[206,90],[242,90],[440,186],[540,186],[890,236],[890,418],[823,426],[770,460]]
+};
+ const students=CampusScene.actors.filter(actor=>actor.species==='student');
+ for(const [i,student] of students.entries()){
+  const route=routes[student.id];
+  const [x,y]=route[0];
+  Object.assign(student,{
+   route,routeIndex:1,speed:.62+i*.015,wait:i*3,
+   x:x-student.w/2,y:y-student.h+6
+  });
+ }
+ CampusScene.updateStudent=function(map,student,dt){
+  if(student.wait>0){student.wait-=dt;return;}
+  const [x,y]=student.route[student.routeIndex];
+  const dx=x-student.w/2-student.x,dy=y-student.h+6-student.y;
+  const distance=Math.hypot(dx,dy);
+  const step=Math.min(distance,student.speed*dt);
+  if(distance>0){
+   const nextX=student.x+dx*step/distance,nextY=student.y+dy*step/distance;
+   if(!this.isPedestrianFree(map,student,nextX,nextY))return;
+   student.x=nextX;student.y=nextY;
+   if(Math.abs(dx)>.1)student.face=dx<0?-1:1;
+   student.walk+=dt;student.moving=true;
+  }
+  if(step===distance){
+   student.routeIndex=(student.routeIndex+1)%student.route.length;
+   if(this.random(student)<.25)student.wait=10+this.random(student)*20;
+  }
+ };
+})();
+</script>
+<script>
+// A1 · 3º andar: reunião das salas de aula a oeste e redistribuição da ala sul.
+(() => {
+ const map=MAPS.predio_a1_3andar;
+ const wallStyle=map.buildings.find(b=>b.wall);
+ const wall=(x,y,w,h)=>map.buildings.push({...wallStyle,x,y,w,h});
+
+ const merged=map.rooms.find(room=>room.id==='aula_noroeste_3');
+ map.rooms=map.rooms.filter(room=>room.id!=='aula_noroeste_nova_3');
+ const entrance=map.passages.find(p=>p.x===522&&p.y===472);
+ Object.assign(merged,{bounds:{x:360,y:392,w:244,h:80},entrance});
+ map.passages=map.passages.filter(p=>!(p.x===396&&p.y===472));
+ map.buildings=map.buildings.filter(b=>!(b.wall&&(
+  (b.x===464&&b.y===392)||(b.y===472&&b.x>=360&&b.x<616)
+ )));
+ wall(360,472,entrance.x-360,12);
+ wall(entrance.x+entrance.w,472,616-entrance.x-entrance.w,12);
+ map.mapLabels=map.mapLabels.filter(o=>!(o.x===412&&o.y===435));
+ const mergedLabel=map.mapLabels.find(o=>o.x===540&&o.y===435);
+ Object.assign(mergedLabel,{x:482,maxWidth:234});
+
+ // Cinco salas no lado oeste do corredor sul, com o mesmo limite externo das quatro salas a leste.
+ const westRooms=[
+  {id:'pet',y:680,h:90,doorY:716,doorH:34,icon:'a1_3_docentes_sul_oeste_1',mini:'PET'},
+  {id:'docentes_sul_oeste_2',y:782,h:66,doorY:798,doorH:38},
+  {id:'ppges',y:860,h:74,doorY:879,doorH:39,icon:'a1_3_ppges',mini:'PPGES'},
+  {id:'docentes_sul_oeste_4',y:946,h:52,doorY:955,doorH:38},
+  {id:'docentes_sul_oeste_5',y:1010,h:50,doorY:1019,doorH:34}
+ ];
+ const facultyStyle=map.mapLabels.find(l=>l.facultyLabel);
+ map.mapLabels=map.mapLabels.filter(l=>!(l.facultyLabel&&l.x<1344&&l.y>=680));
+ map.buildings=map.buildings.filter(b=>!(b.wall&&b.y>=680&&b.y<1060&&(b.x===1202||b.x===1344)));
+ for(const spec of westRooms){
+  let room=map.rooms.find(item=>item.id===spec.id);
+  if(!room){
+   room={id:spec.id,bounds:{x:1202,w:142},checkPoint:{x:1306},entrance:{x:1344,w:12}};
+   map.rooms.push(room);map.passages.push(room.entrance);
+  }
+  const centerY=spec.y+spec.h/2;
+  if(spec.icon){
+   const icon=map.interactables.find(o=>o.id===spec.icon);
+   icon.y+=centerY-(room.bounds.y+room.bounds.h/2);
+   map.minimapLabels.find(l=>l.text===spec.mini).y=centerY;
+  }else{
+   map.mapLabels.push({...facultyStyle,x:1273,y:centerY-2,text:'Sala de'},
+    {...facultyStyle,x:1273,y:centerY+15,text:'Professores'});
+  }
+  Object.assign(room.bounds,{y:spec.y,h:spec.h});
+  room.checkPoint.y=centerY;
+  Object.assign(room.entrance,{y:spec.doorY,h:spec.doorH});
+  if(spec.y!==680)wall(1202,spec.y-12,154,12);
+  wall(1344,spec.y,12,spec.doorY-spec.y);
+  wall(1344,spec.doorY+spec.doorH,12,spec.y+spec.h-spec.doorY-spec.doorH);
+ }
+
+ // Contorno da união das paredes, incluindo as novas divisórias.
+ const walls=map.buildings.filter(b=>b.wall);
+ const xs=[...new Set(walls.flatMap(r=>[r.x,r.x+r.w]))].sort((a,b)=>a-b);
+ const ys=[...new Set(walls.flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
+ const filled=(i,j)=>i>=0&&j>=0&&i<xs.length-1&&j<ys.length-1&&walls.some(r=>
+  r.x<=xs[i]&&r.x+r.w>=xs[i+1]&&r.y<=ys[j]&&r.y+r.h>=ys[j+1]);
+ const outline=[];
+ for(let i=0;i<xs.length;i++)for(let j=0;j<ys.length-1;j++){
+  if(filled(i-1,j)!==filled(i,j))outline.push([xs[i],ys[j],xs[i],ys[j+1]]);
+ }
+ for(let j=0;j<ys.length;j++)for(let i=0;i<xs.length-1;i++){
+  if(filled(i,j-1)!==filled(i,j))outline.push([xs[i],ys[j],xs[i+1],ys[j]]);
+ }
+ map.wallOutline=outline;
+
+ if(currentMap===map&&!canMoveTo(player.x,player.y)){
+  if(player.x>=1190&&player.x<1356&&player.y>=668&&player.y<=1060){
+   Object.assign(player,{x:1377,y:Math.min(1028,Math.max(690,player.y))});
+  }else if(player.x>=348&&player.x<=604&&player.y>=450&&player.y<484){
+   Object.assign(player,{x:534,y:500});
+  }
+  if(canMoveTo(player.x,player.y)){
+   Object.assign(Quest.state,{x:player.x,y:player.y});
+   updateCamera();updateProximity();
+  }
+ }
+})();
+// Centraliza a identificação dentro dos limites de cada sala do A1.
+(() => {
+ function centerRoomLabels(map,iconsByRoom,numbersByRoom){
+  const rooms=new Map(map.rooms.map(room=>[room.id,room.bounds||room]));
+  const addNumber=(number,x,y)=>{
+   const label={text:`A1-${number}`,x,y,font:'bold 10px system-ui',color:'#eef4eb'};
+   map.mapLabels.push(label);
+   return label;
+  };
+  for(const [roomId,iconId,number,options={}] of iconsByRoom){
+   const room=options.area||rooms.get(roomId);
+   const icon=map.interactables.find(item=>item.id===iconId);
+   const lineCount=icon.labelLines?.length||1;
+   const gap=room.h<=72?2:3;
+   const lineHeight=room.h<=72&&lineCount>1?10:12;
+   const nameHeight=lineCount===1?16:lineCount*lineHeight+4;
+   const spriteTop=options.spriteTop??4;
+   const spriteHeight=options.spriteHeight??28;
+   const stackHeight=nameHeight+gap+spriteHeight+(number?11:0);
+   const centerX=room.x+room.w/2;
+   const nameTop=room.y+(room.h-stackHeight)/2;
+   const iconTop=nameTop+nameHeight+gap;
+
+   // Nos espaços grandes, o ponto de interação acompanha o ícone centralizado.
+   if(options.move){
+    icon.x=centerX-icon.w/2;
+    icon.y=iconTop-spriteTop;
+   }
+   icon.visualOffsetX=centerX-(icon.x+icon.w/2);
+   icon.iconOffsetY=iconTop-icon.y-spriteTop;
+   icon.labelOffsetY=nameTop-icon.y-(options.visualTop||0)+(icon.labelLines?nameHeight+3:13);
+   if(lineHeight!==12)icon.labelLineHeight=lineHeight;
+   if(number)addNumber(number,centerX,iconTop+spriteHeight+10);
+  }
+
+  for(const [roomId,number] of Object.entries(numbersByRoom)){
+   const room=rooms.get(roomId);
+   const centerX=room.x+room.w/2;
+   const lines=map.mapLabels.filter(label=>label.x>=room.x&&label.x<room.x+room.w
+    &&label.y>=room.y&&label.y<room.y+room.h);
+   const lastLine=lines.length?Math.max(...lines.map(line=>line.y)):room.y+room.h/2;
+   lines.push(addNumber(number,centerX,lastLine+15));
+
+   ctx.save();
+   let top=Infinity,bottom=-Infinity;
+   for(const line of lines){
+    ctx.font=line.font;
+    const metrics=ctx.measureText(line.text);
+    top=Math.min(top,line.y-(metrics.actualBoundingBoxAscent||8));
+    bottom=Math.max(bottom,line.y+(metrics.actualBoundingBoxDescent||1));
+   }
+   ctx.restore();
+   const shift=room.y+room.h/2-(top+bottom)/2;
+   for(const line of lines){line.x=centerX;line.y+=shift;}
+  }
+ }
+
+ const ground=MAPS.predio_a1_1andar;
+ const library=ground.rooms.find(room=>room.id==='biblioteca');
+ const secretary=ground.rooms.find(room=>room.id==='secretaria');
+ const secretaryIcon=ground.interactables.find(icon=>icon.id==='a1_secretaria');
+ const counter=ground.buildings.find(item=>item.id==='mesa_portaria_a1');
+ const wasOnFreeFloor=currentMap===ground&&canMoveTo(player.x,player.y);
+
+ ground.mapLabels=ground.mapLabels.filter(label=>!['SECRETARIA','ACADÊMICA'].includes(label.text));
+ secretaryIcon.label='SECRETARIA ACADÊMICA';
+ secretaryIcon.labelLines=['SECRETARIA','ACADÊMICA'];
+
+ // Exibe apenas os números já identificados na versão de origem.
+ centerRoomLabels(ground,[
+  ['auditorio','a1_auditorio',101],
+  ['lab_informatica','a1_lab_informatica'],
+  ['labs_sul','a1_labs_sul',103],
+  ['labs_academico_sul_2','a1_labs_academico_sul_2','105 B'],
+  ['convivencia','a1_convivencia'],
+  ['espaco_mate','a1_espaco_mate'],
+  ['lea','a1_labs_pesquisa',109],
+  ['gomndi','a1_gomndi'],
+  ['maec','a1_maec',111],
+  ['lapia','a1_lapia'],
+  ['secretaria','a1_secretaria',null,{area:{x:secretary.x,y:798,w:secretary.w,h:78},move:true}],
+  ['cozinha','a1_cozinha'],
+  ['microscopia','a1_microscopia',123],
+  ['biblioteca','a1_biblioteca',null,{area:library.areas[0],move:true}],
+  ['portaria','a1_porteiro',null,{area:{x:counter.x,y:392,w:counter.w,h:counter.y-392},
+   move:true,spriteTop:-3,spriteHeight:31,visualTop:-7}]
+ ],{});
+
+ for(const [labelName,iconId] of [['Biblioteca','a1_biblioteca'],['Secretaria','a1_secretaria']]){
+  const label=ground.minimapLabels.find(item=>item.text===labelName);
+  const icon=ground.interactables.find(item=>item.id===iconId);
+  Object.assign(label,{x:icon.x+icon.w/2,y:icon.y+icon.h/2});
+ }
+
+ // Libera uma partida salva no espaço agora ocupado por um marcador.
+ if(wasOnFreeFloor&&!canMoveTo(player.x,player.y)){
+  const nearby=[[0,36],[36,0],[-36,0],[0,-36]].map(([dx,dy])=>({x:player.x+dx,y:player.y+dy}));
+  const safe=nearby.find(point=>canMoveTo(point.x,point.y));
+  if(safe){
+   Object.assign(player,safe);
+   Object.assign(Quest.state,safe);
+   refreshLocation();
+   updateCamera();
+  }
+ }
+ if(currentMap===ground)updateProximity();
+
+ const iconsByRoom=[
+  ['desenho','a1_2_desenho',201],
+  ['informatica_2','a1_2_informatica',202],
+  ['aula_oeste','a1_sala_ciclo_basico',204],
+  ['ci_inovador','a1_ci_inovador',213],
+  ['reunioes','a1_2_reunioes',223],
+  ['deposito','a1_2_deposito',224],
+  ['nude_sul','a1_2_nude_norte',226],
+  ['nude','a1_2_nude',228],
+  ['nina','a1_2_nina',230],
+  ['direcao','a1_2_direcao'],
+  ['coordenacao_academica','a1_2_coord_academica'],
+  ['administrativa','a1_2_administrativa'],
+  ['almoxarifado','a1_2_almoxarifado']
+ ];
+ const numbersByRoom={
+  aula_sul_centro_2:203,aula_sul_oeste_2:205,aula_sudeste:209,informatica_centro_2:210,
+  aula_leste:211,informatica_leste_2:212,docentes_leste_2_220:225,docentes_leste_2_142:227,
+  docentes_leste_2_62:229,docentes:231
+ };
+ centerRoomLabels(MAPS.predio_a1_salas,iconsByRoom,numbersByRoom);
+
+ const third=MAPS.predio_a1_3andar;
+ const coordination=third.mapLabels.find(l=>l.text==='COORDENAÇÃO');
+ third.mapLabels=third.mapLabels.filter(l=>l.text!=='A1-328');
+ const room325=third.mapLabels.find(l=>l.text==='Sala A1-325');
+ room325.text='Sala';
+ centerRoomLabels(third,[
+  ['aula_sudoeste_3','a1_3_aula_sudoeste',301],['informatica_3','a1_3_informatica',302],
+  ['pet','a1_3_docentes_sul_oeste_1',316],['ppges','a1_3_ppges',320]
+ ],{
+  aula_sul_3:303,aula_noroeste_3:304,aula_sul_centro_3:305,
+  pos_graduacao_3:309,aula_norte_3:310,aula_sul_central_3:311,aula_norte_leste_3:312,aula_sul_leste_3:313,
+  docentes_sul_leste_1:317,docentes_sul_oeste_2:318,docentes_sul_leste_2:319,
+  docentes_sul_leste_3:321,docentes_sul_oeste_4:322,docentes_sul_leste_4:323,docentes_sul_oeste_5:324,
+  sala_325:325,docentes_oeste_3:326,docentes_leste_centro_3:327,docentes_nordeste_3:329,
+  docentes_noroeste_3:330,docentes_norte_leste_3:331,docentes_norte_oeste_3:332
+ });
+
+ // A torre é uma decoração. Mantém a mesma hierarquia de nome, ícone e número das outras salas.
+ const {bounds:room}=third.rooms.find(r=>r.id==='coordenacao_3');
+ const tower=third.decorations.find(o=>o.type==='telecom_tower');
+ const centerX=room.x+room.w/2,top=room.y+(room.h-61)/2;
+ Object.assign(coordination,{x:centerX,y:top+8});
+ Object.assign(tower,{x:centerX-tower.w/2,y:top+11});
+ third.mapLabels.push({text:'A1-328',x:centerX,y:top+60,font:'bold 10px system-ui',color:'#eef4eb'});
+})();
+</script>
+<script>
 // Remove a capa quando o jogo já desenhou o primeiro quadro (mínimo de 900 ms para não piscar).
 (() => {
  const sp=document.getElementById('splash');if(!sp)return;
@@ -30541,5 +31403,26 @@ const RU=(()=>{
  setTimeout(hide,12000);
 })();
 </script>
+<script>
+// Bancos com escala própria (banco do térreo do A3 é um pouco maior).
+(() => {
+ const base=CampusScene.drawRestBench;
+ CampusScene.drawRestBench=(g,b)=>{
+  if(!b.scale)return base(g,b);
+  g.save();if(b.flipX){g.translate(b.x+(b.vertical?12:34)*b.scale,b.y);g.scale(-b.scale,b.scale);}else{g.translate(b.x,b.y);g.scale(b.scale,b.scale);}
+  base(g,{...b,x:0,y:0,w:b.vertical?12:34,h:b.vertical?34:12});
+  g.restore();
+ };
+})();
+</script>
+<style>
+/* Setas de orientação ~15% maiores, com mais margem à esquerda e embaixo. */
+body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) .dpad-btn,body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) .dpad-center{width:53px;height:51px}
+body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) .dpad-btn{font-size:18px}
+body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) .control-arrow{width:23px;height:23px}
+html.minimal.portrait body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) #mobile-controls{padding-left:32px;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) #mobile-controls{padding-left:max(30px,env(safe-area-inset-left));padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) .dpad{transform:scale(.86);transform-origin:left bottom}
+</style>
 </body>
 </html>
