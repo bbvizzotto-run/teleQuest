@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Telecom Quest v252 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v253 — Unipampa Campus Alegrete</title>
     <style id="splash-css">
 #splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#06100d;transition:opacity .45s ease;font-family:'Press Start 2P',monospace}
 #splash.out{opacity:0;pointer-events:none}
@@ -31449,6 +31449,69 @@ html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-e
   updateProximity();
   if(nearestInteractable===icon())handleAction();
  });
+})();
+</script>
+<script>
+// Quero-queros levantam voo quando o calouro se aproxima e pousam em outro gramado.
+(()=>{
+ const SCARE=62,SPEED=2.1;
+ const birds=()=>CampusScene.actors.filter(a=>a.species==='lapwing'&&a.lawn);
+ const centerOf=l=>[(l[0]+l[2])/2,(l[1]+l[3])/2];
+ function pickLawn(a){
+  const all=birds(),others=all.filter(b=>b!==a);
+  const count=l=>others.filter(b=>(b.flyTo||b.lawn)===l).length;
+  const lawns=all.map(b=>b.lawn).filter((l,i,arr)=>arr.indexOf(l)===i&&l!==a.lawn);
+  const least=Math.min(...lawns.map(count));
+  const cand=lawns.filter(l=>count(l)===least);
+  const free=cand.filter(l=>{const [cx,cy]=centerOf(l);return Math.hypot(cx-player.x,cy-player.y)>130;});
+  const pool=free.length?free:cand;if(!pool.length)return null;
+  // prefere gramados a uma distância média, para o voo ser visível
+  pool.sort((p,q)=>{const d=l=>Math.abs(Math.hypot(centerOf(l)[0]-a.x,centerOf(l)[1]-a.y)-260);return d(p)-d(q);});
+  return pool[Math.floor(Math.random()*Math.min(2,pool.length))];
+ }
+ function takeOff(a){
+  const l=pickLawn(a);if(!l)return;
+  const x=(l[0]+l[2]-a.w)/2+(Math.random()-.5)*Math.max(0,(l[2]-l[0]-a.w-12)),y=(l[1]+l[3]-a.h)/2+(Math.random()-.5)*Math.max(0,(l[3]-l[1]-a.h-12));
+  a.flyTo=l;a.fx=x;a.fy=y;a.flying=true;a.flyT=0;a.sx=a.x;a.sy=a.y;
+  a.flyLen=Math.max(40,Math.hypot(x-a.x,y-a.y));a.face=x<a.x?-1:1;
+ }
+ const upd=CampusScene.update.bind(CampusScene);
+ CampusScene.update=function(map,dt){
+  if(map.isOutdoor&&typeof player!=='undefined'){
+   for(const a of birds()){
+    if(a.flying){
+     a.wait=999;a.flyT+=SPEED*dt/a.flyLen;
+     const t=Math.min(1,a.flyT);
+     a.x=a.sx+(a.fx-a.sx)*t;a.y=a.sy+(a.fy-a.sy)*t;a.moving=false;
+     if(t>=1){
+      a.flying=false;a.lawn=a.flyTo;a.flyTo=null;
+      Object.assign(a,{homeX:a.x,homeY:a.y,goalX:a.x,goalY:a.y,wait:90+Math.random()*120});
+     }
+    }else if(Math.hypot(a.x+a.w/2-(player.x+(player.w||0)/2),a.y+a.h/2-(player.y+(player.h||0)/2))<SCARE){
+     takeOff(a);if(a.flying)a.wait=999;
+    }
+   }
+  }
+  return upd(map,dt);
+ };
+ const draw=CampusScene.drawAnimal.bind(CampusScene);
+ CampusScene.drawAnimal=function(ctx,a,tick,isNear){
+  if(!(a.species==='lapwing'&&a.flying))return draw(ctx,a,tick,isNear);
+  const t=Math.min(1,a.flyT),alt=Math.sin(Math.PI*t)*(14+Math.min(26,a.flyLen*.08))+Math.min(1,t*6)*2;
+  const x=Math.round(a.x),y=Math.round(a.y),flap=Math.floor(tick/4)%2;
+  // sombra no chão
+  ctx.fillStyle='rgba(34,45,27,.22)';ctx.fillRect(x+2,y+9,10,3);
+  ctx.save();ctx.translate(x+(a.face<0?a.w:0),Math.round(y-alt));ctx.scale(a.face<0?-1:1,1);
+  ctx.fillStyle='#e6e7d8';ctx.fillRect(2,1,9,5);
+  ctx.fillStyle='#626f65';ctx.fillRect(8,-3,4,5);ctx.fillRect(3,0,6,3);
+  ctx.fillStyle='#28362e';ctx.fillRect(8,-5,1,3);ctx.fillRect(9,-1,3,2);
+  ctx.fillStyle='#c67c65';ctx.fillRect(12,-1,3,1);
+  // asas batendo
+  ctx.fillStyle='#626f65';
+  if(flap){ctx.fillRect(0,-7,6,2);ctx.fillRect(2,-5,6,3);ctx.fillStyle='#28362e';ctx.fillRect(0,-8,3,1);}
+  else{ctx.fillRect(-3,2,7,2);ctx.fillRect(1,3,7,3);ctx.fillStyle='#28362e';ctx.fillRect(-4,3,3,1);}
+  ctx.restore();
+ };
 })();
 </script>
 </body>
