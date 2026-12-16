@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Telecom Quest v257 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v263 — Unipampa Campus Alegrete</title>
     <style id="splash-css">
 #splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#06100d;transition:opacity .45s ease;font-family:'Press Start 2P',monospace}
 #splash.out{opacity:0;pointer-events:none}
@@ -26680,6 +26680,524 @@ function open(title,html,embedded=false){
 }
 box.addEventListener('close',()=>{fusionKey=null;releaseKeys();canvas.focus({preventScroll:true});});
 const $=q=>box.querySelector(q), say=t=>$('#q-msg').textContent=t;
+function showLabArcade(owner,title,body,introMode=false){
+ box.classList.add(owner,'lab-arcade');
+ box.classList.toggle('lab-arcade-intro',introMode);
+ open(title,body);
+ const exit=$('#q-close'),actions=$('.lab-arcade-actions');
+ exit.textContent='Sair';
+ if(introMode)actions.append(exit);
+ else actions.prepend(exit);
+}
+
+const LemaArcade=(()=>{
+ const width=320,height=180,flightX=72,edge=8,gateWidth=26,spacing=122;
+ const craftHalfWidth=7,craftHalfHeight=5;
+ const flightKeys=new Set(['Space','ArrowUp','KeyW']);
+ const recordKey='telecom-quest-lema-record';
+ let run=null,frame=0,record=0;
+
+ function readRecord(){
+  try{
+   const value=Number(localStorage.getItem(recordKey));
+   return Number.isSafeInteger(value)&&value>0?value:0;
+  }catch{return 0;}
+ }
+
+ function updateScore(){
+  $('#lema-score').textContent=String(++run.score);
+  if(run.score<=record)return;
+  record=Math.max(run.score,readRecord());
+  try{localStorage.setItem(recordKey,String(record));}catch{}
+  $('#lema-record').textContent=String(record);
+ }
+
+ function intro(){
+  discoveries.add('lema_arcade_pc');
+  updateDiscovery();
+  RetroAudio.playInteract();
+  showLabArcade('lema-arcade','PC do LEMA',
+   '<canvas class="lab-arcade-terminal" width="112" height="80" aria-hidden="true"></canvas>'+
+   '<div class="lab-arcade-panel"><p class="lab-arcade-message" id="lema-discovery"></p>'+
+   '<div class="lab-arcade-actions"><button type="button" class="retro-btn btn-accent" id="lema-explore">Explorar</button></div></div>',true);
+  $('#lema-discovery').textContent=DIALOG_DATA.lema_arcade_pc.pages[0];
+  const g=$('.lab-arcade-terminal').getContext('2d');
+  g.fillStyle='#213a32';g.fillRect(0,45,112,35);
+  g.fillStyle='#315144';g.fillRect(0,45,112,2);
+  SpriteRenderer.drawFurniture(g,{x:12,y:16,w:88,h:56,kind:'computer_desk'});
+  g.fillStyle='#18253a';g.fillRect(42,16,28,15);
+  g.fillStyle='#39566c';g.fillRect(46,17,3,7);g.fillRect(61,24,3,6);
+  g.fillStyle='#77daf3';g.fillRect(51,23,7,3);
+  const explore=$('#lema-explore');
+  explore.onclick=start;
+  explore.focus({preventScroll:true});
+ }
+
+ function start(){
+  stop();
+  record=Math.max(record,readRecord());
+  showLabArcade('lema-arcade','Sinal no Ar',
+   '<div class="lab-arcade-score"><span>Passagens <strong id="lema-score">0</strong></span>'+
+   '<span>Recorde <strong id="lema-record"></strong></span></div>'+
+   '<div class="lab-arcade-stage"><canvas class="lab-arcade-canvas" id="lema-flight" width="320" height="180" tabindex="-1" aria-label="Voo entre antenas" aria-describedby="lema-flight-status"></canvas></div>'+
+   '<div class="lab-arcade-panel"><p class="lab-arcade-message" id="lema-flight-status" role="status">Espaço, ↑ ou toque para pular entre as antenas.</p>'+
+   '<div class="lab-arcade-actions">'+
+   '<button type="button" class="retro-btn btn-accent" id="lema-lift">Pular</button>'+
+   '<button type="button" class="retro-btn btn-accent" id="lema-retry" hidden>Tentar de novo</button></div></div>');
+  $('#lema-record').textContent=String(record);
+  const scene=$('#lema-flight');
+  run={scene,g:scene.getContext('2d'),y:height/2,velocity:0,score:0,phase:'ready',lastTime:0,
+   gates:[{x:234,center:height/2,gap:80,passed:false}]};
+  scene.addEventListener('pointerdown',e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   e.preventDefault();
+   scene.focus({preventScroll:true});
+   lift();
+  });
+  $('#lema-lift').onclick=()=>{scene.focus({preventScroll:true});lift();};
+  $('#lema-retry').onclick=start;
+  draw();
+  scene.focus({preventScroll:true});
+ }
+
+ function lift(){
+  if(!run||run.phase==='over')return;
+  run.velocity=-156;
+  if(run.phase==='ready'){
+   run.phase='flying';
+   run.lastTime=performance.now();
+   frame=requestAnimationFrame(step);
+  }
+ }
+
+ function stop(){
+  cancelAnimationFrame(frame);
+  frame=0;
+ }
+
+ function step(now){
+  if(!box.open||!run||run.phase!=='flying')return;
+  const dt=Math.min(.035,Math.max(0,(now-run.lastTime)/1000));
+  run.lastTime=now;
+  run.velocity+=490*dt;
+  run.y+=run.velocity*dt;
+  const speed=96+Math.min(run.score*3,48);
+  for(const gate of run.gates)gate.x-=speed*dt;
+  const last=run.gates.at(-1);
+  if(last.x<=width-spacing){
+   const center=Math.max(56,Math.min(height-56,last.center+(Math.random()-.5)*62));
+   run.gates.push({x:last.x+spacing,center,gap:80-Math.min(run.score,20),passed:false});
+  }
+  run.gates=run.gates.filter(gate=>gate.x+gateWidth>=0);
+
+  const top=run.y-craftHalfHeight,bottom=run.y+craftHalfHeight;
+  const hit=top<=edge||bottom>=height-edge||run.gates.some(gate=>
+   flightX+craftHalfWidth>gate.x&&flightX-craftHalfWidth<gate.x+gateWidth&&
+   (top<gate.center-gate.gap/2||bottom>gate.center+gate.gap/2));
+  if(hit){
+   run.phase='over';
+   stop();
+   $('#lema-flight-status').textContent='Fim de voo. Passagens '+run.score+'.';
+   $('#lema-lift').hidden=true;
+   const retry=$('#lema-retry');
+   retry.hidden=false;
+   retry.focus({preventScroll:true});
+  }else{
+   for(const gate of run.gates){
+    if(!gate.passed&&gate.x+gateWidth<=flightX-craftHalfWidth){
+     gate.passed=true;
+     updateScore();
+    }
+   }
+   frame=requestAnimationFrame(step);
+  }
+  draw();
+ }
+
+ function draw(){
+  const {g,y,gates,phase}=run;
+  const rect=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h);};
+  rect(0,0,width,height,'#111d35');
+  for(let x=16;x<width;x+=16)rect(x,edge,1,height-2*edge,'#203352');
+  for(let y=edge+16;y<height-edge;y+=16)rect(0,y,width,1,'#203352');
+  rect(0,0,width,edge,'#2a425b');
+  rect(0,height-edge,width,edge,'#2a425b');
+
+  for(const {x,center,gap} of gates){
+   const upper=center-gap/2,lower=center+gap/2;
+   for(const [start,end,tip] of [[edge,upper,upper-4],[lower,height-edge,lower]]){
+    rect(x,start,gateWidth,end-start,'#273e55');
+    rect(x+4,start,4,end-start,'#6b8da5');
+    rect(x+18,start,4,end-start,'#48667c');
+    for(let y=start+7;y+2<end;y+=9)rect(x+8,y,10,2,'#3d5e77');
+    rect(x,tip,gateWidth,4,'#e5a45c');
+    rect(x+9,tip,8,2,'#ffdb8f');
+   }
+  }
+
+  const accent=phase==='over'?'#ff8e79':'#77daf3';
+  rect(flightX-7,y-3,12,6,'#3e8eb7');
+  rect(flightX-4,y-5,8,10,accent);
+  rect(flightX+4,y-2,3,4,'#daf8ff');
+  rect(flightX-1,y-2,4,4,'#223954');
+  if(phase==='flying')rect(flightX-10,y-1,3,2,'#ffc570');
+ }
+
+ function key(event){
+  if(event.type!=='keydown')return;
+  if(event.code==='Escape'){
+   event.preventDefault();
+   box.close();
+   return;
+  }
+  if(!run||run.phase==='over'||run.phase==='ready'){
+   const free=!run||run.phase==='over';
+   if(event.code==='ArrowLeft'||event.code==='ArrowRight'||(free&&(event.code==='ArrowUp'||event.code==='ArrowDown'))){navButtons(event,free);return;}
+  }
+  if(run?.phase==='over')return;
+  if(run&&flightKeys.has(event.code)&&(event.code!=='Space'||!event.target.closest('button'))){
+   event.preventDefault();
+   if(!event.repeat)lift();
+   return;
+  }
+
+ }
+ function navButtons(event,vertical){
+  const list=[...box.querySelectorAll('.lab-arcade-actions button')].filter(b=>!b.hidden);
+  if(!list.length)return;
+  const prev=event.code==='ArrowLeft'||(vertical&&event.code==='ArrowUp'),next=event.code==='ArrowRight'||(vertical&&event.code==='ArrowDown');
+  if(!prev&&!next)return;
+  event.preventDefault();
+  const i=list.indexOf(document.activeElement);
+  const to=i<0?(prev?0:list.length-1):Math.max(0,Math.min(list.length-1,i+(next?1:-1)));
+  list[to].focus({preventScroll:true});
+ }
+
+ box.addEventListener('close',()=>{
+  if(box.open||!box.classList.contains('lema-arcade'))return;
+  stop();
+  run=null;
+  box.classList.remove('lema-arcade','lab-arcade','lab-arcade-intro');
+ });
+
+ return {intro,key};
+})();
+const GamaArcade=(()=>{
+ const owner='gama-arcade',width=320,height=180,ground=148;
+ const paddleY=160,paddleWidth=48,paddleHeight=5,ballRadius=3;
+ const columns=8,rows=3,chipCount=columns*rows;
+ const leftKeys=['ArrowLeft','KeyA'],rightKeys=['ArrowRight','KeyD'];
+ const actionKeys=['Space','ArrowUp','KeyW'];
+ const pressed=new Set();
+ let game=null,frame=0;
+ const clamp=(value,low,high)=>Math.min(high,Math.max(low,value));
+
+ function recordKey(mode){return 'telecom-quest-'+(mode==='runner'?'rex':'chips')+'-record';}
+ function readRecord(mode){
+  try{const v=Number(localStorage.getItem(recordKey(mode)));return Number.isSafeInteger(v)&&v>0?v:0;}catch{return 0;}
+ }
+ function stop(){
+  cancelAnimationFrame(frame);
+  frame=0;
+  pressed.clear();
+ }
+
+ function access(){
+  discoveries.add('gama_arcade_pc');
+  updateDiscovery();
+  RetroAudio.playInteract();
+  if(!s.seals.includes('a3_laoc')){
+   start('runner');
+   return;
+  }
+  showLabArcade(owner,'PC do GAMA',
+   '<canvas class="lab-arcade-terminal" width="112" height="80" aria-hidden="true"></canvas>'+
+   '<div class="lab-arcade-panel"><p class="lab-arcade-message">você está online novamente</p>'+
+   '<div class="lab-arcade-actions"><button type="button" class="retro-btn btn-accent" id="gama-explore">Explorar</button></div></div>',true);
+  const g=$('.lab-arcade-terminal').getContext('2d');
+  g.fillStyle='#29483d';g.fillRect(0,45,112,35);
+  SpriteRenderer.drawFurniture(g,{x:12,y:16,w:88,h:56,kind:'computer_desk'});
+  g.fillStyle='#173b34';g.fillRect(42,16,28,15);
+  g.fillStyle='#8de7b8';g.fillRect(49,22,4,3);g.fillRect(53,25,3,3);g.fillRect(56,20,5,5);
+  const explore=$('#gama-explore');
+  explore.onclick=()=>start('breaker');
+  explore.focus({preventScroll:true});
+ }
+
+ function start(mode){
+  stop();
+  const runner=mode==='runner';
+  const title=runner?'Rex do Pampa':'Quebra-Chips';
+  const action=runner?'Pular':'Lançar';
+  showLabArcade(owner,title,
+   '<div class="lab-arcade-score"><span>'+(runner?'Obstáculos':'Chips')+' <strong id="gama-pc-score">0</strong></span><span>Recorde <strong id="gama-pc-record">0</strong></span></div>'+
+   '<div class="lab-arcade-stage"><canvas class="lab-arcade-canvas" id="gama-pc-field" width="320" height="180" tabindex="-1" aria-label="'+title+'" aria-describedby="gama-pc-status"></canvas></div>'+
+   '<div class="lab-arcade-panel"><p class="lab-arcade-message" id="gama-pc-status" role="status">'+
+   (runner?'parece que a fibra está rompida':'Use ← → ou arraste a barra. Toque ou pressione Espaço para lançar.')+'</p>'+
+   (runner?'<p class="gama-pc-help">Espaço, ↑ ou toque para pular.</p>':'')+
+   '<div class="lab-arcade-actions">'+
+   '<button type="button" class="retro-btn btn-accent" id="gama-pc-action">'+action+'</button>'+
+   '<button type="button" class="retro-btn btn-accent" id="gama-pc-retry" hidden>Tentar de novo</button></div></div>');
+  const scene=$('#gama-pc-field');
+  game={mode,scene,g:scene.getContext('2d'),phase:'ready',score:0,record:readRecord(mode),lastTime:0};
+  $('#gama-pc-record').textContent=String(game.record);
+  if(runner){
+   Object.assign(game,{feet:ground,vy:0,distance:0,jumpBuffer:0,obstacles:[{x:250,w:14,h:16,passed:false}]});
+  }else{
+   Object.assign(game,{paddle:width/2,ball:{x:width/2,y:paddleY-ballRadius,vx:-50,vy:-122},
+    chips:Array.from({length:chipCount},(_,i)=>({x:24+i%columns*35,y:25+Math.floor(i/columns)*16,w:27,h:11,row:Math.floor(i/columns),intact:true}))});
+  }
+
+  scene.addEventListener('pointerdown',event=>{
+   if(!event.isPrimary||event.button!==0)return;
+   event.preventDefault();
+   scene.focus({preventScroll:true});
+   if(!runner){
+    scene.setPointerCapture?.(event.pointerId);
+    pointPaddle(event);
+   }
+   play();
+  });
+  if(!runner)scene.addEventListener('pointermove',event=>{
+   if(event.isPrimary&&(event.pointerType==='mouse'||scene.hasPointerCapture?.(event.pointerId)))pointPaddle(event);
+  });
+  $('#gama-pc-action').onclick=()=>{
+   scene.focus({preventScroll:true});
+   play();
+  };
+  $('#gama-pc-retry').onclick=()=>start(mode);
+  draw();
+  scene.focus({preventScroll:true});
+ }
+
+function navButtons(event,vertical){
+  const list=[...box.querySelectorAll('.lab-arcade-actions button')].filter(b=>!b.hidden);
+  if(!list.length)return;
+  const prev=event.code==='ArrowLeft'||(vertical&&event.code==='ArrowUp'),next=event.code==='ArrowRight'||(vertical&&event.code==='ArrowDown');
+  if(!prev&&!next)return;
+  event.preventDefault();
+  const i=list.indexOf(document.activeElement);
+  const to=i<0?(prev?0:list.length-1):Math.max(0,Math.min(list.length-1,i+(next?1:-1)));
+  list[to].focus({preventScroll:true});
+ }
+
+ function pointPaddle(event){
+  if(game.phase==='over')return;
+  const rect=game.scene.getBoundingClientRect();
+  const scale=Math.min(rect.width/width,rect.height/height);
+  if(scale<=0)return;
+  const left=rect.left+(rect.width-width*scale)/2;
+  movePaddle((event.clientX-left)/scale);
+  draw();
+ }
+
+ function movePaddle(x){
+  game.paddle=clamp(x,paddleWidth/2,width-paddleWidth/2);
+  if(game.phase==='ready')game.ball.x=game.paddle;
+ }
+
+ function play(){
+  if(!game||game.phase==='over')return;
+  if(game.mode==='runner'){if(game.feet===ground)game.vy=-330;else game.jumpBuffer=performance.now();}
+  if(game.phase!=='ready')return;
+  game.phase='playing';
+  if(game.mode==='breaker'){
+   $('#gama-pc-action').hidden=true;
+   $('#gama-pc-status').textContent='Use ← → ou arraste a barra.';
+  }
+  game.lastTime=performance.now();
+  frame=requestAnimationFrame(tickGame);
+ }
+
+ function tickGame(now){
+  if(!box.open||game?.phase!=='playing')return;
+  const dt=clamp((now-game.lastTime)/1000,0,.032);
+  game.lastTime=now;
+  if(game.mode==='runner')tickRunner(dt);
+  else{
+   const left=leftKeys.some(key=>pressed.has(key)),right=rightKeys.some(key=>pressed.has(key));
+   movePaddle(game.paddle+(Number(right)-Number(left))*220*dt);
+   // Passos pequenos preservam colisões com os chips e a barra.
+   const steps=Math.max(1,Math.ceil(dt*150));
+   for(let i=0;i<steps&&game.phase==='playing';i++)tickBall(dt/steps);
+  }
+  draw();
+  if(game.phase==='playing')frame=requestAnimationFrame(tickGame);
+ }
+
+ function score(){
+  $('#gama-pc-score').textContent=String(++game.score);
+  if(game.score<=game.record)return;
+  game.record=Math.max(game.score,readRecord(game.mode));
+  try{localStorage.setItem(recordKey(game.mode),String(game.record));}catch{}
+  $('#gama-pc-record').textContent=String(game.record);
+ }
+
+ function finish(message){
+  game.phase='over';
+  stop();
+  $('#gama-pc-status').textContent=message;
+  $('#gama-pc-action').hidden=true;
+  const retry=$('#gama-pc-retry');
+  retry.hidden=false;
+  retry.focus({preventScroll:true});
+ }
+
+ function tickRunner(dt){
+  const speed=130+Math.min(game.score*4,60);
+  game.distance+=speed*dt;
+  game.vy+=1100*dt;
+  game.feet=Math.min(ground,game.feet+game.vy*dt);
+  if(game.feet===ground&&game.vy>0){
+   game.vy=0;
+   // pulo antecipado (até 140 ms antes de pousar) é aproveitado ao tocar o chão
+   if(game.jumpBuffer&&performance.now()-game.jumpBuffer<140)game.vy=-330;
+   game.jumpBuffer=0;
+  }
+  for(const obstacle of game.obstacles){
+   obstacle.x-=speed*dt;
+   const right=obstacle.x+obstacle.w;
+   // caixa de colisão um pouco menor que o desenho, para não punir encostadas
+   if(obstacle.x+2<63&&right-2>48&&game.feet>ground-obstacle.h){
+    finish('Fim da corrida. Obstáculos superados '+game.score+'.');
+    return;
+   }
+   if(!obstacle.passed&&right<=45){
+    obstacle.passed=true;
+    score();
+   }
+  }
+  const last=game.obstacles.at(-1);
+  if(last.x<=width-160){
+   game.obstacles.push({x:last.x+160+Math.random()*50,w:12+Math.floor(Math.random()*7),h:14+Math.floor(Math.random()*11),passed:false});
+  }
+  game.obstacles=game.obstacles.filter(obstacle=>obstacle.x+obstacle.w>=0);
+ }
+
+ function tickBall(dt){
+  const ball=game.ball;
+  const oldX=ball.x,oldY=ball.y;
+  ball.x+=ball.vx*dt;
+  ball.y+=ball.vy*dt;
+  if(ball.x<ballRadius||ball.x>width-ballRadius){
+   ball.x=clamp(ball.x,ballRadius,width-ballRadius);
+   ball.vx=-ball.vx;
+  }
+  if(ball.y<ballRadius){
+   ball.y=ballRadius;
+   ball.vy=Math.abs(ball.vy);
+  }
+
+  if(ball.vy>0&&oldY+ballRadius<=paddleY&&ball.y+ballRadius>=paddleY&&
+     Math.abs(ball.x-game.paddle)<=paddleWidth/2+ballRadius){
+   const angle=clamp((ball.x-game.paddle)/(paddleWidth/2),-1,1)*1.05;
+   const speed=Math.min(180,Math.hypot(ball.vx,ball.vy)+5);
+   ball.y=paddleY-ballRadius;
+   ball.vx=speed*Math.sin(angle);
+   ball.vy=-speed*Math.cos(angle);
+  }
+
+  const chip=game.chips.find(c=>c.intact&&ball.x+ballRadius>c.x&&ball.x-ballRadius<c.x+c.w&&
+   ball.y+ballRadius>c.y&&ball.y-ballRadius<c.y+c.h);
+  if(chip){
+   chip.intact=false;
+   if(oldY+ballRadius<=chip.y||oldY-ballRadius>=chip.y+chip.h)ball.vy=-ball.vy;
+   else ball.vx=-ball.vx;
+   ball.x=oldX;ball.y=oldY;
+   score();
+   if(game.score===chipCount)finish('Placa concluída! Você quebrou todos os chips.');
+  }
+  if(ball.y-ballRadius>height)finish('Fim da partida. Chips quebrados '+game.score+' de '+chipCount+'.');
+ }
+
+ function draw(){
+  const g=game.g;
+  const r=(x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(Math.round(x),Math.round(y),w,h);};
+  if(game.mode==='runner'){
+   r(0,0,width,ground,'#273353');
+   r(241,22,33,33,'#d99364');r(246,17,23,43,'#d99364');
+   for(let i=0;i<4;i++){
+    const x=i*108-(game.distance*.15)%108;
+    r(x,112,85,36,'#45586b');r(x+16,104,49,8,'#45586b');r(x+30,97,22,7,'#45586b');
+   }
+   r(0,ground,width,5,'#668b59');r(0,ground+5,width,27,'#534237');
+   for(let x=-Math.floor(game.distance%22);x<width;x+=22)r(x,ground+11,11,2,'#88674c');
+   for(const {x,w,h} of game.obstacles){
+    r(x,ground-h,w,h,'#422f39');
+    r(x+2,ground-h,w-4,h-2,'#a96353');
+    for(let y=ground-h+3;y<ground-2;y+=4)r(x+2,y,w-4,2,'#e4a76f');
+    r(x+1,ground-3,w-2,3,'#753f4b');
+   }
+   const y=game.feet,f=game.feet===ground&&Math.floor(game.distance/7)%2;
+   r(37,y-15,7,5,'#e68179');r(43,y-13,13,9,'#dc786e');
+   r(52,y-22,14,13,'#efa07e');r(48,y-18,5,10,'#efa07e');
+   r(58,y-18,2,2,'#2a374d');r(61,y-13,6,3,'#cb686c');
+   r(46,y-17,3,3,'#ffc777');r(42,y-16,3,2,'#ffc777');
+   r(48,y-5,4,f?3:5,'#ab6271');r(55,y-5,4,f?5:3,'#dc786e');
+   return;
+  }
+
+  r(0,0,width,height,'#122b29');
+  for(let x=14;x<width;x+=17)r(x,7,1,height-14,'#204139');
+  for(let y=8;y<height;y+=16)r(6,y,width-12,1,'#204139');
+  r(0,0,width,4,'#477165');
+  for(const c of game.chips){
+   if(!c.intact)continue;
+   r(c.x,c.y,c.w,c.h,'#263348');
+   r(c.x+2,c.y+1,c.w-4,c.h-2,['#73bba4','#9a8ccb','#d4a265'][c.row]);
+   for(let pin=c.x+4;pin<c.x+c.w-2;pin+=6){
+    r(pin,c.y,2,2,'#dce7cc');r(pin,c.y+c.h-2,2,2,'#dce7cc');
+   }
+   r(c.x+4,c.y+4,3,3,'#253947');
+  }
+  r(game.paddle-paddleWidth/2,paddleY,paddleWidth,paddleHeight,'#87dfb3');
+  r(game.paddle-paddleWidth/2,paddleY,paddleWidth,1,'#dcf8cf');
+  r(game.ball.x-2,game.ball.y-3,4,6,'#ffe19b');
+  r(game.ball.x-3,game.ball.y-2,6,4,'#ffe19b');
+ }
+
+ function key(event){
+  const {code,type}=event;
+  if(type==='keydown'&&code==='Escape'){
+   event.preventDefault();
+   box.close();
+   return;
+  }
+  if(!game){
+   if(type==='keydown'&&['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(code))navButtons(event,true);
+   return;
+  }
+  if(game.phase==='over'||(game.phase==='ready'&&game.mode==='runner')){
+   if(type==='keydown'&&['ArrowLeft','ArrowRight'].includes(code)||(type==='keydown'&&game.phase==='over'&&['ArrowUp','ArrowDown'].includes(code))){navButtons(event,game.phase==='over');return;}
+  }
+  if(game.mode==='breaker'&&(leftKeys.includes(code)||rightKeys.includes(code))){
+   event.preventDefault();
+   if(type==='keyup')pressed.delete(code);
+   else if(game.phase!=='over'){
+    pressed.add(code);
+    if(game.phase==='ready'){
+     movePaddle(game.paddle+(leftKeys.includes(code)?-9:9));
+     draw();
+    }
+   }
+   return;
+  }
+  if(type==='keydown'&&game.phase!=='over'&&actionKeys.includes(code)&&(code!=='Space'||!event.target.closest('button'))){
+   event.preventDefault();
+   if(!event.repeat)play();
+  }
+ }
+
+ addEventListener('blur',()=>pressed.clear());
+ box.addEventListener('close',()=>{
+  if(box.open||!box.classList.contains(owner))return;
+  stop();
+  game=null;
+  box.classList.remove(owner,'lab-arcade','lab-arcade-intro');
+ });
+
+ return {access,key};
+})();
 // Confirmação dentro da tela do jogo (setas + A), sem janelas do navegador.
 function askReset(){
  showPriscilla('enrollment-reset','RECOMEÇAR A JORNADA?','Todo o progresso, os selos, a matrícula e o diploma serão apagados. Deseja recomeçar do zero?',[
@@ -27679,6 +28197,8 @@ let talking=null;
 const mauroBasePages=[...DIALOG_DATA.laoc_mauro.pages];
 openDialog=data=>{
  if(priscillaActive())closePriscilla();
+ if(data===DIALOG_DATA.lema_arcade_pc){LemaArcade.intro();return;}
+ if(data===DIALOG_DATA.gama_arcade_pc){GamaArcade.access();return;}
  if(data===DIALOG_DATA.a1_galeria_campeoes){showChampions(0);return;}
  if(data===DIALOG_DATA.laoc_priscilla_material){
   if(!s.priscillaFound){s.priscillaFound=true;save();}
@@ -27746,6 +28266,8 @@ closeDialog=()=>{
 document.getElementById('btn-dialog-close').addEventListener('click',()=>talking=null);
 update=()=>{if(box.open||priscillaActive()||document.querySelector('#mate-box:not(.hidden)')){player.moving=false;RetroAudio.resetFootsteps();return;}_update();};
 for(const ev of ['keydown','keyup'])addEventListener(ev,e=>{if(box.open){
+ if(box.classList.contains('gama-arcade')){GamaArcade.key(e);e.stopImmediatePropagation();return;}
+ if(box.classList.contains('lema-arcade')){LemaArcade.key(e);e.stopImmediatePropagation();return;}
  if(box.classList.contains('diploma-screen')){
   e.stopImmediatePropagation();
   if(ev==='keydown'&&e.key==='Escape'){e.preventDefault();box.close();}
@@ -28309,14 +28831,15 @@ const LemaRoom=(()=>{
   groundZones:[{x:36,y:44,w:448,h:440,color:'#94a3b8'}],
   buildings:[wall(24,32,396,12),wall(472,32,24,12),wall(24,32,12,464),wall(484,32,12,464),wall(24,484,472,12),
    wall(36,316,20,18),wall(152,316,238,18),cabinet,booth,
-   ...[152,292].map(x=>({x,y:52,w:88,h:56,kind:'computer_desk',color:'#ba9566'}))],
+   {x:152,y:52,w:88,h:56,kind:'computer_desk',color:'#ba9566'}],
   doors:[{id:'saida_lema',x:420,y:32,w:52,h:12,activation:{x:422,y:36,w:48,h:12},kind:'door',accessDirection:'north',label:'Sair para o A3 · 2º andar',targetMap:'predio_a3_2andar',spawnX:154,spawnY:620}],
   interactables:[
    {id:'a3_lema',x:46,y:394,w:112,h:78,interactionSpan:64,type:'laoc_teacher',facing:'north',label:'PROF. MARCOS',staff:{shirt:'#537699',skin:'#e6ba92',hair:'#aaa8a2',phase:0}},
    {id:'lema_edson',x:274,y:348,w:78,h:112,type:'lema_profile',label:'PROF. EDSON',staff:{shirt:'#546d5e',skin:'#d9aa82',hair:'#1c1b1b',phase:24}},
    {id:'lema_herick',x:326,y:222,w:64,h:88,type:'lema_profile',label:'HERICK',staff:{shirt:'#863d43',skin:'#905936',hair:'#362d29',phase:10}},
    {id:'lema_server_rack',...cabinet,type:'lema_rack',label:'RACK'},
-   {id:'lema_chamber',...booth,interactionHeight:132,type:'lema_chamber',label:'CÂMARA'}
+   {id:'lema_chamber',...booth,interactionHeight:132,type:'lema_chamber',label:'CÂMARA'},
+   {id:'lema_arcade_pc',x:292,y:52,w:88,h:56,kind:'computer_desk',type:'lab_arcade_pc',interactionSpan:22,label:'PC DO LEMA'}
   ],trees:[],passages:[{x:56,y:316,w:96,h:18,color:'#ffda53'}],corridors:[],rooms:[],mapLabels:[],minimapLabels:[{x:260,y:180,text:'LEMA'}]};
  Object.assign(DIALOG_DATA.a3_lema,{zone:'LEMA · Interior do laboratório',speaker:'PROFESSOR MARCOS',tag:'CONHEÇA O LEMA',pages:[
   'Bem-vindo ao LEMA! Sou o professor Marcos, idealizador do curso de Engenharia de Telecomunicações.',
@@ -28330,6 +28853,8 @@ const LemaRoom=(()=>{
   'Olá, calouro! Sou o professor Edson. Quer conhecer a câmara anecoica? Ela fica no canto inferior direito da sala e nos ajuda a estudar antenas em um ambiente que reduz as reflexões das ondas.']};
  DIALOG_DATA.lema_server_rack={zone:'LEMA · Rack de servidores',speaker:'RACK DO LEMA',tag:'DESAFIO DE ANTENAS',pages:[
   'Você mexe no rack e encontra a bancada virtual de antenas. Ajuste o azimute e a elevação para apontar a antena para a receptora. Vamos experimentar?']};
+ DIALOG_DATA.lema_arcade_pc={zone:'LEMA · Computadores',speaker:'PC do LEMA',tag:'LEMA',
+  pages:['algum aluno deixou o pc ligado, isso não é o HFSS']};
  DIALOG_DATA.lema_chamber={zone:'LEMA · Câmara anecoica',speaker:'PROFESSOR EDSON',logoId:'a3_lema',tag:'VISITA À CÂMARA',pages:[
   'As paredes da câmara possuem material absorvente para reduzir as reflexões das ondas eletromagnéticas. Assim, podemos observar e medir melhor o comportamento das antenas.']};
  locationNotes.lema_interno=['LEMA · Interior','Herick está junto à câmara anecoica. Converse com os professores Marcos e Edson ao sul da divisória. O desafio fica no Rack à esquerda e a saída, no canto superior direito.'];
@@ -28383,6 +28908,17 @@ const LemaRoom=(()=>{
  }
  const oldDraw=SpriteRenderer.drawInteractable;
  SpriteRenderer.drawInteractable=function(g,o,tick,near){
+  if(o.type==='lab_arcade_pc'){
+   const {x,y}=o;
+   this.drawFurniture(g,o,tick);
+   g.fillStyle='#18253a';g.fillRect(x+30,y,28,15);
+   g.fillStyle='#39566c';g.fillRect(x+34,y+1,3,7);g.fillRect(x+49,y+8,3,6);
+   g.fillStyle='#77daf3';g.fillRect(x+39,y+7,7,3);
+   if(near){
+    g.save();g.fillStyle='#ffe69f';g.font='bold 11px monospace';g.textAlign='center';g.fillText('!',x+44,y-7);g.restore();
+   }
+   return;
+  }
   if(!['lema_rack','lema_chamber','lema_profile'].includes(o.type))return oldDraw.call(this,g,o,tick,near);
   const {x,y,w,h}=o;
   g.save();g.imageSmoothingEnabled=false;
@@ -30291,7 +30827,7 @@ const LemaRoom=(()=>{
   groundZones:[{...lema.groundZones[0]},{x:36,y:44,w:156,h:214,color:'#8597a9'},{x:36,y:270,w:156,h:214,color:'#8597a9'}],
   buildings:[wall(24,32,472,12),wall(24,44,12,440),wall(484,44,12,440),wall(24,484,396,12),wall(472,484,24,12),
    wall(192,44,12,136),wall(192,240,12,156),wall(192,456,12,28),wall(36,258,156,12),
-   ...[232,368].flatMap(x=>[228,344].map(y=>({x,y,w:88,h:56,kind:'computer_desk',color:'#ba9566'})))],
+   ...[[232,228],[368,228],[232,344]].map(([x,y])=>({x,y,w:88,h:56,kind:'computer_desk',color:'#ba9566'}))],
   passages:[180,396].map(y=>({x:192,y,w:12,h:60,color:'#ffda53'})),
   doors:[{id:'saida_gama',x:420,y:484,w:52,h:12,activation:{x:422,y:480,w:48,h:14},kind:'door',
    accessDirection:'south',label:'Sair para o A3 · 2º andar',targetMap:hall.id,spawnX:back.x,spawnY:back.y}],
@@ -30299,10 +30835,12 @@ const LemaRoom=(()=>{
    desk('gama_cristian','PROF. CRISTIAN',58,310,'#33668a','#e6b58c','#543b30',0),
    desk('gama_paulo','PROF. PAULO',58,94,'#426855','#dba27a','#65605b',22),
    desk('gama_aluno','FELIPE',218,86,'#96482e','#ba825f','#302622',12),
-   {id:'a3_gama',type:'gama_bench',label:'BANCADA DE TESTE',x:350,y:86,w:122,h:78,interactionSpan:76}
+   {id:'a3_gama',type:'gama_bench',label:'BANCADA DE TESTE',x:350,y:86,w:122,h:78,interactionSpan:76},
+   {id:'gama_arcade_pc',x:368,y:344,w:88,h:56,kind:'computer_desk',type:'lab_arcade_pc',interactionSpan:22,label:'PC DO GAMA'}
   ],trees:[],corridors:[],rooms:[],mapLabels:[],minimapLabels:[{x:332,y:296,text:'GAMA'}]
  };
  const group=DIALOG_DATA.a3_gama,zone='GAMA · Interior do laboratório';
+ DIALOG_DATA.gama_arcade_pc={zone,speaker:'PC do GAMA',tag:'GAMA',pages:['Computador de uma das bancadas do GAMA.']};
  DIALOG_DATA.gama_cristian={...group,zone,speaker:'Prof. Cristian Müller',tag:'GAMA',pages:[
   'Olá, calouro! Eu sou o professor Cristian Müller.',
   'Bem-vindo ao GAMA, o Grupo de Arquitetura de Computadores e Microeletrônica! Aqui projetamos hardware e chips.'
@@ -31613,6 +32151,181 @@ html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-e
 }
 @media(max-height:520px){#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage #priscilla-scene{width:100%}}
 #mate-box{font-size:12px}#mate-box button{font-size:11px;min-height:44px}
+#quest-dialog.lab-arcade[open] {
+  --arcade-dark:#0b1a15;
+  --arcade-panel:#163228;
+  --arcade-border:#86b797;
+  --arcade-gold:#f5ce79;
+  --arcade-ink:#f5edcf;
+  position:fixed;
+  inset:0;
+  display:grid;
+  grid-template:
+    "title score" auto
+    "stage stage" minmax(120px,1fr)
+    "panel panel" auto / minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(8px,1.7vmin,20px);
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  padding:clamp(10px,2.3vmin,26px);
+  padding:max(clamp(10px,2.3vmin,26px),env(safe-area-inset-top))
+    max(clamp(10px,2.3vmin,26px),env(safe-area-inset-right))
+    max(clamp(10px,2.3vmin,26px),env(safe-area-inset-bottom))
+    max(clamp(10px,2.3vmin,26px),env(safe-area-inset-left));
+  box-sizing:border-box;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border:0;
+  border-radius:0;
+  background:var(--arcade-dark);
+  box-shadow:inset 0 0 0 4px #29483d;
+  color:var(--arcade-ink);
+  font:clamp(12px,1.75vmin,20px)/1.65 'Press Start 2P',monospace;
+}
+#quest-dialog.lab-arcade #q-title {
+  grid-area:title;
+  margin:0;
+  color:var(--arcade-gold);
+  font:clamp(17px,3.4vmin,34px)/1.35 'Press Start 2P',monospace;
+  overflow-wrap:break-word;
+}
+#quest-dialog.lab-arcade #q-msg {display:none}
+#quest-dialog.lab-arcade .lab-arcade-score {
+  grid-area:score;
+  justify-self:end;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 14px;
+  margin:0;
+  padding:8px 10px;
+  border:2px solid var(--arcade-border);
+  background:var(--arcade-panel);
+  font-size:clamp(10px,1.7vmin,16px);
+}
+#quest-dialog.lab-arcade .lab-arcade-score span {white-space:nowrap}
+#quest-dialog.lab-arcade .lab-arcade-score strong {color:var(--arcade-gold)}
+#quest-dialog.lab-arcade .lab-arcade-stage {
+  grid-area:stage;
+  align-self:stretch;
+  display:grid;
+  min-width:0;
+  min-height:0;
+  border:3px solid #4b7b67;
+  background:#101e24;
+}
+#quest-dialog.lab-arcade .lab-arcade-canvas {
+  display:block;
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  object-fit:contain;
+  image-rendering:pixelated;
+  touch-action:none;
+  border-radius:0;
+  background:none;
+}
+#quest-dialog.lab-arcade .lab-arcade-canvas:focus-visible,
+#quest-dialog.lab-arcade .lab-arcade-actions button:focus-visible {
+  outline:2px solid var(--arcade-gold);
+  outline-offset:2px;
+}
+#quest-dialog.lab-arcade .lab-arcade-panel {
+  grid-area:panel;
+  display:grid;
+  gap:clamp(8px,1.6vmin,16px);
+  min-width:0;
+  padding:clamp(9px,1.8vmin,20px);
+  border:2px solid #4b7b67;
+  background:var(--arcade-panel);
+}
+#quest-dialog.lab-arcade .gama-pc-help,
+#quest-dialog.lab-arcade .lab-arcade-message {margin:0;overflow-wrap:break-word}
+#quest-dialog.lab-arcade .lab-arcade-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:clamp(8px,1.5vmin,16px);
+}
+#quest-dialog.lab-arcade .lab-arcade-actions button {
+  min-width:0;
+  min-height:clamp(54px,9vmin,74px);
+  margin:0;
+  padding:8px;
+  border:3px solid var(--arcade-border);
+  border-radius:0;
+  background:#213f35;
+  box-shadow:inset 0 -4px #0d211c;
+  color:var(--arcade-ink);
+  font:clamp(14px,2.35vmin,24px)/1.4 'Press Start 2P',monospace;
+  text-align:center;
+  white-space:normal;
+}
+#quest-dialog.lab-arcade .lab-arcade-actions .btn-accent {
+  border-color:var(--arcade-gold);
+  background:#146442;
+}
+#quest-dialog.lab-arcade .lab-arcade-actions button:hover {
+  border-color:var(--arcade-gold);
+  background:#285a44;
+}
+#quest-dialog.lab-arcade .lab-arcade-actions button[hidden] {display:none}
+
+#quest-dialog.lab-arcade-intro[open] {
+  grid-template:
+    "title" auto
+    "terminal" auto
+    "panel" auto / minmax(0,42rem);
+  justify-content:center;
+  align-content:safe center;
+}
+#quest-dialog.lab-arcade-intro #q-title {text-align:center}
+#quest-dialog.lab-arcade-intro .lab-arcade-terminal {
+  grid-area:terminal;
+  display:block;
+  justify-self:center;
+  width:min(100%,50vmin,330px);
+  height:auto;
+  border:3px solid #4b7b67;
+  border-radius:0;
+  background:#101e24;
+  image-rendering:pixelated;
+}
+#quest-dialog.lab-arcade-intro .lab-arcade-message {
+  padding-bottom:clamp(6px,1.3vmin,14px);
+  font-size:clamp(13px,2.4vmin,24px);
+  line-height:1.85;
+}
+
+@media (orientation:landscape) and (min-width:560px) {
+  #quest-dialog.lab-arcade:not(.lab-arcade-intro)[open] {
+    grid-template:
+      "title score" auto
+      "stage panel" minmax(120px,1fr) / minmax(0,1fr) minmax(160px,22%);
+  }
+  #quest-dialog.lab-arcade:not(.lab-arcade-intro) .lab-arcade-actions {grid-template-columns:minmax(0,1fr)}
+  #quest-dialog.lab-arcade-intro[open] {
+    grid-template:
+      "title title" auto
+      "terminal panel" auto / minmax(0,22rem) minmax(0,38rem);
+  }
+  #quest-dialog.lab-arcade-intro .lab-arcade-terminal {width:min(100%,55vmin,350px)}
+}
+@media (max-width:520px) {
+  #quest-dialog.lab-arcade:not(.lab-arcade-intro)[open] {
+    grid-template:
+      "title" auto
+      "score" auto
+      "stage" minmax(120px,1fr)
+      "panel" auto / minmax(0,1fr);
+  }
+  #quest-dialog.lab-arcade .lab-arcade-score {justify-self:start}
+}
 </style>
 </body>
 </html>
