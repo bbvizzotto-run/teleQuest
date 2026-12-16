@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Telecom Quest v256 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v257 — Unipampa Campus Alegrete</title>
     <style id="splash-css">
 #splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#06100d;transition:opacity .45s ease;font-family:'Press Start 2P',monospace}
 #splash.out{opacity:0;pointer-events:none}
@@ -27404,7 +27404,7 @@ function showPriscilla(stage,title,message,choices,field=null){
  priscillaView={stage,choices,field};priscillaShownAt=performance.now();priscillaBox.classList.remove('hidden');
  priscillaBox.innerHTML=`<h2 id="priscilla-title"></h2><canvas id="priscilla-scene" width="320" height="120" aria-label="${stage.startsWith('enrollment')?'Atendimento em pixel art na Secretaria para matrícula do calouro.':stage.startsWith('adjustment')?'Atendimento em pixel art com o coordenador Bruno para ajuste de matrícula.':stage==='lema-tour'?'Visita do calouro com o professor Edson à câmara anecoica do LEMA em pixel art.':'Cena em pixel art do calouro, do professor Mauro e do material encontrado no armário do LAOC.'}"></canvas>
  <p id="priscilla-message" aria-live="polite"></p>${field?`<div class="priscilla-field"><label for="${field.id}">${field.label}</label><input id="${field.id}" type="text" maxlength="40" autocomplete="given-name" required></div>`:''}<div class="priscilla-choices">${choices.map(c=>`<button type="button" class="retro-btn" id="${c.id}">${c.label}</button>`).join('')}</div>
- <p class="priscilla-hint">${field?(field.hint||'Digite seu nome. ↓ ou Tab: opções · Enter: confirmar · Botão A: editar/escolher'):'Setas: escolher · Enter/Espaço ou botão A: confirmar · Esc: sair'}</p>`;
+ ${field?`<p class="priscilla-hint">${field.hint||'Digite seu nome. ↓ ou Tab: opções · Enter: confirmar · Botão A: editar/escolher'}</p>`:''}`;
  const heading=priscillaBox.querySelector('#priscilla-title');
  const professor=stage==='lema-tour'?DIALOG_DATA.lema_edson:
   (stage==='ask'||stage==='granted')?DIALOG_DATA.laoc_mauro:
@@ -27455,7 +27455,7 @@ function showChampions(page=0){
  <p id="priscilla-message" aria-live="polite">PÁGINA ${page+1} DE ${pages} · ${champions.length} FORMADOS</p>
  <ol class="champions-list" style="grid-template-rows:repeat(${rows},minmax(0,1fr));grid-template-columns:repeat(${columns},minmax(0,1fr));--champions-name-size:${font}px" start="${first+1}" aria-label="Formados: ${first+1} a ${first+entries.length}">${entries.map(([name,year])=>`<li><span class="champions-cap" aria-hidden="true"></span><span>${name} (${year})</span></li>`).join('')}</ol>
  <div class="priscilla-choices" style="grid-template-columns:repeat(3,minmax(0,1fr))">${choices.map(c=>`<button type="button" class="retro-btn" id="${c.id}" aria-label="${c.description}" title="${c.description}" ${c.disabled?'disabled':''}>${c.label}</button>`).join('')}</div>
- <p class="priscilla-hint">Setas: escolher · A/Enter: confirmar · Esc: voltar</p>`;
+ `;
  choices.forEach((choice,i)=>{const b=priscillaBox.querySelector('#'+choice.id);b.onclick=choice.action;b.addEventListener('focus',()=>{if(!b.disabled)selectPriscilla(priscillaButtons().indexOf(b),false)});b.addEventListener('pointerenter',()=>{if(!b.disabled)selectPriscilla(priscillaButtons().indexOf(b),false)});});
  const g=priscillaBox.querySelector('#champions-emblem').getContext('2d'),R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};g.imageSmoothingEnabled=false;
  R(7,2,18,3,'#f5ce79');R(9,5,14,10,'#ca9748');R(11,5,10,2,'#ffe6a2');R(11,15,10,3,'#f5ce79');R(14,17,4,3,'#ca9748');R(9,21,14,3,'#f5ce79');R(3,4,5,3,'#f5ce79');R(3,6,3,6,'#ca9748');R(6,11,4,3,'#f5ce79');R(24,4,5,3,'#f5ce79');R(26,6,3,6,'#ca9748');R(22,11,4,3,'#f5ce79');R(15,8,2,5,'#fff2c0');R(13,9,6,2,'#fff2c0');
@@ -27801,8 +27801,7 @@ function mate(answer){
  if(answer!==undefined)mateQuestion=answer;
  mateBox.innerHTML=`<div class="mate-name">VETERANO</div><p aria-live="polite">${answer===undefined?'Pega a cuia, tchê. O que queres saber?':DICAS[answer][1]}</p>
  ${answer===undefined?DICAS.map((d,i)=>`<button class="retro-btn mate-op" id="mate-op-${i}" data-i="${i}">${d[0]}</button>`).join(''):''}
- <div class="mate-actions"><button class="retro-btn" id="mate-close">Fechar</button>${answer===undefined?'':'<button class="retro-btn btn-accent" id="mate-back">Perguntar mais</button>'}</div>
- <p class="mate-hint">Setas: escolher · Enter/Espaço ou botão A: confirmar · Esc: sair</p>`;
+ <div class="mate-actions"><button class="retro-btn" id="mate-close">Fechar</button>${answer===undefined?'':'<button class="retro-btn btn-accent" id="mate-back">Perguntar mais</button>'}</div>`;
  mateBox.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>mate(+b.dataset.i));
  mateBox.querySelector('#mate-close').onclick=closeMate;
  const back=mateBox.querySelector('#mate-back');if(back)back.onclick=()=>mate();
@@ -31557,5 +31556,63 @@ html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-e
   {id:'mastro_rs',flag:'rs',x:106,y:1274,w:34,h:66}];
 })();
 </script>
+<style>
+/* v257 · telas de diálogo (Aluna, Edson, Mauro, material, Secretaria, Coordenador): ocupam toda a área, fonte pixel art maior */
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz){position:absolute;inset:6px;width:auto;height:auto;max-width:none;max-height:none;min-width:0;min-height:0;margin:0;box-sizing:border-box;
+ display:flex;flex-direction:column;align-items:stretch;gap:clamp(8px,2vh,20px);padding:clamp(10px,2.2vh,22px) clamp(10px,2.2vw,30px);overflow:auto;
+ font-family:'Press Start 2P',monospace;box-shadow:inset 0 0 0 3px #29483d}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz)>:first-child{margin-top:auto}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz)>:last-child{margin-bottom:auto}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-title{font:22px/1.5 'Press Start 2P',monospace;padding:0 0 10px;text-align:center;margin:0}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-scene{display:block;flex:0 0 auto;height:auto;max-width:none;min-height:0;width:min(100%,calc(46vh*2.667));margin:0 auto;image-rendering:pixelated;border:2px solid #55796b;background:#17372e}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-message{font:18px/1.7 'Press Start 2P',monospace;padding:14px 16px;max-height:none;overflow:visible;margin:0}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-choices{display:flex;flex-wrap:nowrap;gap:12px;margin:0}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-choices button{flex:1 1 0;min-width:0;min-height:64px;font:16px/1.5 'Press Start 2P',monospace;padding:10px 12px}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field label{font:13px/1.4 'Press Start 2P',monospace}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field input{min-height:56px;font:16px 'Press Start 2P',monospace}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #diploma-name{min-height:56px;font:16px 'Press Start 2P',monospace}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-hint{font:11px/1.5 monospace;margin:0}
+@media(pointer:coarse){#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-hint{display:none}}
+/* retrato / janelas estreitas */
+@media(max-width:699px) and (min-height:521px){
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz){gap:clamp(10px,2vh,18px)}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-title{font-size:13px;padding:0 70px 8px;line-height:1.6}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-scene{width:100%}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-message{font-size:14px;line-height:1.75;padding:12px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-choices{flex-direction:column;gap:10px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-choices button{flex:0 0 auto;min-height:58px;font-size:13px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field{grid-template-columns:1fr;gap:8px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field label{font-size:11px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field input,#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #diploma-name{font-size:14px;min-height:52px}
+}
+/* celular em paisagem / telas baixas: cena à esquerda, texto e botões à direita */
+@media(max-height:520px){
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz){display:grid;grid-template-columns:minmax(0,45%) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:12px;row-gap:6px;align-content:stretch;padding:8px 12px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz)>:first-child,#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz)>:last-child{margin:0}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-title{grid-column:1/-1;font-size:12px;padding:0 70px 6px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;line-height:1.5}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-scene{grid-column:1;grid-row:2/5;align-self:center;width:100%}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #priscilla-message{grid-column:2;grid-row:2;align-self:center;max-height:100%;overflow:auto;font-size:11px;line-height:1.6;padding:8px 10px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field{grid-column:2;grid-row:3;grid-template-columns:1fr;gap:4px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field label{font-size:9px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-field input,#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) #diploma-name{min-height:36px;font-size:11px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-choices{grid-column:2;grid-row:4;flex-direction:column;gap:6px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-choices button{flex:0 0 auto;min-height:36px;font-size:10px;padding:6px 8px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz) .priscilla-hint{display:none}
+}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz)>#priscilla-title:first-child{margin-top:auto}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz)>:last-child{margin-bottom:auto}
+@media(max-height:520px){#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz)>#priscilla-title:first-child,#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz)>:last-child{margin:0}}
+#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage #priscilla-scene{width:min(100%,calc(46vh*1.4286))}
+@media(max-width:699px) and (min-height:521px){
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage #priscilla-scene{width:100%}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage{gap:8px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage .priscilla-choices{gap:8px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage .priscilla-choices button{min-height:46px;font-size:12px}
+ #game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage .priscilla-field input,#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage #diploma-name{min-height:44px}
+}
+@media(max-height:520px){#game-container #priscilla-dialog:not(.champions-screen):not(.hidden):not(.zz).diploma-stage #priscilla-scene{width:100%}}
+#mate-box{font-size:12px}#mate-box button{font-size:11px;min-height:44px}
+</style>
 </body>
 </html>
