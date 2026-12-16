@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Telecom Quest v251 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v252 — Unipampa Campus Alegrete</title>
     <style id="splash-css">
 #splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#06100d;transition:opacity .45s ease;font-family:'Press Start 2P',monospace}
 #splash.out{opacity:0;pointer-events:none}
@@ -26024,7 +26024,7 @@ function drawMinimap() {
   doors:[{id:'saida_coordenacao',x:408,y:218,w:12,h:48,activation:{x:402,y:220,w:12,h:44},
    kind:'door',accessDirection:'east',label:'Voltar ao A1 · 3º andar',targetMap:'predio_a1_3andar',spawnX:1064,spawnY:160}],
   interactables:[
-   {id:'a1_3_coordenacao',x:244,y:84,w:112,h:78,type:'laoc_teacher',label:'Prof. Juner',
+   {id:'a1_3_coordenacao',x:244,y:84,w:112,h:78,type:'laoc_teacher',label:'PROF. JUNER',
     staff:{shirt:'#647e58',skin:'#c08a60',hair:'#3e3733',thin:true,phase:0}},
    {id:'coordenacao_bruno',x:80,y:153,w:78,h:112,type:'laoc_teacher',label:'PROF. BRUNO',deskOrientation:'west',
     staff:{shirt:'#3d6584',skin:'#e1b38d',hair:'#494335',thin:true,phase:30}}
@@ -28228,7 +28228,8 @@ return {state:s};
  ICON_ART.painel_lapec='..y..y..y...|...yyyyy....|.yyyrrryyy..|...yyyyy....|.kkkkkkkkkk.|.kbbbwbbbbk.|.kbbbwbbbbk.|kwwwwwwwwwk.|kbbbwbbbbk..|kkkkkkkkkk..|....kk......|..kkkkkk....';
  ICON_BY_ID.a3_lapec='painel_lapec';
  DIALOG_DATA.a3_lapec={zone:'A3 · Térreo',speaker:'LAPEC',tag:'A3 · TÉRREO',emphasis:['Eletrônica de Potência','Sistemas de Controle'],pages:[
-  'O LAPEC (Laboratório de Processamento de Energia e Controle) foca em Eletrônica de Potência (conversores para sistemas fotovoltaicos, veículos elétricos e baterias) e Sistemas de Controle (passividade e controladores adaptativos para integração de geração distribuída à rede elétrica).'
+  'O LAPEC (Laboratório de Processamento de Energia e Controle) foca em Eletrônica de Potência (conversores para sistemas fotovoltaicos, veículos elétricos e baterias).',
+  'Também atua em Sistemas de Controle: passividade e controladores adaptativos para integração de geração distribuída à rede elétrica.'
  ]};
  if(currentMap===m&&player.x<190&&player.y>560&&!canMoveTo(player.x,player.y)){
   Object.assign(player,{x:153,y:592});updateCamera();updateProximity();
@@ -28314,8 +28315,8 @@ const LemaRoom=(()=>{
   interactables:[
    {id:'a3_lema',x:46,y:394,w:112,h:78,interactionSpan:64,type:'laoc_teacher',facing:'north',label:'PROF. MARCOS',staff:{shirt:'#537699',skin:'#e6ba92',hair:'#aaa8a2',phase:0}},
    {id:'lema_edson',x:274,y:348,w:78,h:112,type:'lema_profile',label:'PROF. EDSON',staff:{shirt:'#546d5e',skin:'#d9aa82',hair:'#1c1b1b',phase:24}},
-   {id:'lema_herick',x:326,y:222,w:64,h:88,type:'lema_profile',label:'Herick',staff:{shirt:'#863d43',skin:'#905936',hair:'#362d29',phase:10}},
-   {id:'lema_server_rack',...cabinet,type:'lema_rack',label:'Rack'},
+   {id:'lema_herick',x:326,y:222,w:64,h:88,type:'lema_profile',label:'HERICK',staff:{shirt:'#863d43',skin:'#905936',hair:'#362d29',phase:10}},
+   {id:'lema_server_rack',...cabinet,type:'lema_rack',label:'RACK'},
    {id:'lema_chamber',...booth,interactionHeight:132,type:'lema_chamber',label:'CÂMARA'}
   ],trees:[],passages:[{x:56,y:316,w:96,h:18,color:'#ffda53'}],corridors:[],rooms:[],mapLabels:[],minimapLabels:[{x:260,y:180,text:'LEMA'}]};
  Object.assign(DIALOG_DATA.a3_lema,{zone:'LEMA · Interior do laboratório',speaker:'PROFESSOR MARCOS',tag:'CONHEÇA O LEMA',pages:[
@@ -29449,7 +29450,7 @@ const LemaRoom=(()=>{
  ];
  for(const {id,name,x,y,speech,...appearance} of desks){
   inside.interactables.push({id,x,y,facing:appearance.facing,w:112,h:78,interactionSpan:64,type:'laoc_teacher',
-   label:'Prof. '+name.split(' ')[0],staff:{id,name,...appearance}});
+   label:('Prof. '+name.split(' ')[0]).toUpperCase(),staff:{id,name,...appearance}});
   DIALOG_DATA[id]={zone:'Sala A1-325 · Professores de Telecom',speaker:'Prof. '+name,tag:'ENGENHARIA DE TELECOMUNICAÇÕES',pages:[speech]};
   if(Quest.state.found.includes(id))discoveries.add(id);
  }
