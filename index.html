@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Telecom Quest v248 — Unipampa Campus Alegrete</title>
+    <title>Telecom Quest v251 — Unipampa Campus Alegrete</title>
     <style id="splash-css">
 #splash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#06100d;transition:opacity .45s ease;font-family:'Press Start 2P',monospace}
 #splash.out{opacity:0;pointer-events:none}
@@ -25521,7 +25521,7 @@ function update() {
         if (rectsOverlap(player, door.activation || door)) {
             RetroAudio.playDoor();
             const nextMap=MAPS[door.targetMap];
-            if(currentMap.isOutdoor&&!nextMap.isOutdoor)DogCompanion.stop();
+            if(currentMap.isOutdoor&&!nextMap.isOutdoor){if(DogCompanion.dog)DogCompanion.dog.affection=40;DogCompanion.stop();}
             currentMap = nextMap;
             player.x = door.spawnX;
             player.y = door.spawnY;
@@ -31300,9 +31300,8 @@ const RU=(()=>{
  const counter=ground.buildings.find(item=>item.id==='mesa_portaria_a1');
  const wasOnFreeFloor=currentMap===ground&&canMoveTo(player.x,player.y);
 
- ground.mapLabels=ground.mapLabels.filter(label=>!['SECRETARIA','ACADÊMICA'].includes(label.text));
- secretaryIcon.label='SECRETARIA ACADÊMICA';
- secretaryIcon.labelLines=['SECRETARIA','ACADÊMICA'];
+ // A Secretaria é o único ícone fora do centro: fica junto ao vidro, de onde o calouro interage mesmo do lado de fora da sala.
+ {const sb=secretary.bounds||secretary;Object.assign(secretaryIcon,{x:sb.x+98,y:686});}
 
  // Exibe apenas os números já identificados na versão de origem.
  centerRoomLabels(ground,[
@@ -31316,7 +31315,6 @@ const RU=(()=>{
   ['gomndi','a1_gomndi'],
   ['maec','a1_maec',111],
   ['lapia','a1_lapia'],
-  ['secretaria','a1_secretaria',null,{area:{x:secretary.x,y:798,w:secretary.w,h:78},move:true}],
   ['cozinha','a1_cozinha'],
   ['microscopia','a1_microscopia',123],
   ['biblioteca','a1_biblioteca',null,{area:library.areas[0],move:true}],
@@ -31424,5 +31422,33 @@ html.minimal.portrait body:not(.bench-playing):not(.gallery-playing):not(.dog-en
 html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) #mobile-controls{padding-left:max(30px,env(safe-area-inset-left));padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 html.minimal.landscape body:not(.bench-playing):not(.gallery-playing):not(.dog-encounter-playing) .dpad{transform:scale(.86);transform-origin:left bottom}
 </style>
+<script>
+// Secretaria Acadêmica: conversar com qualquer atendente equivale a interagir com o ícone da Secretaria.
+(() => {
+ const map=MAPS.predio_a1_1andar;
+ const room=map.rooms.find(r=>r.id==='secretaria'),rb=room.bounds||room;
+ const desks=()=>map.buildings.filter(b=>b.kind==='office_workstation'&&b.x>=rb.x&&b.x<rb.x+rb.w&&b.y>=rb.y&&b.y<rb.y+rb.h);
+ const icon=()=>map.interactables.find(o=>o.id==='a1_secretaria');
+ const gap=(b,px,py)=>Math.hypot(Math.max(b.x-px,0,px-b.x-b.w),Math.max(b.y-py,0,py-b.y-b.h));
+ const baseProximity=updateProximity;
+ updateProximity=function(){
+  baseProximity();
+  if(currentMap!==map||DogEncounter.active||dialogState.active)return;
+  const px=player.x+player.w/2,py=player.y+player.h/2,near=desks().reduce((m,b)=>Math.min(m,gap(b,px,py)),Infinity);
+  if(near>=26)return;
+  if(nearestInteractable&&nearestInteractable!==icon()&&interactionDistance(nearestInteractable,px,py)<=near)return;
+  nearestInteractable=icon();
+  proximityPrompt.textContent=`[ESPAÇO / A] ${DIALOG_DATA.a1_secretaria.speaker}`;proximityPrompt.classList.remove('hidden');
+ };
+ // Toque ou clique sobre uma atendente, de perto, abre a mesma conversa.
+ canvas.addEventListener('click',ev=>{
+  if(currentMap!==map||dialogState.active||document.getElementById('quest-dialog').open||!textModal.classList.contains('hidden'))return;
+  const p=canvasWorldPoint(ev);
+  if(!desks().some(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y-12&&p.y<=b.y+b.h))return;
+  updateProximity();
+  if(nearestInteractable===icon())handleAction();
+ });
+})();
+</script>
 </body>
 </html>

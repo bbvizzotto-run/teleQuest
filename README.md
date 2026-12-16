@@ -15,7 +15,7 @@
 
 ## Versão atual
 
-O arquivo `index.html` deste repositório contém a **v248**.
+O arquivo `index.html` deste repositório contém a **v251**.
 
 ## Como jogar
 
