@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "Ao usar o Telecom Quest em aulas ou pesquisas, cite o software com os dados abaixo."
+type: software
+title: "Telecom Quest: Green Leaf e Esmeralda"
+authors:
+  - family-names: "Araújo"
+    given-names: "Bruno A."
+  - family-names: "Vizzotto"
+    given-names: "Bruno B."
+    affiliation: "Universidade Federal do Pampa, Campus Alegrete"
+    orcid: "https://orcid.org/0009-0002-2911-9972"
+abstract: >-
+  Jogo educativo para a recepção de calouros de Engenharia de Telecomunicações
+  da UNIPAMPA no Campus Alegrete. Green Leaf apresenta espaços e serviços do
+  campus por meio de missões. Esmeralda reúne atividades de sete disciplinas
+  do primeiro semestre. As duas edições podem ser jogadas no navegador.
+repository-code: "https://github.com/bbvizzotto-run/teleQuest"
+url: "https://bbvizzotto-run.github.io/teleQuest/"
+license: MIT
+keywords:
+  - Engenharia de Telecomunicações
+  - jogos educativos
+  - ensino superior
+  - acolhimento de calouros
+  - UNIPAMPA

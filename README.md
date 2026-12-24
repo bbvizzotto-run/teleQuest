@@ -1,52 +1,77 @@
-![Telecom Quest Green Leaf — Campus Alegrete, a jornada dos calouros](assets/banner.png)
+# Telecom Quest
 
-<p align="center">
-  <a href="https://unipampatelecom.itch.io/telecom-quest"><img src="assets/jogar.svg" width="266" alt="Jogar no itch.io"></a><br>
-  Jogue direto no navegador.
-</p>
+Duas aventuras de Engenharia de Telecomunicações da UNIPAMPA, Campus Alegrete. Na **Green Leaf**, o desafio é conhecer o campus. Na **Esmeralda**, cada prédio representa uma disciplina do primeiro semestre.
 
-# Telecom Quest · Green Leaf
+[**Escolher uma edição**](https://bbvizzotto-run.github.io/teleQuest/) · [Green Leaf no itch.io](https://unipampatelecom.itch.io/telecom-quest) · [Testes automáticos](https://github.com/bbvizzotto-run/teleQuest/actions)
 
-É seu primeiro dia na Engenharia de Telecomunicações da UNIPAMPA, no Campus Alegrete. Encontre o diretor, faça sua matrícula na Secretaria Acadêmica e explore os laboratórios para conquistar os cinco selos do curso. No caminho, explore os espaços do campus e dê um carinho no caramelo.
+| [Jogar Green Leaf](https://bbvizzotto-run.github.io/teleQuest/green-leaf/) | [Jogar Esmeralda](https://bbvizzotto-run.github.io/teleQuest/esmeralda/) |
+| --- | --- |
+| ![Portaria do Campus Alegrete](assets/campus.png) | ![Torre da Esmeralda e prédio de Desenho Digital](assets/esmeralda.png) |
+| **v263** · 12 mapas e cinco selos | **Em teste** · sete disciplinas e 60 fases |
 
-| Chegada ao campus | Fusão de fibra no LAOC |
-| :---: | :---: |
-| ![Portaria e diretor na entrada do campus](assets/campus.png) | ![Laboratório de Óptica e Comunicações com a bancada de fusão](assets/laoc.png) |
+## Green Leaf
 
-## Versão atual
+Converse com o diretor na portaria, faça a matrícula na Secretaria Acadêmica e procure a Coordenação na sala A1-328. Explore o A1, o A3 e o Restaurante Universitário. Passe pelo A2 para conhecer o DTIC e procure o caramelo pelo caminho.
 
-O arquivo `index.html` deste repositório contém a **v263**.
+Os cinco selos correspondem aos desafios de antenas no LEMA, sinais em Telecom, fusão de fibra no LAOC, circuitos no GAMA e microscopia no GOMNDI. Depois de concluir as missões e reunir os selos, volte à Secretaria para retirar o diploma. O jogo também inclui a Galeria dos Campeões, com egressos do curso.
 
-## Como jogar
+[Arte da capa](assets/cover.png) · [Banner](assets/banner.png) · [Bancada de fusão no LAOC](assets/laoc.png) · [Prévia para compartilhamento](assets/social-preview.png)
 
-Abra o [Telecom Quest no itch.io](https://unipampatelecom.itch.io/telecom-quest) para jogar direto no navegador. Para retomar uma partida, use o mesmo navegador.
+## Esmeralda
 
-## Controles
+Escolha um calouro, converse com Seu Nilton e entre em um dos sete prédios. A placa ao lado da porta indica o percentual de fases concluídas. Complete cada disciplina para ganhar um fragmento e leve os sete à Torre da Esmeralda.
 
-| Ação | Computador | Celular/tablet |
+| Disciplina | Fases |
+| --- | ---: |
+| Introdução à Lógica | 8 |
+| Funções e Análise Gráfica | 9 |
+| Introdução à Engenharia de Telecomunicações | 11 |
+| Geometria Analítica | 8 |
+| Desenho Digital | 10 |
+| Fundamentos da Matemática | 9 |
+| Extensão I | 5 |
+| **Total** | **60** |
+
+### Uso em aula
+
+No [acesso para professores](https://bbvizzotto-run.github.io/teleQuest/esmeralda/#professor), ative **Modo professor** na tela inicial e escolha uma fase para demonstrar. Se o jogo já estiver aberto, recarregue a página com `#professor` no endereço. O link é público e libera a opção de demonstração sem exigir senha.
+
+Para o Moodle, use o [link dos estudantes](https://bbvizzotto-run.github.io/teleQuest/esmeralda/). As fases são liberadas conforme o aluno avança.
+
+## Controles e partidas salvas
+
+| Ação | Computador | Celular ou tablet |
 | --- | --- | --- |
+| Escolher edição | Setas e Enter ou clique | Toque no cartão |
 | Andar | Setas ou WASD | Direcional na tela |
-| Interagir / confirmar | Espaço ou Enter | Botão A |
-| Fechar diálogo | Esc | Opção de fechar/sair na tela |
+| Interagir | Espaço ou Enter | Botão A |
+| Avançar diálogo | Espaço ou Enter | Botão de diálogo ou A, conforme a edição |
+| Voltar à seleção | Voltar no navegador | Voltar no navegador |
 
-As instruções específicas de cada desafio aparecem durante o jogo. As zonas de passagem próximas às portas e escadas conectam os ambientes.
+Cada edição tem sua própria partida no armazenamento local do navegador. Para continuar, use o mesmo navegador, perfil e endereço de hospedagem. O itch.io e o GitHub Pages mantêm partidas separadas. Limpar os dados do site pode apagar o progresso.
 
-## Conteúdo
+## Executar localmente
 
-- Exploração do campus, incluindo A1 Acadêmico e Administrativo, A2/DTIC, A3 e Restaurante Universitário.
-- Personagens, informações sobre laboratórios e espaços do campus e desafios temáticos de Telecomunicações.
-- Galeria dos Campeões com egressos do curso.
-- Controles por teclado e toque, música e efeitos sonoros com opção de silenciar.
-- Progresso salvo no armazenamento local do navegador (`localStorage`). O progresso fica vinculado ao navegador e à origem usada para abrir o jogo.
+Abra `index.html` para escolher uma edição. As duas também funcionam como arquivos independentes em `green-leaf/index.html` e `esmeralda/index.html`. Para testar com uma origem estável, execute na raiz do repositório e acesse [localhost:8000](http://localhost:8000/).
 
-## Arte da edição Green Leaf
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
 
-<p align="center">
-  <a href="assets/cover.png"><img src="assets/cover.png" width="340" alt="Capa da edição Green Leaf com os calouros e o caramelo na portaria da UNIPAMPA"></a>
-</p>
+Para distribuir somente a Green Leaf no itch.io, coloque o arquivo de `green-leaf/` como `index.html` na raiz do pacote.
 
-<p align="center">
-  <a href="assets/cover.png">Capa</a> · <a href="assets/banner.png">Banner</a> · <a href="assets/social-preview.png">Prévia para compartilhamento</a>
-</p>
+## Testes
 
-**Autoria do jogo** — Bruno A. Araújo e Bruno B. Vizzotto.
+O [roteiro de testes](tests/navegacao.py) usa Chromium com Playwright em computador e celular emulado. Verifica a seleção de edição, o deslocamento, a missão do diretor, a retomada da partida, o modo professor e a abertura das fases. A correção pedagógica das respostas e a conclusão das campanhas precisam de avaliação separada.
+
+```sh
+python -m pip install -r tests/requirements.txt
+python -m playwright install chromium
+python tests/navegacao.py
+```
+
+## Autoria, citação e licença
+
+**Bruno A. Araújo e Bruno B. Vizzotto.** Para citar o software, consulte [CITATION.cff](CITATION.cff).
+
+O código original do projeto está sob a [licença MIT](LICENSE). A licença do código não abrange artes, áudio, marcas, logotipos ou materiais de terceiros. A fonte Press Start 2P mantém a licença SIL Open Font License 1.1 incluída em `green-leaf/index.html`. A fonte Jersey 10 usada no seletor e na Esmeralda mantém a [SIL Open Font License 1.1](assets/OFL-Jersey-10.txt).
