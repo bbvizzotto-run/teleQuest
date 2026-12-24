@@ -1,6 +1,8 @@
 cff-version: 1.2.0
 message: "Ao usar o Telecom Quest em aulas ou pesquisas, cite o software com os dados abaixo."
 type: software
+version: "1.0.0"
+date-released: "2026-12-24"
 title: "Telecom Quest: Green Leaf e Esmeralda"
 authors:
   - family-names: "Araújo"
