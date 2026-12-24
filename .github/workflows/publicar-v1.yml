@@ -1,61 +1,28 @@
-name: Publicar Telecom Quest 1.0.0
+name: Validar citação da release no Zenodo
 on:
   push:
     branches: [main]
     paths: [.github/workflows/publicar-v1.yml]
 permissions: {}
 jobs:
-  publicar:
-    if: github.repository == 'bbvizzotto-run/teleQuest' && github.event.before == '2c3749d2df8462356e1d8f5e4ef92edfa2aa595e'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    permissions:
-      contents: write
-    steps:
-      - name: Publicar a primeira edição conjunta
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: bbvizzotto-run/teleQuest
-        run: |
-          set -eu
-          target=2c3749d2df8462356e1d8f5e4ef92edfa2aa595e
-          test "$(gh api "repos/$GH_REPO/commits/$target" --jq .sha)" = "$target"
-          test "$(gh api "repos/$GH_REPO/tags" --jq length)" = 0
-          cat > "$RUNNER_TEMP/notas.md" <<'NOTAS'
-          [**Jogar no navegador**](https://bbvizzotto-run.github.io/teleQuest/)
-
-          Esta primeira versão conjunta reúne duas aventuras de Engenharia de Telecomunicações da UNIPAMPA, Campus Alegrete.
-
-          - **Green Leaf v263** apresenta a vida no campus em 12 mapas, com matrícula, visitas aos laboratórios e cinco selos.
-          - **Esmeralda**, em fase de teste, reúne 60 fases de sete disciplinas do primeiro semestre. Há um [modo para demonstrações em aula](https://bbvizzotto-run.github.io/teleQuest/esmeralda/#professor).
-
-          Cada edição mantém sua própria partida no navegador. Para jogar localmente, extraia o ZIP e abra o arquivo index.html da pasta principal.
-
-          Autoria de Bruno A. Araújo e Bruno B. Vizzotto. Metadados de citação disponíveis no arquivo CITATION.cff.
-          NOTAS
-          gh release create v1.0.0 --target "$target" --title 'Telecom Quest 1.0.0 · Green Leaf e Esmeralda' --notes-file "$RUNNER_TEMP/notas.md"
-          gh release view v1.0.0 --json url,tagName,publishedAt,isDraft,targetCommitish
   conferir:
-    needs: publicar
+    if: github.event.before == '32fccd2c4d7a8b6cf0866a8518e4343b0c2b8908'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - name: Conferir o DOI público do repositório no Zenodo
+      - name: Identificar DOIs da versão e do projeto e conferir a autoria
         run: |
           python - <<'PY'
-          import time, urllib.request, re
-          for tentativa in range(10):
-              time.sleep(12)
-              try:
-                  req = urllib.request.Request("https://zenodo.org/badge/1493268989.svg", headers={"User-Agent": "TelecomQuest/1.0 (https://github.com/bbvizzotto-run/teleQuest)"})
-                  with urllib.request.urlopen(req, timeout=8) as r:
-                      match = re.search(r'10\.5281/zenodo\.\d+', r.read().decode())
-                  if match:
-                      print("DOI do projeto", match[0])
-                      break
-                  print("Aguardando DOI do projeto", tentativa + 1)
-              except OSError as e:
-                  print("Consulta indisponível", str(e)[:100])
-          else:
-              print("::warning::O DOI ainda não foi confirmado pelo selo público do Zenodo.")
+          import json, urllib.request
+          url = "https://zenodo.org/api/records/25613068"
+          req = urllib.request.Request(url, headers={"User-Agent":"TelecomQuest/1.0 (https://github.com/bbvizzotto-run/teleQuest)"})
+          with urllib.request.urlopen(req, timeout=25) as r:
+              d = json.load(r)
+          m = d["metadata"]
+          print("Versão:", d.get("doi"), "Projeto:", d.get("conceptdoi"), "Release:", m.get("version"))
+          print("Título:", m.get("title"), "Autores:", [a["name"] for a in m["creators"]])
+          print("Arquivos:", [a["key"] for a in d["files"]])
+          assert 'telecom quest' in m["title"].lower()
+          assert str(m["version"]).lstrip("v") == "1.0.0"
+          assert "telequest" in json.dumps(d).lower()
           PY
