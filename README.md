@@ -1,5 +1,7 @@
 # Telecom Quest
 
+[![DOI do Telecom Quest 1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25613068.svg)](https://doi.org/10.5281/zenodo.25613068)
+
 Duas aventuras de Engenharia de Telecomunicações da UNIPAMPA, Campus Alegrete. Na **Green Leaf**, o desafio é conhecer o campus. Na **Esmeralda**, cada prédio representa uma disciplina do primeiro semestre.
 
 [**Escolher uma edição**](https://bbvizzotto-run.github.io/teleQuest/) · [Green Leaf no itch.io](https://unipampatelecom.itch.io/telecom-quest) · [Testes automáticos](https://github.com/bbvizzotto-run/teleQuest/actions)
@@ -72,6 +74,10 @@ python tests/navegacao.py
 
 ## Autoria, citação e licença
 
-**Bruno A. Araújo e Bruno B. Vizzotto.** Para citar o software, consulte [CITATION.cff](CITATION.cff).
+Para citar a [versão 1.0.0](https://github.com/bbvizzotto-run/teleQuest/releases/tag/v1.0.0) em um trabalho acadêmico, use a referência abaixo ou consulte [CITATION.cff](CITATION.cff).
+
+> ARAÚJO, Bruno A.; VIZZOTTO, Bruno B. *Telecom Quest: Green Leaf e Esmeralda*. Versão 1.0.0. Zenodo, 2026. [https://doi.org/10.5281/zenodo.25613068](https://doi.org/10.5281/zenodo.25613068).
+
+Para citar o projeto como um todo, use o [DOI que reúne todas as versões](https://doi.org/10.5281/zenodo.25613067).
 
 O código original do projeto está sob a [licença MIT](LICENSE). A licença do código não abrange artes, áudio, marcas, logotipos ou materiais de terceiros. A fonte Press Start 2P mantém a licença SIL Open Font License 1.1 incluída em `green-leaf/index.html`. A fonte Jersey 10 usada no seletor e na Esmeralda mantém a [SIL Open Font License 1.1](assets/OFL-Jersey-10.txt).

@@ -1,6 +1,11 @@
 cff-version: 1.2.0
 message: "Ao usar o Telecom Quest em aulas ou pesquisas, cite o software com os dados abaixo."
 type: software
+doi: "10.5281/zenodo.25613068"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25613067"
+    description: "Identificador do projeto que reúne todas as versões no Zenodo."
 version: "1.0.0"
 date-released: "2026-12-24"
 title: "Telecom Quest: Green Leaf e Esmeralda"
