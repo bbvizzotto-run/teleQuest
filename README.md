@@ -2,14 +2,14 @@
 
 [![DOI do Telecom Quest 1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25613068.svg)](https://doi.org/10.5281/zenodo.25613068)
 
-Duas aventuras de Engenharia de Telecomunicações da UNIPAMPA, Campus Alegrete. Na **Green Leaf**, o desafio é conhecer o campus. Na **Esmeralda**, cada prédio representa uma disciplina do primeiro semestre.
+Três aventuras de Engenharia de Telecomunicações da UNIPAMPA, Campus Alegrete. Na **Green Leaf**, o desafio é conhecer o campus. Na **Esmeralda**, cada prédio representa uma disciplina do primeiro semestre. Na **Safira**, cada farol é uma disciplina do segundo.
 
 [**Escolher uma edição**](https://bbvizzotto-run.github.io/teleQuest/) · [Green Leaf no itch.io](https://unipampatelecom.itch.io/telecom-quest) · [Testes automáticos](https://github.com/bbvizzotto-run/teleQuest/actions)
 
-| [Jogar Green Leaf](https://bbvizzotto-run.github.io/teleQuest/green-leaf/) | [Jogar Esmeralda](https://bbvizzotto-run.github.io/teleQuest/esmeralda/) |
-| --- | --- |
-| ![Portaria do Campus Alegrete](assets/campus.png) | ![Torre da Esmeralda e prédio de Desenho Digital](assets/esmeralda.png) |
-| **v263** · 12 mapas e cinco selos | **Em teste** · sete disciplinas e 56 fases |
+| [Jogar Green Leaf](https://bbvizzotto-run.github.io/teleQuest/green-leaf/) | [Jogar Esmeralda](https://bbvizzotto-run.github.io/teleQuest/esmeralda/) | [Jogar Safira](https://bbvizzotto-run.github.io/teleQuest/safira/) |
+| --- | --- | --- |
+| ![Portaria do Campus Alegrete](assets/campus.png) | ![Torre da Esmeralda e prédio de Desenho Digital](assets/esmeralda.png) | ![Farol aceso de Algoritmos e Programação](assets/safira.png) |
+| **v263** · 12 mapas e cinco selos | **Em teste** · sete disciplinas e 56 fases | **v1.0** · seis disciplinas e 49 andares |
 
 ## Green Leaf
 
@@ -42,13 +42,35 @@ No [acesso para professores](https://bbvizzotto-run.github.io/teleQuest/esmerald
 
 Para o Moodle, use o [link dos estudantes](https://bbvizzotto-run.github.io/teleQuest/esmeralda/). As fases são liberadas conforme o aluno avança.
 
+## Safira
+
+A tempestade apagou os seis faróis do arquipélago e rompeu o cabo submarino. Converse com Seu José no cais, atravesse as ilhas e entre nos faróis na ordem que quiser. Cada andar tem um painel com desafios da disciplina. Quando o painel é resolvido, o alçapão abre. No alto fica a sala da lente, e a luz volta.
+
+| Farol | Andares | Atividades | O que se faz |
+| --- | ---: | ---: | --- |
+| Algoritmos e Programação | 9 | 21 | Programas em C que o jogo executa linha a linha |
+| Circuitos Digitais | 8 | 18 | Chaves, portas, mapa de Karnaugh e flip-flop |
+| Cálculo I | 8 | 21 | Gráficos de limite, derivada e máximo |
+| Álgebra Linear | 8 | 19 | Matrizes que transformam um desenho |
+| Física I | 9 | 20 | Movimento, forças, energia e rotação em cena |
+| Segurança e Saúde no Trabalho | 7 | 15 | Vistoria, proteção, ergonomia e primeiros socorros |
+| **Total** | **49** | **114** | |
+
+Na primeira vez, os números são fixos. Ao refazer um painel, a maioria das atividades sorteia outros valores. Depois de três erros, aparece a resolução. O **Diário** guarda o resumo de cada andar vencido.
+
+A higiene e a medicina do trabalho, previstas na ementa de Segurança, ficaram de fora. Em Álgebra Linear, os espaços vetoriais aparecem somente no plano.
+
+O [acesso para professores](https://bbvizzotto-run.github.io/teleQuest/safira/#professor) funciona como na Esmeralda: ative **Modo professor** na tela inicial para abrir todos os andares.
+
 ## Controles e partidas salvas
 
 | Ação | Computador | Celular ou tablet |
 | --- | --- | --- |
 | Escolher edição | Setas e Enter ou clique | Toque no cartão |
 | Andar | Setas ou WASD | Direcional na tela |
-| Interagir | Espaço ou Enter | Botão A |
+| Interagir | Espaço ou Enter (na Safira, E ou Enter) | Botão A |
+| Pular, na Safira | Espaço | Botão Pular |
+| Escadas, na Safira | Setas para cima e para baixo | Direcional na tela |
 | Avançar diálogo | Espaço ou Enter | Botão de diálogo ou A, conforme a edição |
 | Voltar à seleção | Voltar no navegador | Voltar no navegador |
 
@@ -56,7 +78,7 @@ Cada edição tem sua própria partida no armazenamento local do navegador. Para
 
 ## Executar localmente
 
-Abra `index.html` para escolher uma edição. As duas também funcionam como arquivos independentes em `green-leaf/index.html` e `esmeralda/index.html`. Para testar com uma origem estável, execute na raiz do repositório e acesse [localhost:8000](http://localhost:8000/).
+Abra `index.html` para escolher uma edição. As três também funcionam como arquivos independentes em `green-leaf/index.html`, `esmeralda/index.html` e `safira/index.html`. Para testar com uma origem estável, execute na raiz do repositório e acesse [localhost:8000](http://localhost:8000/).
 
 ```sh
 python -m http.server 8000 --bind 127.0.0.1
@@ -66,7 +88,7 @@ Para distribuir somente a Green Leaf no itch.io, coloque o arquivo de `green-lea
 
 ## Testes
 
-O [roteiro de testes](tests/navegacao.py) usa Chromium com Playwright em computador e celular emulado. Verifica a seleção de edição, o deslocamento, a missão do diretor, a retomada da partida, o modo professor e a abertura das fases. A correção pedagógica das respostas e a conclusão das campanhas precisam de avaliação separada.
+O [roteiro de testes](tests/navegacao.py) usa Chromium com Playwright em computador e celular emulado. Verifica a seleção de edição, o deslocamento, a missão do diretor, a retomada da partida, o modo professor e a abertura das fases e dos painéis. A correção pedagógica das respostas e a conclusão das campanhas precisam de avaliação separada.
 
 ```sh
 python -m pip install -r tests/requirements.txt
@@ -80,6 +102,6 @@ Para citar a [versão 1.0.0](https://github.com/bbvizzotto-run/teleQuest/release
 
 > ARAÚJO, Bruno A.; VIZZOTTO, Bruno B. *Telecom Quest: Green Leaf e Esmeralda*. Versão 1.0.0. Zenodo, 2026. [https://doi.org/10.5281/zenodo.25613068](https://doi.org/10.5281/zenodo.25613068).
 
-Para citar o projeto como um todo, use o [DOI que reúne todas as versões](https://doi.org/10.5281/zenodo.25613067).
+A Safira entrou depois da versão 1.0.0 e ainda não faz parte dessa referência. Para citar o projeto como um todo, use o [DOI que reúne todas as versões](https://doi.org/10.5281/zenodo.25613067).
 
-O código original do projeto está sob a [licença MIT](LICENSE). A licença do código não abrange artes, áudio, marcas, logotipos ou materiais de terceiros. A fonte Press Start 2P mantém a licença SIL Open Font License 1.1 incluída em `green-leaf/index.html`. A fonte Jersey 10 usada no seletor e na Esmeralda mantém a [SIL Open Font License 1.1](assets/OFL-Jersey-10.txt).
+O código original do projeto está sob a [licença MIT](LICENSE). A licença do código não abrange artes, áudio, marcas, logotipos ou materiais de terceiros. A fonte Press Start 2P mantém a licença SIL Open Font License 1.1 incluída em `green-leaf/index.html`. A fonte Jersey 10 usada no seletor e na Esmeralda mantém a [SIL Open Font License 1.1](assets/OFL-Jersey-10.txt). As fontes embutidas na Safira também seguem a [SIL Open Font License 1.1](safira/OFL-fontes.txt).

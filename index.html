@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111329">
 <title>Telecom Quest · UNIPAMPA, Campus Alegrete</title>
-<meta name="description" content="Explore o Campus Alegrete com Green Leaf ou resolva os desafios de sete disciplinas em Esmeralda. Duas aventuras gratuitas de Engenharia de Telecomunicações.">
+<meta name="description" content="Explore o Campus Alegrete com Green Leaf, resolva os desafios do primeiro semestre em Esmeralda e suba os faróis do segundo em Safira. Três aventuras gratuitas de Engenharia de Telecomunicações.">
 <meta property="og:image" content="https://bbvizzotto-run.github.io/teleQuest/assets/social-preview.png">
 <style>
 @font-face{font-family:Jersey;src:url("assets/jersey-10.woff2") format("woff2");font-display:swap}
@@ -16,7 +16,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:
  radial-gradient(1.5px 1.5px at 12% 8%,#fff9,transparent) 0 0/119px 107px,
  radial-gradient(2px 2px at 75% 33%,#ffe9b494,transparent) 0 0/167px 151px,
  radial-gradient(ellipse at 50% -20%,#413266 0%,#201f43 46%,#101329 84%)}
-main{width:min(100% - 40px,1000px);padding:40px 0 32px}
+main{width:min(100% - 40px,1180px);padding:40px 0 32px}
 header,footer{text-align:center}
 .place{font:22px/1 Jersey,monospace;letter-spacing:2px;color:var(--mint);margin:0;text-transform:uppercase}
 h1,h2,.play,.prompt{font:normal 1em/1 Jersey,monospace;margin:0}
@@ -24,10 +24,11 @@ h1{font-size:clamp(54px,10vw,108px);letter-spacing:-.02em;text-transform:upperca
 h1 span{color:var(--gold)}
 .prompt{font-size:28px;display:flex;justify-content:center;align-items:center;gap:14px}
 .prompt::before,.prompt::after{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--gold);box-shadow:2px 2px #8c5550}
-nav{margin:30px 0;display:grid;grid-template-columns:1fr 1fr;gap:28px}
+nav{margin:30px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 a{color:inherit;text-underline-offset:4px}
 .game{--accent:var(--mint);text-decoration:none;border:3px solid #77739c;box-shadow:0 6px #080c1a;display:flex;flex-direction:column;background:#191d39;position:relative;padding:7px;transition:transform .16s}
 .game:first-child{--accent:var(--gold)}
+.game:last-child{--accent:#7cc8ff}
 .game img{display:block;width:100%;height:auto;image-rendering:pixelated}
 .game:is(:hover,:focus-visible){border-color:var(--accent);transform:translateY(-4px)}
 a:focus-visible{outline:3px solid white;outline-offset:5px}
@@ -41,6 +42,11 @@ h2{color:var(--accent);font-size:46px}
 footer{color:#c2c3de;font-size:14px}
 footer p{margin:6px 0}
 footer a:hover{color:var(--mint)}
+@media(min-width:721px) and (max-width:959px){
+ nav{grid-template-columns:1fr 1fr}
+ .game:last-child{grid-column:1/-1;flex-direction:row;align-items:center}
+ .game:last-child img{width:50%}
+}
 @media(max-width:720px){
  main{width:min(100% - 28px,490px);padding:26px 0}
  nav{grid-template-columns:1fr;gap:22px;margin:22px 0}
@@ -77,6 +83,14 @@ footer a:hover{color:var(--mint)}
       <div class="name"><h2>Esmeralda</h2><span class="version">Em teste</span></div>
       <p>Resolva 56 fases em sete disciplinas do primeiro semestre e reúna os fragmentos da Esmeralda.</p>
       <span class="play">Jogar Esmeralda</span>
+    </div>
+  </a>
+  <a class="game" href="safira/index.html">
+    <img src="assets/safira.png" width="1140" height="540" alt="">
+    <div class="content">
+      <div class="name"><h2>Safira</h2><span class="version">v1.0</span></div>
+      <p>Pule, suba escadas e reacenda seis faróis, um para cada disciplina do segundo semestre.</p>
+      <span class="play">Jogar Safira</span>
     </div>
   </a>
 </nav>

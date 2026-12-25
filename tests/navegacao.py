@@ -51,12 +51,14 @@ class TelecomQuest(unittest.TestCase):
           localStorage.setItem('telecom-quest-sound','off');
           if (!localStorage.getItem('telecom-quest-esmeralda-v2'))
             localStorage.setItem('telecom-quest-esmeralda-v2', JSON.stringify({ver:4,mudo:true}));
+          if (!localStorage.getItem('telecom-quest-safira-v1'))
+            localStorage.setItem('telecom-quest-safira-v1', JSON.stringify({ver:2,mudo:true}));
         """)
         page.goto(self.url)
         self.assertTrue(page.evaluate("""() => document.documentElement.scrollWidth <= innerWidth &&
-            document.images.length === 2 && Array.from(document.images).every(img => img.naturalWidth)"""))
+            document.images.length === 3 && Array.from(document.images).every(img => img.naturalWidth)"""))
         games = page.locator("nav a")
-        expect(games).to_have_count(2)
+        expect(games).to_have_count(3)
         if celular:
             games.first.tap()
         else:
@@ -88,10 +90,11 @@ class TelecomQuest(unittest.TestCase):
         page.wait_for_function("Quest.state.directorMet && Quest.state.step === 1")
         page.goto(self.url)
         if celular:
-            games.last.tap()
+            games.nth(1).tap()
         else:
-            page.keyboard.press("ArrowLeft")
-            expect(games.last).to_be_focused()
+            page.keyboard.press("ArrowRight")
+            page.keyboard.press("ArrowRight")
+            expect(games.nth(1)).to_be_focused()
             page.keyboard.press("Enter")
         page.wait_for_url("**/esmeralda/index.html")
         expect(page.locator("#prof")).to_be_hidden()
@@ -134,9 +137,71 @@ class TelecomQuest(unittest.TestCase):
           return totais;
         }""")
         self.assertEqual(fases, dict(log=8, fun=9, int=7, ga=8, des=10, mat=9, ext=5))
+        page.goto(self.url)
+        if celular:
+            games.last.tap()
+        else:
+            page.keyboard.press("ArrowLeft")
+            expect(games.last).to_be_focused()
+            page.keyboard.press("Enter")
+        page.wait_for_url("**/safira/index.html")
+        self.safira(page, celular)
         self.assertEqual(erros, [])
 
-    def andar(self, page, celular, ator, seletor):
+    def safira(self, page, celular):
+        acionar = page.tap if celular else page.click
+        usar = (lambda: page.tap("#btUsa")) if celular else (lambda: page.keyboard.press("e"))
+        expect(page.locator("#prof")).to_be_hidden()
+        acionar("#comeca")
+        page.wait_for_function("cena === 'mundo' && !trocando")
+        self.andar(page, celular, "EU", "#dir .r", "ArrowRight",
+                   "!!perto && perto.acao.includes('José')")
+        usar()
+        page.wait_for_function("!!DLG")
+        for _ in range(15):
+            if not page.evaluate("!!DLG"):
+                break
+            usar()
+        page.wait_for_function("!DLG && S.intro")
+        y = page.evaluate("EU.y")
+        if celular:
+            page.tap("#btPula")
+        else:
+            page.keyboard.press("Space")
+        page.wait_for_function(f"EU.y < {y} - 4")
+        page.reload()
+        expect(page.locator("#comeca")).to_have_text("Continuar")
+        page.goto(self.url + "safira/#professor")
+        acionar("#prof")
+        expect(page.locator("#prof")).to_have_attribute("aria-pressed", "true")
+        acionar("#comeca")
+        page.wait_for_function("cena === 'mundo' && !trocando")
+        # Abre cada painel e confere que toda pergunta de escolha tem uma só resposta certa.
+        andares = page.evaluate("""async () => {
+          const totais = {};
+          for (const d of DISC) {
+            TOR = d.id; MAPA.torre = montaTorre(d.id);
+            CEN.torre = CEN.torres[d.id] = pintaTorre(MAPA.torre);
+            let atividades = 0;
+            for (const [n,andar] of LIC[d.id].entries()) {
+              Con.abre(n);
+              await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+              if (cena !== 'console' || !document.querySelector('#ctit').textContent.includes(andar.t))
+                throw Error(d.id+' '+n);
+              for (const cria of andar.at) for (const z of [0,1,2,3]) {
+                const a = cria(z);
+                if (a.tipo === 'op' && a.ops.filter(o => o.ok).length !== 1) throw Error(d.id+' '+n+' '+a.pede);
+                if (!z) atividades++;
+              }
+            }
+            totais[d.id] = [LIC[d.id].length, atividades];
+          }
+          return totais;
+        }""")
+        self.assertEqual(andares, dict(alg=[9, 21], cir=[8, 18], cal=[8, 21],
+                                       alb=[8, 19], fis=[9, 20], seg=[7, 15]))
+
+    def andar(self, page, celular, ator, seletor, tecla="ArrowUp", ate=None):
         y = page.evaluate(f"{ator}.y")
         if celular:
             botao = page.locator(seletor)
@@ -146,13 +211,13 @@ class TelecomQuest(unittest.TestCase):
             ponto = {"x": r["x"] + r["width"]/2, "y": r["y"] + r["height"]/2}
             cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [ponto]})
         else:
-            page.keyboard.down("ArrowUp")
-        page.wait_for_function(f"{ator}.y < {y}")
+            page.keyboard.down(tecla)
+        page.wait_for_function(ate or f"{ator}.y < {y}")
         if celular:
             cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
             cdp.detach()
         else:
-            page.keyboard.up("ArrowUp")
+            page.keyboard.up(tecla)
 
 
 if __name__ == "__main__":
