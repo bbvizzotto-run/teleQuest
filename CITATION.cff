@@ -1,14 +1,13 @@
 cff-version: 1.2.0
 message: "Ao usar o Telecom Quest em aulas ou pesquisas, cite o software com os dados abaixo."
 type: software
-doi: "10.5281/zenodo.25613068"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25613067"
     description: "Identificador do projeto que reúne todas as versões no Zenodo."
-version: "1.0.0"
-date-released: "2026-12-24"
-title: "Telecom Quest: Green Leaf e Esmeralda"
+version: "1.1.0"
+date-released: "2026-12-25"
+title: "Telecom Quest: Green Leaf, Esmeralda e Safira"
 authors:
   - family-names: "Araújo"
     given-names: "Bruno A."
@@ -17,10 +16,12 @@ authors:
     affiliation: "Universidade Federal do Pampa, Campus Alegrete"
     orcid: "https://orcid.org/0009-0002-2911-9972"
 abstract: >-
-  Jogo educativo para a recepção de calouros de Engenharia de Telecomunicações
-  da UNIPAMPA no Campus Alegrete. Green Leaf apresenta espaços e serviços do
-  campus por meio de missões. Esmeralda reúne atividades de sete disciplinas
-  do primeiro semestre. As duas edições podem ser jogadas no navegador.
+  Jogo educativo para a recepção de calouros e o apoio aos dois primeiros
+  semestres de Engenharia de Telecomunicações da UNIPAMPA no Campus Alegrete.
+  Green Leaf apresenta espaços e serviços do campus por meio de missões.
+  Esmeralda reúne atividades de sete disciplinas do primeiro semestre. Safira
+  reúne atividades de seis disciplinas do segundo semestre. As três edições
+  podem ser jogadas no navegador.
 repository-code: "https://github.com/bbvizzotto-run/teleQuest"
 url: "https://bbvizzotto-run.github.io/teleQuest/"
 license: MIT

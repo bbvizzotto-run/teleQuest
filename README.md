@@ -1,6 +1,6 @@
 # Telecom Quest
 
-[![DOI do Telecom Quest 1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25613068.svg)](https://doi.org/10.5281/zenodo.25613068)
+[![DOI do Telecom Quest](https://zenodo.org/badge/DOI/10.5281/zenodo.25613067.svg)](https://doi.org/10.5281/zenodo.25613067)
 
 Três aventuras de Engenharia de Telecomunicações da UNIPAMPA, Campus Alegrete. Na **Green Leaf**, o desafio é conhecer o campus. Na **Esmeralda**, cada prédio representa uma disciplina do primeiro semestre. Na **Safira**, cada farol é uma disciplina do segundo.
 
@@ -98,10 +98,10 @@ python tests/navegacao.py
 
 ## Autoria, citação e licença
 
-Para citar a [versão 1.0.0](https://github.com/bbvizzotto-run/teleQuest/releases/tag/v1.0.0) em um trabalho acadêmico, use a referência abaixo ou consulte [CITATION.cff](CITATION.cff).
+Para citar a [versão 1.1.0](https://github.com/bbvizzotto-run/teleQuest/releases/tag/v1.1.0) em um trabalho acadêmico, use a referência abaixo ou consulte [CITATION.cff](CITATION.cff).
 
-> ARAÚJO, Bruno A.; VIZZOTTO, Bruno B. *Telecom Quest: Green Leaf e Esmeralda*. Versão 1.0.0. Zenodo, 2026. [https://doi.org/10.5281/zenodo.25613068](https://doi.org/10.5281/zenodo.25613068).
+> ARAÚJO, Bruno A.; VIZZOTTO, Bruno B. *Telecom Quest: Green Leaf, Esmeralda e Safira*. Versão 1.1.0. Zenodo, 2026. [https://doi.org/10.5281/zenodo.25613067](https://doi.org/10.5281/zenodo.25613067).
 
-A Safira entrou depois da versão 1.0.0 e ainda não faz parte dessa referência. Para citar o projeto como um todo, use o [DOI que reúne todas as versões](https://doi.org/10.5281/zenodo.25613067).
+Esse é o DOI que reúne todas as versões do projeto. A [versão 1.0.0](https://doi.org/10.5281/zenodo.25613068) contém somente a Green Leaf e a Esmeralda.
 
 O código original do projeto está sob a [licença MIT](LICENSE). A licença do código não abrange artes, áudio, marcas, logotipos ou materiais de terceiros. A fonte Press Start 2P mantém a licença SIL Open Font License 1.1 incluída em `green-leaf/index.html`. A fonte Jersey 10 usada no seletor e na Esmeralda mantém a [SIL Open Font License 1.1](assets/OFL-Jersey-10.txt). As fontes embutidas na Safira também seguem a [SIL Open Font License 1.1](safira/OFL-fontes.txt).
