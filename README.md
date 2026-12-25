@@ -9,7 +9,7 @@ Duas aventuras de Engenharia de Telecomunicações da UNIPAMPA, Campus Alegrete.
 | [Jogar Green Leaf](https://bbvizzotto-run.github.io/teleQuest/green-leaf/) | [Jogar Esmeralda](https://bbvizzotto-run.github.io/teleQuest/esmeralda/) |
 | --- | --- |
 | ![Portaria do Campus Alegrete](assets/campus.png) | ![Torre da Esmeralda e prédio de Desenho Digital](assets/esmeralda.png) |
-| **v263** · 12 mapas e cinco selos | **Em teste** · sete disciplinas e 60 fases |
+| **v263** · 12 mapas e cinco selos | **Em teste** · sete disciplinas e 56 fases |
 
 ## Green Leaf
 
@@ -27,12 +27,14 @@ Escolha um calouro, converse com Seu Nilton e entre em um dos sete prédios. A p
 | --- | ---: |
 | Introdução à Lógica | 8 |
 | Funções e Análise Gráfica | 9 |
-| Introdução à Engenharia de Telecomunicações | 11 |
+| Introdução à Engenharia de Telecomunicações | 7 |
 | Geometria Analítica | 8 |
 | Desenho Digital | 10 |
 | Fundamentos da Matemática | 9 |
 | Extensão I | 5 |
-| **Total** | **60** |
+| **Total** | **56** |
+
+A partir de três fases vencidas, a torre abre a **Revisão**: cinco perguntas misturadas, só do que o aluno já resolveu. O que escapa volta antes, e no fim aparece a lista de conceitos para retomar.
 
 ### Uso em aula
 

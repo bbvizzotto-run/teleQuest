@@ -133,7 +133,7 @@ class TelecomQuest(unittest.TestCase):
           }
           return totais;
         }""")
-        self.assertEqual(fases, dict(log=8, fun=9, int=11, ga=8, des=10, mat=9, ext=5))
+        self.assertEqual(fases, dict(log=8, fun=9, int=7, ga=8, des=10, mat=9, ext=5))
         self.assertEqual(erros, [])
 
     def andar(self, page, celular, ator, seletor):
