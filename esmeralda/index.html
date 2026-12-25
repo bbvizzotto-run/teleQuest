@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Telecom Quest Esmeralda</title>
-<meta name="claude:search" content="Protótipo jogável de um RPG educativo em pixel art no Campus Alegrete. O jogador anda pelo campus, entra no Laboratório de Lógica e programa o robô Tuco com blocos em oito galerias subterrâneas, com fluxograma e tabela-verdade. Na sala de Geometria Analítica, religa enlaces de rádio com vetores, retas, planos e parábolas. Na de Funções, descreve sinais em um osciloscópio. Visual de pôr do sol, esmeralda e coral. Jogo de programação em blocos, puzzle, Telecom Quest.">
+<meta name="claude:search" content="RPG educativo em pixel art no Campus Alegrete. O jogador anda pelo campus, entra no Laboratório de Lógica e programa o robô Tuco com blocos em oito galerias subterrâneas, com fluxograma e tabela-verdade. Na sala de Geometria Analítica, religa enlaces de rádio com vetores, retas, planos e parábolas. Na de Funções, descreve sinais em um osciloscópio. Visual de pôr do sol, esmeralda e coral. Jogo de programação em blocos, puzzle, Telecom Quest.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Jogo para quem está começando Engenharia de Telecomunicações no Campus Alegrete: Lógica, Geometria Analítica e Funções.">
 <meta name="theme-color" content="#0b2b2c">
@@ -58,7 +58,7 @@ svg{width:18px;height:18px;flex:none}
   <div id="quem" role="radiogroup" aria-labelledby="qt"></div>
   <button id="comeca" class="bt" type="button">Começar</button>
   <div class="fila2"><button id="prof" type="button" aria-pressed="false">Modo professor</button><button id="zerar" type="button" hidden>Recomeçar do zero</button></div>
-  <p class="cred"><span id="selo">Protótipo.</span> Telecom Quest é de Bruno A. Araújo e Bruno B. Vizzotto.</p>
+  <p class="cred"><span id="selo">Versão 1.0.</span> Telecom Quest é de Bruno A. Araújo e Bruno B. Vizzotto.</p>
  </div>
 </section>
 
@@ -1845,7 +1845,7 @@ const prof=()=>{const b=$('#prof');b.setAttribute('aria-pressed',S.prof);b.textC
 $('#prof').onclick=()=>{S.prof=!S.prof;salva();prof();som.toque()};
 /* Versão dos alunos: o Modo professor só aparece com #professor no fim do endereço. */
 const ALUNOS=true,comoProf=()=>!ALUNOS||location.hash==='#professor';
-function inicia(d){carrega(d);if(!comoProf()){S.prof=false;$('#prof').hidden=true}if(ALUNOS)$('#selo').textContent='Versão de teste.';preparar();escolha();const tem=S.intro||S.lv||Object.values(Geo.REG).some(R=>S[R.lv]);$('#comeca').textContent=tem?'Continuar':'Começar';$('#zerar').hidden=!tem;$('#liaimg').getContext('2d').drawImage(NPC.larissa.v.d[0],0,0,16,16,0,0,16,16);$('#falaimg').getContext('2d').drawImage(NPC.larissa.v.d[0],0,0,16,16,0,0,16,16);Geo.usa('ga');prof();hud();trocaAba('blocos');medir();Promise.all([document.fonts?.load('18px "Jersey 10"'),document.fonts?.load('18px "JX"','Ω²')]).then(medir);addEventListener('resize',medir);requestAnimationFrame(quadro)}
+function inicia(d){carrega(d);if(!comoProf()){S.prof=false;$('#prof').hidden=true}preparar();escolha();const tem=S.intro||S.lv||Object.values(Geo.REG).some(R=>S[R.lv]);$('#comeca').textContent=tem?'Continuar':'Começar';$('#zerar').hidden=!tem;$('#liaimg').getContext('2d').drawImage(NPC.larissa.v.d[0],0,0,16,16,0,0,16,16);$('#falaimg').getContext('2d').drawImage(NPC.larissa.v.d[0],0,0,16,16,0,0,16,16);Geo.usa('ga');prof();hud();trocaAba('blocos');medir();Promise.all([document.fonts?.load('18px "Jersey 10"'),document.fonts?.load('18px "JX"','Ω²')]).then(medir);addEventListener('resize',medir);requestAnimationFrame(quadro)}
 window.claude?.hot?.snapshot?.(()=>S);
 if(window.claude?.hot?.ready)window.claude.hot.ready(inicia);else inicia(window.claude?.hot?.data);
 </script>

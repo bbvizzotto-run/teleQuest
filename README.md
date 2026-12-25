@@ -9,7 +9,7 @@ Três aventuras de Engenharia de Telecomunicações da UNIPAMPA, Campus Alegrete
 | [Jogar Green Leaf](https://bbvizzotto-run.github.io/teleQuest/green-leaf/) | [Jogar Esmeralda](https://bbvizzotto-run.github.io/teleQuest/esmeralda/) | [Jogar Safira](https://bbvizzotto-run.github.io/teleQuest/safira/) |
 | --- | --- | --- |
 | ![Portaria do Campus Alegrete](assets/campus.png) | ![Torre da Esmeralda e prédio de Desenho Digital](assets/esmeralda.png) | ![Farol aceso de Algoritmos e Programação](assets/safira.png) |
-| **v263** · 12 mapas e cinco selos | **Em teste** · sete disciplinas e 56 fases | **v1.0** · seis disciplinas e 49 andares |
+| **v263** · 12 mapas e cinco selos | **v1.0** · sete disciplinas e 56 fases | **v1.0** · seis disciplinas e 49 andares |
 
 ## Green Leaf
 
