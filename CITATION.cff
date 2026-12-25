@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "Ao usar o Telecom Quest em aulas ou pesquisas, cite o software com os dados abaixo."
 type: software
+doi: "10.5281/zenodo.25641736"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25613067"
